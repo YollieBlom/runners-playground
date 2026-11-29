@@ -6,6 +6,14 @@
 <title>The Runners Playground</title>
 <meta name="description" content="Running calculators, community challenges, badges, training plans and tips. Run. Play. Brag about it.">
 <meta name="theme-color" content="#2EC4B6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Runners Playground">
+<meta property="og:title" content="The Runners Playground">
+<meta property="og:description" content="Race pacers, a Run Diary that beats the heat, challenges and tips for South African runners. Run. Play. Brag about it.">
+<meta property="og:image" content="https://runnersplayground.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -761,7 +769,7 @@ const LINKS = {
   clubs:      "",  // Google Form or WhatsApp link for clubs
   supportMonthly: "",  // payment link for R10 a month (e.g. Paystack payment page or SnapScan)
   supportYearly:  "",  // payment link for R99 a year
-  sponsor:    "",  // email (mailto:...) or WhatsApp link for business sponsors
+  sponsor:    "mailto:hello@runnersplayground.com?subject=Sponsoring%20The%20Runners%20Playground",  // email (mailto:...) or WhatsApp link for business sponsors
   sheet:      "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1_YdehnBkAiUMumAELNk_nWtRYYV42exLESbKCPsqdnN6p1ctjxSd7/exec"   // your Google Apps Script web app URL (same one as the leaderboard): blog articles come from here
 };
 document.querySelectorAll('[data-link]').forEach(a => {
