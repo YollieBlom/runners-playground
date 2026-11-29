@@ -159,7 +159,11 @@ footer a{color:#fff}
  <!-- LOG A RUN -->
  <section class="card" id="log-card" aria-labelledby="log-h">
   <h2 id="log-h">Log a run</h2>
-  <form id="log-form" novalidate>
+  <p style="margin:0 0 12px;font-weight:700">Log your runs in your <b>Run Diary</b>. Every run you save there moves your runner here too, so you only ever log it once.</p>
+  <a class="btn pk" href="/#diary" id="l-diary">📓 Log a run in my Diary</a>
+  <p class="muted" style="margin:10px 0 0">Add your time and how hard it felt, and the race pacers can use your recent runs to predict your next race time.</p>
+  <!-- old quick-log form, kept hidden so all runs are logged in one place (the Diary) -->
+  <form id="log-form" novalidate hidden>
    <div class="row">
     <label class="field">Distance (km)<input id="l-km" inputmode="decimal" placeholder="e.g. 6.5" autocomplete="off"></label>
     <label class="field">Date<input id="l-date" type="date"></label>
@@ -172,7 +176,7 @@ footer a{color:#fff}
    <button class="btn pk" type="submit" style="margin-top:12px" id="l-go">Move my runner</button>
    <p class="msg" id="l-msg" aria-live="polite"></p>
   </form>
-  <p class="muted" style="margin:4px 0 0">Honour system: log the runs (or walks) you really did. 0.5 to 100 km per run, up to 120 km a day.</p>
+  <p class="muted" style="margin:12px 0 0">Honour system: log the runs (or walks) you really did. 0.5 to 100 km per run, up to 120 km a day. Runs you saved before starting your quest don't count.</p>
   <ul class="runs" id="runs"></ul>
  </section>
 
@@ -251,7 +255,7 @@ const EFF = { easy: 'easy', steady: 'steady', hard: 'hard', race: 'race' };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
 const KEY = 'trp-quest';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Q)); } catch (e) {} };
+const save = () => { try { if (Q) Q.seen = r1(Q.runs.reduce((a, r) => a + r.km, 0)); localStorage.setItem(KEY, JSON.stringify(Q)); } catch (e) {} };
 let Q = load();
 if (Q && !Q.key) { Q.key = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); save(); }   // runners from before keys existed
 
@@ -423,9 +427,9 @@ $('start-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('s-name').value.trim().replace(/^[=+\-@]+/, ''), club = $('s-club').value.trim().replace(/^[=+\-@]+/, '');
   if (name.length < 2) { $('s-msg').textContent = 'Give your runner a name (at least 2 letters).'; return; }
-  Q = Q ? { ...Q, name, club } : { id: uid(), key: newKey(), name, club, runs: [] };
+  Q = Q ? { ...Q, name, club } : { id: uid(), key: newKey(), name, club, runs: [], started: today() };
   const isNew = !Q.runs.length && !load();
-  save(); drawAll(); drawBoard(); sync(); $('l-km').focus();
+  save(); drawAll(); drawBoard(); sync();
   toast(isNew ? `🏁 ${name} sets off from Shoelace Bay. Good luck!` : 'Your runner is updated.');
 });
 $('edit').addEventListener('click', () => { $('s-name').value = Q.name; $('s-club').value = Q.club || ''; $('me').hidden = true; $('start').hidden = false; $('me-h').textContent = 'Edit your runner'; $('s-go').textContent = 'Save changes'; $('s-cancel').hidden = false; $('danger').hidden = false; $('s-name').focus(); });
@@ -466,6 +470,8 @@ $('runs').addEventListener('click', e => {
 });
 
 drawAll(); loadBoard();
+/* runs saved in the Run Diary since the last visit: celebrate them and update the leaderboard */
+if (Q && Q.dirty) { const before = typeof Q.seen === 'number' ? Q.seen : total(); delete Q.dirty; save(); if (total() > before) celebrate(before, total()); sync(); }
 }
 </script>
 </body>

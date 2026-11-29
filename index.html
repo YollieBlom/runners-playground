@@ -131,6 +131,14 @@ details.card .body{padding:0 26px 26px}
 .weeks{margin:0;padding-left:20px}
 .weeks li{margin-bottom:6px}
 .thumb{height:150px;overflow:hidden;border-bottom:var(--line);display:flex;align-items:center;justify-content:center;border-radius:23px 23px 0 0}
+/* race pacer card at the top of Tools */
+.tool-hero{display:flex;align-items:center;gap:14px;margin:0 0 36px;padding:18px 20px;border:var(--line);border-radius:24px;box-shadow:6px 6px 0 var(--pk);text-decoration:none;color:var(--ink)}
+.tool-hero b{display:block;font:700 22px/1.2 'Fredoka',sans-serif}
+.tool-hero > span:nth-child(2){flex:1;font-weight:700}
+.tool-hero .ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border:3px solid var(--ink);border-radius:16px}
+.tool-hero .f-go{font:700 28px 'Fredoka',sans-serif}
+.tool-hero:hover{transform:translate(-2px,-2px)}
+.calc-or{font-weight:800;margin:0 0 12px}
 /* quest teaser on the Play page */
 .quest-card{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border:var(--line);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--ink);text-decoration:none;color:var(--ink)}
 .quest-card svg{width:100%;height:auto;border:var(--line);border-radius:18px}
@@ -384,10 +392,10 @@ body.reading{overflow:hidden}
   <img class="pip-hero" src="art/pip.webp" alt="Pip, the Playground runner, waving" width="150" height="150">
   <span class="pill" style="background:var(--ye)" id="hello">Howzit, runner!</span>
   <h1>Run. Play.<br><mark>Brag about it.</mark></h1>
-  <p>Your next race, paced to the second.</p>
+  <p id="nr-hook">Your next race, paced to the second.</p>
   <a class="feature" data-link="nextRace" href="#">
    <span class="f-ico pip" aria-hidden="true"><img src="art/pip.webp" alt="" width="76" height="76"></span>
-   <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap to plan your race</em></span>
+   <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap for your time, splits &amp; plan</em></span>
    <span class="f-go" aria-hidden="true">→</span>
   </a>
   <p class="home-more"><span class="m">Or tap the menu below to explore.</span><span class="d">Or pick a page from the menu at the top.</span></p>
@@ -396,10 +404,12 @@ body.reading{overflow:hidden}
 
 <section id="calculators" class="band">
  <div class="wrap">
+  <a class="tool tool-hero" data-link="pacer" href="#" style="background:var(--ye)"><span class="ico" style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span><b>Race pacer: 85 SA races</b>Your predicted time, km splits, pacing plan and leaderboard</span><span class="f-go" aria-hidden="true">→</span></a>
   <div class="head-row">
    <div><span class="eyebrow">Calculators</span><h2>Do the maths,<br>then go run.</h2></div>
    <p class="lead" style="max-width:420px">Set your pace, predict your finish and plan race day, km by km. Your last numbers are remembered on this device.</p>
   </div>
+  <p class="calc-or">Or quick calculators for any run:</p>
   <div class="tabs" role="tablist" aria-label="Calculators">
    <button class="tab" role="tab" id="t-pace" aria-selected="true" aria-controls="p-pace">Pace</button>
    <button class="tab" role="tab" id="t-pred" aria-selected="false" aria-controls="p-pred">Finish predictor</button>
@@ -466,11 +476,6 @@ body.reading{overflow:hidden}
     <div class="splits"><table><thead><tr><th>Km</th><th>Pace</th><th>Clock</th></tr></thead><tbody id="sp-out"></tbody></table></div>
    </div>
   </div>
-
-  <div class="tools">
-   <a class="tool" data-link="pacer" href="#" style="background:var(--ye)"><span class="ico" style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span><b>Race pacers</b>Westvaal 10 km & more: plan, splits, leaderboard</span></a>
-   <a class="tool" data-link="runDiary" href="#" style="background:var(--ye-l)"><span class="ico" style="background:var(--ye)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span><b>Run Diary &amp; Pace Matchmaker</b>Log runs, find a buddy</span></a>
-  </div>
  </div>
 </section>
 
@@ -507,6 +512,7 @@ body.reading{overflow:hidden}
      <label class="field">Min<input id="h-m" type="number" inputmode="numeric" min="0" max="59" value="55"></label>
      <label class="field">Sec<input id="h-s" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
     </div>
+    <label class="field">How hard was it? (optional)<select id="h-eff-in"><option value="">–</option><option value="easy">Easy</option><option value="steady">Steady</option><option value="hard">Hard</option><option value="race">Race / time trial</option></select></label>
     <div class="duo">
      <label class="field">Temperature (°C)<input id="h-t" type="number" inputmode="decimal" step="0.1" value="28"></label>
      <label class="field">Humidity (%)<input id="h-rh" type="number" inputmode="numeric" min="1" max="100" value="75"></label>
@@ -605,7 +611,7 @@ body.reading{overflow:hidden}
     <p class="status" id="r-status" aria-live="polite" style="margin:12px 0 0"></p>
     <p class="note" id="r-ios" hidden style="color:var(--ink);margin:8px 0 0"><b>On iPhone:</b> tap Share, then "Add to Home Screen". Open the Playground from that new icon and turn the nudge on there.</p>
    </div>
-   <div class="card" style="background:var(--pk);border-color:#fff;box-shadow:7px 7px 0 var(--tq)">
+   <div class="card" id="mm-card" style="background:var(--pk);border-color:#fff;box-shadow:7px 7px 0 var(--tq)">
     <span class="pill" style="background:#fff">Opt-in</span>
     <h3 style="margin:12px 0 8px">Pace Matchmaker</h3>
     <p style="margin:0 0 16px">Flip one switch when you want company on a long run or tempo session. Find local runners by distance and pace, and switch off anytime.</p>
@@ -699,13 +705,14 @@ body.reading{overflow:hidden}
 
   <div class="grid" style="align-items:stretch;margin-top:44px">
    <div class="card price" style="background:var(--ye);box-shadow:9px 9px 0 var(--pk);position:relative">
-    <span class="pill" style="position:absolute;top:-16px;right:22px;background:var(--pk);border-width:3px">Open now</span>
+    <span class="pill" id="sup-pill" style="position:absolute;top:-16px;right:22px;background:var(--pk);border-width:3px">Open now</span>
     <h3>Playground Supporter</h3>
     <div class="amt">R10<small>/month</small></div>
     <span style="font-weight:700;margin-top:-6px">or R99 for a whole year</span>
     <p style="margin:0">The Playground is built and looked after by one developer. By supporting, you're helping keep it running, growing and free for every runner. Thank you!</p>
     <ul><li>Your name on the Thank-you Wall</li><li>No sponsor banners while you browse</li><li>A Supporter badge next to your name (coming to the leaderboards soon)</li><li>A warm, fuzzy, post-run feeling</li></ul>
-    <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <p id="sup-soon" hidden style="margin:0;font-weight:800">Supporter payments open very soon. <a href="#join">Join the newsletter</a> to hear the moment they do.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px" id="sup-btns">
      <a class="btn dark" data-link="supportMonthly" href="#">R10 a month</a>
      <a class="btn" data-link="supportYearly" href="#">R99 a year</a>
     </div>
@@ -786,6 +793,15 @@ document.querySelectorAll('[data-link]').forEach(a => {
   if (url) { a.href = url; if (!url.includes('runnersplayground.com')) { a.target = '_blank'; a.rel = 'noopener'; } }
   else a.addEventListener('click', e => { e.preventDefault(); a.textContent = /^support/.test(a.dataset.link) ? 'Opening very soon!' : 'Link coming soon'; });
 });
+
+/* ===== NOT READY YET: hidden until their links are filled in above =====
+   - Supporter payment buttons appear once supportMonthly or supportYearly has a link.
+   - Pace Matchmaker card appears once runDiary has a link. */
+if (!LINKS.supportMonthly && !LINKS.supportYearly) {
+  document.getElementById('sup-btns').hidden = true; document.getElementById('sup-form').hidden = true; document.getElementById('sup-msg').hidden = true;
+  document.getElementById('sup-soon').hidden = false; document.getElementById('sup-pill').textContent = 'Opening soon';
+}
+if (!LINKS.runDiary) document.getElementById('mm-card').hidden = true;
 
 /* ===== NEXT RACE on the home page: change these when a new race comes up ===== */
 const NEXT_RACE = { name: "Westvaal", date: "2026-12-05" };
@@ -945,9 +961,7 @@ $('badge-list').addEventListener('click', e => {
 /* plans */
 const PLANS = [
   ['Beginner', 'var(--tq-l)', 'Couch to 5K', '8 weeks · 3 runs a week', ['Weeks 1–2: 1 min run / 2 min walk, x8','Weeks 3–4: 3 min run / 2 min walk, x5','Weeks 5–6: 5 min run / 1 min walk, x4','Week 7: run 10 min, walk 1, run 10 min','Week 8: run 25–30 min, then your first 5K!']],
-  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3–4 runs a week', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before']],
-  ['Race plan', 'var(--pk-l)', 'Kaapsehoop Half', '12 weeks · hill focus', ['Weekly hill repeats from week 3','Long run builds to 18 km with climbs','Practise walking the steepest bits on purpose','Use the pacing simulator to set your splits','Taper the last 2 weeks']],
-  ['Race plan', 'var(--tq-l)', 'Mataffin Race', '8 weeks · pace focus', ['Set your goal with the Mataffin estimator','Tempo run each week at goal pace','Long run at easy pace, 1 min/km slower','Strides after two easy runs a week','Race week: keep legs fresh']]
+  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3–4 runs a week', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before']]
 ];
 $('plan-list').innerHTML = PLANS.map(([tag, bg, n, meta, weeks]) => `
   <details class="card" style="background:${bg}">
@@ -999,8 +1013,10 @@ const calc = () => {
   $('h-needle').style.left = Math.max(2, Math.min(98, (sum - 80) / (190 - 80) * 100)) + '%';
   $('h-meter-l').setAttribute('aria-label', 'Heat score: ' + sum + ' out of about 180');
   current = { date: $('h-date').value, time: $('h-time').value, km: +d.toFixed(2), secs: Math.round(t), temp: c, rh: Math.round(rh), sum, pct: +pct.toFixed(1), pace, eff };
+  if ($('h-eff-in').value) current.effort = $('h-eff-in').value;
 };
 ['h-d','h-h','h-m','h-s','h-t','h-rh','h-date','h-time'].forEach(id => $(id).addEventListener('input', calc));
+$('h-eff-in').addEventListener('change', calc);
 calc();
 
 /* --- input source switch --- */
@@ -1308,6 +1324,29 @@ $('d-imp-go').addEventListener('click', async () => {
   finally { $('d-imp-go').disabled = false; }
 });
 $('d-login').addEventListener('click', () => window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'));
+/* ONE PLACE TO LOG A RUN: the Diary is where runs are logged. A saved run also counts in
+   Playground Quest on this phone (quest.html reads 'trp-quest' and updates the leaderboard next
+   time it opens), and the race pacer's "Use my diary runs" picks it up for Predict my time.
+   Quest only counts runs from the day the runner started their quest. */
+const QUEST_KEY = 'trp-quest';
+const readQuest = () => { try { return JSON.parse(localStorage.getItem(QUEST_KEY)); } catch (e) { return null; } };
+const toQuest = run => {
+  const q = readQuest(); if (!q || !q.id || !Array.isArray(q.runs)) return false;
+  if (!(run.km >= 0.5 && run.km <= 100) || (q.started && run.date < q.started)) return false;
+  if (q.runs.some(r => String(r.rid) === String(run.id))) return false;
+  const day = q.runs.filter(r => r.d === run.date).reduce((a, r) => a + r.km, 0);
+  if (day + run.km > 120) return false;
+  q.runs.push({ d: run.date, km: run.km, t: run.secs || 0, e: run.effort || '', rid: String(run.id) });
+  q.dirty = 1;
+  try { localStorage.setItem(QUEST_KEY, JSON.stringify(q)); return true; } catch (e) { return false; }
+};
+const fromQuest = id => {
+  const q = readQuest(); if (!q || !Array.isArray(q.runs)) return;
+  const left = q.runs.filter(r => String(r.rid) !== String(id));
+  if (left.length === q.runs.length) return;
+  q.runs = left; q.dirty = 1;
+  try { localStorage.setItem(QUEST_KEY, JSON.stringify(q)); } catch (e) {}
+};
 /* clear "it saved" feedback on the button + a short pop-up, so runners don't tap save again */
 const saved = (btn, text) => { btn.disabled = true; btn.textContent = text; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.disabled = false; btn.textContent = 'Save to my diary'; btn.classList.remove('done'); }, 2500); };
 const saveToast = m => { const t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:95;background:#0F2236;color:#fff;padding:12px 18px;border-radius:14px;border:2px solid #FFD23F;font-weight:800;max-width:90vw;text-align:center'; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); };
@@ -1324,13 +1363,14 @@ $('h-save').addEventListener('click', async () => {
   runs.push(run);
   runs.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (!cloud) await persist();
-  render(); status('Saved to your diary.'); window.dispatchEvent(new Event('trp-run-saved'));
-  saved(btn, '✓ Saved to your diary!'); saveToast('Run saved to your diary ✓');
+  const moved = toQuest(run);
+  render(); status('Saved to your diary.' + (moved ? ' Your Quest runner moved ' + run.km + ' km too.' : '')); window.dispatchEvent(new Event('trp-run-saved'));
+  saved(btn, '✓ Saved to your diary!'); saveToast(moved ? 'Run saved ✓ Quest runner +' + run.km + ' km 🏃' : 'Run saved to your diary ✓');
 });
 $('d-rows').addEventListener('click', async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
   if (cloud) { try { await cloud.remove(b.dataset.del); } catch (err) { return; } }
-  runs = runs.filter(r => String(r.id) !== b.dataset.del); if (!cloud) await persist(); render();
+  runs = runs.filter(r => String(r.id) !== b.dataset.del); if (!cloud) await persist(); fromQuest(b.dataset.del); render();
 });
 $('d-csv').addEventListener('click', async () => {
   const csv = ['date,time,km,duration,pace_per_km,temp_c,humidity_pct,heat_cost_pct,effort_pace_per_km'].concat(runs.map(r => [r.date, r.time, r.km, fmt(r.secs), fmt(r.pace), r.temp, r.rh, r.pct, fmt(r.eff)].join(','))).join('\n');
@@ -1583,7 +1623,9 @@ if (url) fetch(url + (url.includes('?') ? '&' : '?') + 'action=posts').then(r =>
 <script>
 {
 /* ===== PAGES: each bottom-bar button shows one page ===== */
-const PAGES = { home: ['top'], tools: ['calculators'], diary: ['diary'], play: ['quest', 'challenges', 'badges'], tips: ['plans', 'blog'], support: ['pricing', 'join'] };
+/* Community challenges ('challenges') and badges ('badges') are switched off until they really work:
+   add them back to play, e.g. play: ['quest', 'challenges', 'badges'], to show them again. */
+const PAGES = { home: ['top'], tools: ['calculators'], diary: ['diary'], play: ['quest'], tips: ['plans', 'blog'], support: ['pricing', 'join'] };
 const pageOf = id => { if (id === 'pro') return 'support'; if (PAGES[id]) return id; if (/^read-/.test(id)) return 'tips'; for (const k in PAGES) if (PAGES[k].includes(id)) return k; return 'home'; };
 let shown = null;
 const go = () => {
@@ -1610,6 +1652,7 @@ if (r && r.name) {
   const d = new Date(r.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
   const days = Math.round((d - t) / 864e5);
   document.getElementById('nr-name').textContent = r.name + ' · ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+  if (days >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + r.name + ' time in 30 seconds.';
   document.getElementById('nr-when').textContent = days > 1 ? days + ' days to go' : days === 1 ? 'Tomorrow!' : days === 0 ? 'Race day!' : 'Next race';
 }
 }
