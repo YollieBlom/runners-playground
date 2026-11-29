@@ -24,10 +24,14 @@
     var runs = [];
     try {
       var q = JSON.parse(localStorage.getItem('trp-quest')) || {};
+      var recent = JSON.parse(localStorage.getItem('trp-recent')) || [];   // PIN Run Diary, last 6 weeks
       var cutoff = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10);
-      runs = (q.runs || []).filter(function (r) { return r && r.t > 0 && r.km > 0 && r.d >= cutoff; })
+      var seen = {};
+      recent.forEach(function (r) { if (r && r.id) seen[r.id] = 1; });
+      runs = recent.concat((q.runs || []).filter(function (r) { return !(r && r.rid && seen[r.rid]); }))
+        .filter(function (r) { return r && r.t > 0 && r.km > 0 && r.d >= cutoff; })
         .map(function (r) { return { d: r.d, km: r.km, t: r.t, e: r.e || '' }; });
-      e.source.postMessage({ type: 'trp-runs', runs: runs, hasQuest: !!q.id, total: (q.runs || []).length }, e.origin);
+      e.source.postMessage({ type: 'trp-runs', runs: runs, hasQuest: !!q.id || recent.length > 0, total: (q.runs || []).length }, e.origin);
     } catch (err) {
       e.source.postMessage({ type: 'trp-runs', runs: [], error: 'storage' }, e.origin);
     }

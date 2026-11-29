@@ -557,7 +557,7 @@ body.reading{overflow:hidden}
      <button type="button" id="d-new" aria-pressed="false">New user</button>
      <button type="button" id="d-old" aria-pressed="true">Existing user</button>
     </div>
-    <p id="d-msg" style="margin:0 0 14px">Your runs are saved on this device only, locked with your PIN. Nobody else can see them.</p>
+    <p id="d-msg" style="margin:0 0 14px">Your runs are saved on this device only, locked with your PIN. Nobody else can see them. (Your last 6 weeks' distances and times stay readable on this phone so the race pacer can predict your time.)</p>
     <div class="pin">
      <label class="field">Username<input id="d-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" list="d-users"></label>
      <datalist id="d-users"></datalist>
@@ -1377,7 +1377,16 @@ $('d-csv').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(csv); $('d-csv').textContent = 'Copied!'; } catch (err) { $('d-csv').textContent = 'Copy not allowed here'; }
   setTimeout(() => { $('d-csv').textContent = 'Copy as CSV'; }, 2000);
 });
+/* PIN diary: keep the last 6 weeks' date, distance, time and effort readable on this phone so the
+   race pacer's "Predict from my diary" can use them (via bridge.html). Logged-in members don't need it. */
+const shareRecent = () => {
+  if (cloud || !cryptoKey) return;
+  const cut = new Date(Date.now() - 42 * 864e5).toISOString().slice(0, 10);
+  const list = runs.filter(r => r.date >= cut && r.secs > 0).map(r => ({ id: String(r.id), d: r.date, km: r.km, t: r.secs, e: r.effort || '' }));
+  try { localStorage.setItem('trp-recent', JSON.stringify(list)); } catch (e) {}
+};
 const render = () => {
+  shareRecent();
   $('d-empty').hidden = runs.length > 0;
   $('d-rows').innerHTML = [...runs].reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.km)}</td><td>${fmt(r.pace)}</td><td>${esc(r.temp)}°/${esc(r.rh)}%</td><td>+${esc(r.pct)}%</td><td><b>${fmt(r.eff)}</b></td><td><button type="button" data-del="${esc(r.id)}" aria-label="Delete run on ${esc(r.date)}">✕</button></td></tr>`).join('');
   draw(); month();
