@@ -7,4 +7,11 @@
    While this is null, the login button stays hidden and the site works
    exactly as before.
    ===================================================================== */
-window.TRP_FIREBASE = null;
+window.TRP_FIREBASE = {
+  apiKey: "AIzaSyCy4-EBMJMZMRn2_EpJ6SeYQqrK5M6tdA0",
+  authDomain: "runners-playground.firebaseapp.com",
+  projectId: "runners-playground",
+  storageBucket: "runners-playground.firebasestorage.app",
+  messagingSenderId: "1092740984172",
+  appId: "1:1092740984172:web:93953137d4b8254de99749"
+};
