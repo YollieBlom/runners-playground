@@ -13,6 +13,8 @@
 const CFG = window.TRP_FIREBASE;
 const V = '10.12.2';
 const SDK = 'https://www.gstatic.com/firebasejs/' + V + '/';
+/* the race pacer (pacer.runnersplayground.com) loads this same file; links then point back to the main site */
+const HOME = /^pacer\./.test(location.hostname) || window.TRP_ACCT_REMOTE ? 'https://runnersplayground.com/' : '';
 
 if (CFG && CFG.apiKey) start().catch(err => console.warn('Login could not start', err));
 
@@ -66,8 +68,8 @@ async function start() {
   btn.type = 'button'; btn.className = 'acct-btn'; btn.id = 'acct-btn';
   const PERSON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   btn.innerHTML = '<i aria-hidden="true">' + PERSON + '</i><span>Log in</span>';
-  const sup = document.querySelector('header .gopro');
-  if (sup) sup.before(btn); else document.querySelector('header .nav').append(btn);
+  const sup = document.querySelector('header .gopro'), pacerNav = document.querySelector('.trp-nav .in');
+  if (sup) sup.before(btn); else if (pacerNav) pacerNav.append(btn); else document.querySelector('header .nav').append(btn);
 
   /* ---------- dialog ---------- */
   const box = document.createElement('div');
@@ -113,7 +115,7 @@ async function start() {
   ${tab === 'in' ? '<button type="button" class="acct-link" data-t="reset">Forgot password?</button>' : ''}
   ${reset ? '<button type="button" class="acct-link" data-t="in">Back to log in</button>' : ''}
   <p class="acct-msg" aria-live="polite"></p>
-  ${tab === 'up' ? '<p class="acct-note">Your account keeps your Run Diary safe and the same on every phone and computer. <a href="privacy.html">Privacy policy</a></p>' : ''}
+  ${tab === 'up' ? '<p class="acct-note">Your account keeps your Run Diary safe and the same on every phone and computer. <a href="' + HOME + 'privacy.html">Privacy policy</a></p>' : ''}
  </div>`;
     box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; draw(); const f = box.querySelector('input'); if (f) f.focus(); }));
     $('acct-form').addEventListener('submit', submit);
@@ -189,7 +191,7 @@ async function start() {
    <button type="submit" class="btn dark acct-go">Save my details</button>
   </form>
   <p class="acct-msg" aria-live="polite">${esc(msg || '')}</p>
-  <div class="acct-row"><a class="btn" href="#diary" id="a-diary">📓 My Run Diary</a><button type="button" class="btn" id="a-out">Log out</button></div>
+  <div class="acct-row"><a class="btn" href="${HOME}#diary" id="a-diary">📓 My Run Diary</a><button type="button" class="btn" id="a-out">Log out</button></div>
   <div class="acct-danger">
    <button type="button" class="acct-link" id="a-del-show">Delete my account</button>
    <div id="a-del" hidden>
@@ -228,9 +230,9 @@ async function start() {
     try {
       if (isGoogle()) await A.reauthenticateWithPopup(user, new A.GoogleAuthProvider());
       else await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, pass));
-      const snap = await F.getDocs(F.collection(db, 'users', user.uid, 'runs'));
+      const snap = await F.getDocs(F.collection(db, 'users', user.uid, 'runs')), snap2 = await F.getDocs(F.collection(db, 'users', user.uid, 'entries'));
       let batch = F.writeBatch(db), n = 0;
-      for (const d of snap.docs) { batch.delete(d.ref); if (++n % 400 === 0) { await batch.commit(); batch = F.writeBatch(db); } }
+      for (const d of snap.docs.concat(snap2.docs)) { batch.delete(d.ref); if (++n % 400 === 0) { await batch.commit(); batch = F.writeBatch(db); } }
       batch.delete(F.doc(db, 'users', user.uid));
       await batch.commit();
       await A.deleteUser(user);
@@ -277,20 +279,31 @@ async function start() {
     } catch (err) { console.warn('Could not load the diary', err); }
   };
 
+  /* for other pages (race pacer): the member's diary runs and leaderboard entries */
+  const entriesCol = () => F.collection(db, 'users', user.uid, 'entries');
+  Object.defineProperty(window.TRP_ACCOUNT, 'profile', { get: () => profile });
+  Object.assign(window.TRP_ACCOUNT, {
+    runs: async () => user ? (await F.getDocs(runsCol())).docs.map(d => d.data()) : [],
+    entries: async () => user ? (await F.getDocs(entriesCol())).docs.map(d => d.data()) : [],
+    saveEntry: async e => { if (user) await F.setDoc(F.doc(entriesCol(), String(e.id)), { id: String(e.id), key: String(e.key), race: String(e.race || ''), added: F.serverTimestamp() }); },
+    removeEntry: async id => { if (user) await F.deleteDoc(F.doc(entriesCol(), String(id))); }
+  });
+  const tell = () => window.dispatchEvent(new CustomEvent('trp-auth', { detail: { user, profile } }));
+
   const signedIn = async (u, fresh) => {
     user = u;
     if (!profile) {
       try { const s = await F.getDoc(F.doc(db, 'users', u.uid)); profile = s.exists() ? s.data() : { name: u.displayName || '', cell: '' }; }
       catch (err) { profile = { name: u.displayName || '', cell: '' }; }
     }
-    paintButton(); greet(); await loadDiary();
+    paintButton(); greet(); await loadDiary(); tell();
     if (fresh) { drawIn('Welcome to the Playground! Check your inbox to confirm your email.'); }
     else if (!box.hidden) drawIn();
   };
 
   A.onAuthStateChanged(auth, u => {
     if (u) { if (!creating && (!user || user.uid !== u.uid)) { profile = null; signedIn(u); } }
-    else { user = null; profile = null; tab = 'in'; paintButton(); if (window.TRP_DIARY) window.TRP_DIARY.off(); if (!box.hidden) draw(); }
+    else { user = null; profile = null; tab = 'in'; paintButton(); if (window.TRP_DIARY) window.TRP_DIARY.off(); if (!box.hidden) draw(); tell(); }
   });
   paintButton();
 }

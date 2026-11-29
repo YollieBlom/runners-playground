@@ -17,6 +17,11 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && request.resource.data.size() < 30;
       }
+      // race pacer leaderboard entries this member added (lets them edit from any device)
+      match /entries/{entryId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.keys().hasOnly(['id', 'key', 'race', 'added']);
+      }
     }
     // everything else is closed
     match /{document=**} {
