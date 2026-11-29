@@ -11,6 +11,10 @@
      week back to 85%.
    - With the Daily nudge on, the reminder carries that day's session
      (OneSignal tags tp_date + tp_msg, sent by Reminders.gs).
+   - After race day: a recovery week or two of short optional jogs, then
+     "Plan complete" with a choice: next race, or a Keep fit plan.
+   - Keep fit: no race, a steady repeating 4-week cycle (plan.mode = 'fit').
+   - The card lists the next 7 days from today, with dates.
    ===================================================================== */
 (() => {
 const $ = id => document.getElementById(id);
@@ -43,7 +47,38 @@ const LAYOUT = {
 const MAX_WEEKS = 20;
 const peakLong = D => D <= 5 ? 8 : D <= 10 ? 14 : D <= 21.1 ? 19 : D <= 42.2 ? 32 : 42;
 
+/* ---------- after race day: recovery ----------
+   Days after the race, by race distance: a few short, very easy jogs, then "Plan complete". */
+const RECOVERY = D => D <= 10 ? { days: 7, runs: { 3: 3, 5: 4, 7: 5 } }
+  : D <= 21.1 ? { days: 10, runs: { 3: 3, 5: 4, 7: 5, 9: 6 } }
+  : { days: 14, runs: { 4: 3, 6: 4, 8: 5, 10: 5, 12: 6, 14: 8 } };
+const recoveryEnd = p => addDays(p.race.date, RECOVERY(p.race.km).days);
+
+/* ---------- Keep fit: no race, a steady repeating 4-week cycle ----------
+   Long run around the size the runner picked (easier every 4th week), one quality
+   session, the rest easy. Paces by feel, since there's no goal time. */
+const FIT_LONG = [0.85, 0.92, 1, 0.75];
+function buildFit(p) {
+  return { fit: true, first: monday(p.start || today()), layout: LAYOUT[p.long][p.days], Lf: p.fitKm || 8 };
+}
+function fitSession(p, s, B) {
+  if (s < B.first) return null;
+  const w = daysBetween(B.first, monday(s)) / 7, kind = B.layout[dow(s)];
+  if (!kind) return null;
+  const L = r05(B.Lf * FIT_LONG[w % 4]), E = r05(Math.min(10, Math.max(3, B.Lf * 0.5)));
+  if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: 'Slow and steady, at a pace where you could chat the whole way. Walk breaks are fine.' };
+  if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: 'Chatting pace. If it feels hard, slow down. Easy runs are meant to feel easy.' };
+  if (w % 4 === 3) return { t: 'E', km: E, title: `Easy ${E} km + 6 strides`, text: 'An easier week. Chatting pace, then 6 × 20 s quick-but-relaxed strides at the end.' };
+  if (w % 2 === 0) {
+    const mins = [15, 20, 25][w % 4 === 0 ? 0 : 2] || 20;
+    return { t: 'Q', km: r05(3 + mins / 6), title: `Tempo run: ${mins} min comfortably hard`, text: `2 km easy, then ${mins} min comfortably hard (you can talk in short bursts), then 1 km easy.` };
+  }
+  const reps = w % 4 === 1 ? 6 : 5, m = w % 4 === 1 ? 400 : 600;
+  return { t: 'Q', km: r05(3 + reps * m / 1000 * 1.6), title: `Intervals: ${reps} × ${m} m`, text: `2 km easy, then ${reps} × ${m} m fast but controlled, with 90 s easy jog between, then 1 km easy.` };
+}
+
 function build(p) {
+  if (p.mode === 'fit') return buildFit(p);
   const D = p.race.km, raceDay = p.race.date;
   const G = p.goal > 0 ? p.goal : D * (D <= 10 ? 390 : D <= 21.1 ? 420 : 450);   // no goal: a comfortable pace
   const gp = G / D;
@@ -76,6 +111,13 @@ function build(p) {
 /* the session on one day (null = rest) */
 function session(p, s, B) {
   B = B || build(p);
+  if (p.start && s < p.start) return null;            /* nothing before the plan began */
+  if (B.fit) return fitSession(p, s, B);
+  if (s > B.raceDay) {
+    const n = daysBetween(B.raceDay, s), R = RECOVERY(B.D), km = R.runs[n];
+    if (n > R.days || !km) return null;
+    return { t: 'E', km, rec: true, title: `Recovery jog: ${km} km`, text: 'Very easy, no watch-watching. If your legs still feel the race, walk it or take another rest day. That\'s fine.' };
+  }
   if (s === B.raceDay) return { t: 'R', km: B.D, title: '🏁 Race day: ' + p.race.name, text: `${p.race.label || B.D + ' km'}. Start easy, run your plan${p.goal ? ', and go get ' + dur(p.goal) : ''}! Log your result in the diary afterwards.` };
   if (s > B.raceDay || s < B.first) return null;
   if (daysBetween(s, B.raceDay) === 1) return { t: 'E', km: 3, title: 'Shake-out: 3 km very easy', text: '15 to 20 minutes, super relaxed, plus 4 short strides. Lay out your kit tonight.' };
@@ -122,7 +164,7 @@ const missedLast7 = () => {
 };
 const ease = () => missedLast7() >= 2 ? 0.85 : 1;
 const sessionFor = (s, B) => {
-  const x = session(plan, s, B); if (!x || x.t === 'R') return x;
+  const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec) return x;
   const f = ease(); if (f === 1 || s < today()) return x;
   const km = r05(x.km * f);
   return { ...x, km, title: x.title.replace(/\d+(\.\d+)? km/, km + ' km'), eased: true };
@@ -142,52 +184,105 @@ const pending = () => { try { return JSON.parse(sessionStorage.getItem(SETUP)); 
 
 /* ---------- drawing ---------- */
 const box = $('tp');
+let fitSetup = false;                      /* showing the Keep fit setup form */
+const isFit = () => plan && plan.mode === 'fit';
+const ended = () => plan && !isFit() && today() > recoveryEnd(plan);
+const shortDay = s => `<span class="tp-d"><b>${DAY[dow(s)]}</b><small>${toD(s).getUTCDate()} ${MON[toD(s).getUTCMonth()]}</small></span>`;
+const startBtns = (raceLabel) => `<div class="tp-btns"><a class="btn dark" href="${PACER}">${raceLabel}</a><button type="button" class="btn" data-tp="fit">💪 Keep fit plan</button></div>`;
+
 const draw = () => {
   if (!box) return;
   const a = acct(), want = pending();
   if (!a) {
-    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner</b><span>${want ? 'Log in to start your plan for <b>' + esc(want.name) + '</b>.' : 'A day-by-day plan to your race goal. Log in to start.'}</span></div><button type="button" class="btn dark sm" id="tp-login">Log in</button></div>`;
+    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner</b><span>${want ? 'Log in to start your plan for <b>' + esc(want.name) + '</b>.' : 'A day-by-day plan to your race goal, or just to keep fit. Log in to start.'}</span></div><button type="button" class="btn dark sm" id="tp-login">Log in</button></div>`;
     return;
   }
-  if (want && (!plan || plan.race.id !== want.id || plan.race.date !== want.date)) return drawSetup(want);
+  if (want && (!plan || !plan.race || plan.race.id !== want.id || plan.race.date !== want.date)) return drawSetup(want);
+  if (fitSetup) return drawSetup({ fit: true });
   if (!plan) {
-    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner</b><span>Pick your race and goal in the race pacer, then tap <b>"Train for this goal"</b>.</span></div><a class="btn dark sm" href="${PACER}">Pick a race</a></div>`;
+    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner</b><span>Training for a race? Pick it in the race pacer and tap <b>"Train for this goal"</b>. No race? Start a <b>Keep fit</b> plan.</span></div></div>${startBtns('🏁 Pick a race')}`;
     return;
   }
   const t = today(), B = build(plan);
-  if (t > plan.race.date) {
-    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🎉</span><div><b>Plan complete: ${esc(plan.race.name)}</b><span>Hope it went brilliantly! Log your result in the diary, then pick your next race.</span></div><a class="btn dark sm" href="${PACER}">Next race</a></div><button type="button" class="tp-link" data-tp="stop">Clear this plan</button>`;
+  if (ended()) {
+    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🎉</span><div><b>Plan complete: ${esc(plan.race.name)}</b><span>Race done, recovery done. What's next? Pick your next race, or keep your legs ticking over with a Keep fit plan.</span></div></div>${startBtns('🏁 Next race')}<button type="button" class="tp-link" data-tp="stop">Clear this plan</button>`;
     return;
   }
   const x = sessionFor(t, B), st = done(t) ? 'done' : status(t);
-  const toGo = daysBetween(t, plan.race.date), wk = Math.min(B.W, Math.max(1, daysBetween(B.first, monday(t)) / 7 + 1));
-  const before = t < B.first;
+  const startDay = plan.start && plan.start > B.first ? plan.start : B.first;
+  const before = t < startDay, after = !isFit() && t > plan.race.date;
   let next = null; for (let i = 1; i <= 14 && !next; i++) { const s = addDays(t, i); const y = sessionFor(s, B); if (y) next = { s, y }; }
-  const week = Array.from({ length: 7 }, (_, i) => addDays(monday(t), i)).map(s => {
-    const y = sessionFor(s, B), mine = s >= (plan.start || t);   /* days before the plan started aren't marked */
-    const mark = !y || !mine ? '' : done(s) ? '✓' : status(s) === 'skip' ? '✗' : s < t ? '–' : '';
-    return `<li class="${s === t ? 'now' : ''}"><span>${DAY[dow(s)]}</span><span>${y ? esc(y.title) : '<i>Rest</i>'}</span><b>${mark}</b></li>`;
+
+  /* header line */
+  let head, sub;
+  if (isFit()) {
+    head = 'Training partner · Keep fit';
+    sub = (before ? 'Starts ' + nice(startDay) : 'Week ' + (daysBetween(B.first, monday(t)) / 7 + 1)) + ' · ' + plan.days + ' runs a week';
+  } else {
+    const toGo = daysBetween(t, plan.race.date), wk = Math.min(B.W, Math.max(1, daysBetween(B.first, monday(t)) / 7 + 1));
+    head = 'Training partner · ' + esc(plan.race.name);
+    sub = after ? `Recovery · day ${daysBetween(plan.race.date, t)} of ${RECOVERY(B.D).days}`
+      : (before ? 'Plan starts ' + nice(startDay) : 'Week ' + wk + ' of ' + B.W) + ' · ' + (toGo === 0 ? 'race day!' : toGo === 1 ? 'race tomorrow' : toGo + ' days to go') + (plan.goal ? ' · goal ' + dur(plan.goal) : '');
+  }
+
+  /* the next 7 days, starting today, with dates */
+  const lastDay = isFit() ? null : recoveryEnd(plan);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(t, i)).map(s => {
+    const y = sessionFor(s, B);
+    const mark = !y ? '' : done(s) ? '✓' : status(s) === 'skip' ? '✗' : '';
+    const what = y ? esc(y.title) : lastDay && s > lastDay ? '<i>Plan complete 🎉</i>' : '<i>Rest</i>';
+    return `<li class="${s === t ? 'now' : ''}">${shortDay(s)}<span>${what}</span><b>${mark}</b></li>`;
   }).join('');
+
+  /* how the last 7 days went (planned sessions only, since the plan started) */
+  let planned = 0, hit = 0;
+  for (let i = 1; i <= 7; i++) { const s = addDays(t, -i); if (s < (plan.start || t)) break; if (session(plan, s, B)) { planned++; if (done(s)) hit++; } }
+  const recap = planned ? `<p class="tp-small tp-recap">Last 7 days: <b>${hit} of ${planned}</b> sessions done${hit === planned ? ' 🔥' : ''}</p>` : '';
+
+  const recNote = after && x ? '<p class="tp-note">Recovery time. These runs are optional and meant to feel easy.</p>' : '';
   box.innerHTML = `
-    <div class="tp-head"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner · ${esc(plan.race.name)}</b><span>${before ? 'Plan starts ' + nice(B.first) : 'Week ' + wk + ' of ' + B.W} · ${toGo === 0 ? 'race day!' : toGo === 1 ? 'race tomorrow' : toGo + ' days to go'}${plan.goal ? ' · goal ' + dur(plan.goal) : ''}</span></div></div>
+    <div class="tp-head"><span class="tp-ico" aria-hidden="true">${isFit() ? '💪' : after ? '🛀' : '🤝'}</span><div><b>${head}</b><span>${sub}</span></div></div>
     <div class="tp-today">
       <small>Today · ${nice(t)}</small>
-      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
+      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
         ${st === 'done' ? '<p class="tp-ok">✓ Done. Lekker! See you next session.</p>' : st === 'skip' ? '<p class="tp-ok">No worries. Rest up and go again next time. <button type="button" class="tp-link" data-tp="undo">Undo</button></p>'
           : `<div class="tp-btns"><button type="button" class="btn dark" data-tp="done">✓ I did it</button><button type="button" class="btn" data-tp="skip">Didn't do it</button></div>`}`
-      : before ? `<h3>Your plan starts ${nice(B.first)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>` : `<h3>Rest day 😌</h3><p>Recovery is training too.${next ? ' Next: <b>' + esc(next.y.title) + '</b> on ' + nice(next.s) + '.' : ''}</p>`}
+      : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>`
+      : `<h3>Rest day 😌</h3><p>${after ? 'Your body is rebuilding after the race. Let it.' : 'Recovery is training too.'}${next ? ' Next: <b>' + esc(next.y.title) + '</b> on ' + nice(next.s) + '.' : ''}</p>`}
     </div>
-    <details class="tp-week"><summary>This week</summary><ul>${week}</ul></details>
+    <details class="tp-week" open><summary>Next 7 days</summary>${recap}<ul>${week}</ul></details>
+    ${after ? `<p class="tp-foot">Already know your next race? <a href="${PACER}">Pick it</a> and your new plan starts after recovery.</p>` : ''}
+    ${isFit() ? `<p class="tp-foot">Got a race coming up? <a href="${PACER}">Pick it in the race pacer</a> to switch to a race plan.</p>` : ''}
     <p class="tp-foot" id="tp-push"></p>
     <button type="button" class="tp-link" data-tp="stop">Stop this plan</button>`;
   pushNote();
 };
 
 const drawSetup = w => {
+  if (w.fit) {
+    const opts = [5, 8, 10, 15], near = opts.reduce((b, v) => Math.abs(v - (recentLong || 8)) < Math.abs(b - (recentLong || 8)) ? v : b, 8);
+    box.innerHTML = `
+      <div class="tp-head"><span class="tp-ico" aria-hidden="true">💪</span><div><b>Start a Keep fit plan</b><span>No race needed. A steady week of runs that keeps you fit and ready for whatever comes next.</span></div></div>
+      <form id="tp-form" class="tp-form" novalidate>
+        ${recentLong ? `<p class="tp-small">Your longest run in the last 6 weeks: <b>${recentLong} km</b>.</p>` : ''}
+        <span class="tp-lab">Long run of about</span>
+        <div class="tp-seg" data-k="fitKm">${opts.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === near}">${v} km</button>`).join('')}</div>
+        <span class="tp-lab">Runs per week</span>
+        <div class="tp-seg" data-k="days">${[3, 4, 5].map(n => `<button type="button" data-v="${n}" aria-pressed="${n === 3}">${n}</button>`).join('')}</div>
+        <span class="tp-lab">Long run on</span>
+        <div class="tp-seg" data-k="long">${[[5, 'Saturday'], [6, 'Sunday']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === 6}">${l}</button>`).join('')}</div>
+        <button type="submit" class="btn pk" style="margin-top:14px">Start keeping fit</button>
+        <button type="button" class="tp-link" data-tp="cancel">Not now</button>
+      </form>`;
+    return;
+  }
   const raceTxt = esc(w.name) + ' · ' + esc(w.label || w.km + ' km') + ' · ' + nice(w.date);
+  /* still recovering from the last race? the new plan starts after recovery */
+  const recNote = plan && plan.race && today() > plan.race.date && today() <= recoveryEnd(plan) ? `<p class="tp-small">You're still in recovery from ${esc(plan.race.name)}, so your new plan starts on ${nice(addDays(recoveryEnd(plan), 1))}.</p>` : '';
   box.innerHTML = `
     <div class="tp-head"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Start your training plan</b><span>${raceTxt}</span></div></div>
     <form id="tp-form" class="tp-form" novalidate>
+      ${recNote}
       ${recentLong ? `<p class="tp-small">Your longest run in the last 6 weeks: <b>${recentLong} km</b>. Your plan builds from there.</p>` : '<p class="tp-small">No recent runs in your diary, so your plan starts gently. Log your runs to keep it on track.</p>'}
       <label class="field">Goal time (optional)<input id="tp-goal" inputmode="numeric" placeholder="e.g. 55:00" value="${w.goal ? dur(w.goal) : ''}"></label>
       <span class="tp-lab">Runs per week</span>
@@ -207,7 +302,7 @@ const pushNote = () => {
 };
 const syncPush = () => {
   const P = window.TRP_PUSH; if (!P || !P.on()) return;
-  if (!plan || today() > plan.race.date) { P.tag({ tp_date: 'none', tp_msg: '' }); return; }
+  if (!plan || ended()) { P.tag({ tp_date: 'none', tp_msg: '' }); return; }
   const B = build(plan); let s = today(), x = null;
   for (let i = 0; i < 14; i++, s = addDays(s, 1)) { if (i === 0 && (done(s) || status(s) === 'skip')) continue; x = sessionFor(s, B); if (x) break; }
   if (!x) { P.tag({ tp_date: 'none', tp_msg: '' }); return; }
@@ -231,7 +326,8 @@ box && box.addEventListener('click', async e => {
   if (act === 'done') { const x = sessionFor(t); await mark(t, 'done'); if (x) fillDiary(x); }
   else if (act === 'skip') await mark(t, 'skip');
   else if (act === 'undo') await mark(t, null);
-  else if (act === 'cancel') { try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }
+  else if (act === 'cancel') { fitSetup = false; try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }
+  else if (act === 'fit') { fitSetup = true; draw(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'nudge') { e.preventDefault(); const c = $('r-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   else if (act === 'stop') {
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to stop and delete this plan'; return; }
@@ -240,11 +336,19 @@ box && box.addEventListener('click', async e => {
 });
 box && box.addEventListener('submit', async e => {
   e.preventDefault();
-  const w = pending(); if (!w) return;
   const pick = k => +box.querySelector(`.tp-seg[data-k="${k}"] [aria-pressed="true"]`).dataset.v;
-  const goal = readT($('tp-goal').value);
-  plan = { race: { id: w.id, name: w.name, date: w.date, km: w.km, label: w.label }, goal: goal > 60 ? goal : 0, base: recentLong || 0, days: pick('days'), long: pick('long'), start: today(), created: today(), log: {} };
-  try { sessionStorage.removeItem(SETUP); } catch (err) {}
+  const w = pending();
+  if (w) {
+    const goal = readT($('tp-goal').value);
+    /* still recovering from the last race: the new plan starts the day after recovery */
+    const rec = plan && plan.race && today() > plan.race.date && today() <= recoveryEnd(plan) ? addDays(recoveryEnd(plan), 1) : '';
+    const start = rec && rec < w.date ? rec : today();
+    plan = { race: { id: w.id, name: w.name, date: w.date, km: w.km, label: w.label }, goal: goal > 60 ? goal : 0, base: recentLong || 0, days: pick('days'), long: pick('long'), start, created: today(), log: {} };
+    try { sessionStorage.removeItem(SETUP); } catch (err) {}
+  } else if (fitSetup) {
+    plan = { mode: 'fit', race: null, fitKm: pick('fitKm'), base: recentLong || 0, days: pick('days'), long: pick('long'), start: today(), created: today(), log: {} };
+    fitSetup = false;
+  } else return;
   draw(); syncPush(); await persist();
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
