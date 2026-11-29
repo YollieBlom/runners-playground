@@ -180,6 +180,7 @@ footer a{color:#fff}
 .drop{display:block;border:3px dashed var(--ink);border-radius:20px;padding:22px;text-align:center;font-weight:700;background:var(--tq-l);cursor:pointer;margin-bottom:14px}
 .drop input{display:block;margin:10px auto 0;max-width:100%;font-size:15px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#h-save.done{background:var(--tq-d);box-shadow:4px 4px 0 var(--ye)}
 .status{min-height:24px;font-weight:700;font-size:15px;margin:4px 0 12px;color:var(--tq-d)}
 .status.err{color:var(--pk-d)}
 .mini{min-height:44px;padding:8px 16px;border:var(--line);border-radius:999px;background:var(--ye);font:800 15px 'Nunito',sans-serif;color:var(--ink);cursor:pointer}
@@ -1289,16 +1290,24 @@ $('d-imp-go').addEventListener('click', async () => {
   finally { $('d-imp-go').disabled = false; }
 });
 $('d-login').addEventListener('click', () => window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'));
+/* clear "it saved" feedback on the button + a short pop-up, so runners don't tap save again */
+const saved = (btn, text) => { btn.disabled = true; btn.textContent = text; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.disabled = false; btn.textContent = 'Save to my diary'; btn.classList.remove('done'); }, 2500); };
+const saveToast = m => { const t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:95;background:#0F2236;color:#fff;padding:12px 18px;border-radius:14px;border:2px solid #FFD23F;font-weight:800;max-width:90vw;text-align:center'; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); };
 $('h-save').addEventListener('click', async () => {
   calc();
   if (!current) { status('Fill in the run first.', true); return; }
   if (!diaryOpen()) { status('Log in, or open your diary below (username and PIN), then tap save again.', true); $('diary-panel').scrollIntoView({ behavior: 'smooth' }); $('d-user').focus({ preventScroll: true }); return; }
+  const btn = $('h-save');
+  /* the same run twice (same date, time, distance and duration) is only saved once */
+  if (runs.some(r => r.date === current.date && r.time === current.time && String(r.km) === String(current.km) && Math.round(r.secs) === Math.round(current.secs))) { saved(btn, '✓ Already in your diary'); return; }
   const run = { ...current, id: Date.now() };
-  if (cloud) { try { await cloud.add(run); } catch (err) { status('Could not save to your account. Check your connection and try again.', true); return; } }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  if (cloud) { try { await cloud.add(run); } catch (err) { btn.disabled = false; btn.textContent = 'Save to my diary'; status('Could not save to your account. Check your connection and try again.', true); saveToast('Not saved: check your connection and try again.'); return; } }
   runs.push(run);
   runs.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (!cloud) await persist();
   render(); status('Saved to your diary.'); window.dispatchEvent(new Event('trp-run-saved'));
+  saved(btn, '✓ Saved to your diary!'); saveToast('Run saved to your diary ✓');
 });
 $('d-rows').addEventListener('click', async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
