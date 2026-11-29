@@ -467,7 +467,11 @@ body.reading{overflow:hidden}
      <button type="button" data-src="pic" aria-pressed="false">Screenshot</button>
     </div>
     <label class="drop" id="drop-gpx" hidden>Upload a .gpx file from your watch, Strava or Garmin<input id="gpx-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
-    <label class="drop" id="drop-pic" hidden>Upload a screenshot or photo of your run summary<input id="pic-file" type="file" accept="image/*"></label>
+    <div id="drop-pic" hidden>
+     <label class="drop">Upload a screenshot or photo of your run summary<input id="pic-file" type="file" accept="image/*"></label>
+     <img id="pic-prev" alt="The picture you shared" hidden style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px">
+     <p style="font-size:14px;margin:0 0 12px"><b>From Strava on Android:</b> add this site to your home screen once (Chrome menu ⋮ &gt; Add to Home screen). Then in Strava tap Share, pick the card with the map, tap <b>More</b> and choose <b>Playground</b>.</p>
+    </div>
     <p class="status" id="h-status" aria-live="polite"></p>
     <div class="duo">
      <label class="field">Date<input id="h-date" type="date"></label>
@@ -1035,45 +1039,111 @@ $('gpx-file').addEventListener('change', async e => {
   } catch (err) { status((err.message || 'Could not read that file.') + ' Try typing the run in instead.', true); }
 });
 
-/* --- screenshot upload (read on the device with Tesseract.js) --- */
-let tessLoading = null;
-const loadTess = () => tessLoading || (tessLoading = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = () => res(window.Tesseract); s.onerror = () => rej(new Error('Could not load the screenshot reader.')); document.head.appendChild(s); }));
+/* --- screenshot upload (read on the device with Tesseract.js) ---
+   Also used when a runner shares a picture straight from Strava (see "shared from another app" below). */
+let tessLoading = null, tessWorker = null;
+const loadTess = () => tessLoading || (tessLoading = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = () => res(window.Tesseract); s.onerror = () => { tessLoading = null; rej(new Error('Could not load the screenshot reader.')); }; document.head.appendChild(s); }));
+const getWorker = async () => { const T = await loadTess(); if (!tessWorker) tessWorker = await T.createWorker('eng'); return tessWorker; };
 const toSecs = s => { const p = s.split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
 const parseShot = text => {
-  const t = text.replace(/,/g, '.').replace(/[’'′]/g, ':').replace(/″|"/g, '');
+  const t = text.replace(/(\d),(\d)/g, '$1.$2').replace(/[’'′]/g, ':').replace(/″|"/g, '');
   const out = {};
-  const dist = t.match(/(\d{1,3}(?:\.\d{1,2})?)\s*(?:km|kilomet)/i) || t.match(/distance\D{0,15}(\d{1,3}\.\d{1,2})/i);
+  /* distance: "4.02 km" (not the "/km" of a pace) */
+  const dist = t.match(/(?<![\d.:\/])(\d{1,3}(?:\.\d{1,2})?)\s*(?:km|kilomet)/i) || t.match(/distance\D{0,15}(\d{1,3}\.\d{1,2})/i);
   if (dist) out.km = parseFloat(dist[1]);
-  const times = [...t.matchAll(/(\d{1,2}:\d{2}(?::\d{2})?)(\s*\/\s*km|\s*min\/km)?/gi)];
-  const nonPace = times.filter(m => !m[2] && !/pace/i.test(t.slice(Math.max(0, m.index - 14), m.index)));
-  const durations = nonPace.map(m => toSecs(m[1])).filter(s => s >= 300 && s < 86400);
-  if (durations.length) out.secs = Math.max(...durations);
+  /* pace: "6:20 /km" */
+  const pace = t.match(/(\d{1,2}:\d{2})\s*(?:\/\s*km|min\s*\/\s*km|\/\s*k\b)/i);
+  if (pace) out.pace = toSecs(pace[1]);
+  /* time, Strava style: "25m 30s", "1h 5m", "1h 05m 12s" */
+  const hms = [...t.matchAll(/(?<![\d.])(?:(\d{1,2})\s*h\s*)?(\d{1,2})\s*m(?![a-z])\s*(?:(\d{1,2})\s*s\b)?/gi)]
+    .filter(m => m[1] || m[3])
+    .map(m => (+m[1] || 0) * 3600 + (+m[2]) * 60 + (+m[3] || 0))
+    .filter(s => s >= 60 && s < 86400);
+  if (hms.length) out.secs = Math.max(...hms);
+  else {
+    /* time as 25:30 or 1:05:12, skipping paces and km splits */
+    const times = [...t.matchAll(/(\d{1,2}:\d{2}(?::\d{2})?)(\s*\/\s*km|\s*min\/km|\s*\/\s*k\b)?/gi)]
+      .filter(m => !m[2] && !/pace/i.test(t.slice(Math.max(0, m.index - 14), m.index)));
+    const labelled = times.filter(m => /time/i.test(t.slice(Math.max(0, m.index - 30), m.index)));
+    const long = times.filter(m => m[1].split(':').length === 3);
+    const pick = labelled.length ? labelled : long.length ? long : /split/i.test(t) ? [] : times;
+    const durations = pick.map(m => toSecs(m[1])).filter(s => s >= 300 && s < 86400);
+    if (durations.length) out.secs = Math.max(...durations);
+  }
+  if (!out.secs && out.km && out.pace) { out.secs = Math.round(out.km * out.pace); out.fromPace = true; }
+  if (out.secs && out.pace && !out.km) { out.km = Math.round(out.secs / out.pace * 100) / 100; out.kmFromPace = true; }
+  if (out.secs && out.km) { const p = out.secs / out.km; if (p < 120 || p > 1500) delete out.km; } // not a believable run pace
   const temp = t.match(/(-?\d{1,2}(?:\.\d)?)\s*°\s*C?/i) || t.match(/temp\D{0,12}(-?\d{1,2}(?:\.\d)?)/i);
   if (temp) out.temp = parseFloat(temp[1]);
   const hum = t.match(/humid\D{0,12}(\d{1,3})\s*%/i) || t.match(/(\d{1,3})\s*%\s*(?:humid|rh)/i);
   if (hum) out.rh = parseInt(hum[1], 10);
   const date = t.match(/(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})/) || null;
   if (date) out.date = `${date[1]}-${pad(date[2])}-${pad(date[3])}`;
+  /* Strava names runs by time of day: Morning / Lunch / Afternoon / Evening / Night Run */
+  const when = t.match(/\b(morning|lunch|afternoon|evening|night)\s+run\b/i);
+  if (when) out.time = { morning: '06:00', lunch: '12:00', afternoon: '15:00', evening: '18:00', night: '20:00' }[when[1].toLowerCase()];
   return out;
 };
-$('pic-file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  status('Reading your screenshot… this can take 10–20 seconds the first time.');
+/* make the picture easier to read: big enough, and see-through stickers put on a dark background */
+const prepImage = async file => {
   try {
-    const T = await loadTess();
-    const { data } = await T.recognize(f, 'eng');
-    const got = parseShot(data.text || '');
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(3, Math.max(1, 1400 / bmp.width));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+  } catch (e) { return file; }
+};
+const shotScore = g => (g.km && !g.kmFromPace ? 2 : g.km ? 1 : 0) + (g.secs && !g.fromPace ? 2 : g.secs ? 1 : 0) + (g.pace ? 1 : 0);
+const readPicture = async file => {
+  status('Reading your picture… this can take 10–20 seconds the first time.');
+  try {
+    const prev = $('pic-prev'); if (prev) { try { prev.src = URL.createObjectURL(file); prev.hidden = false; } catch (e) {} }
+    const w = await getWorker(), img = await prepImage(file);
+    /* pass 1: "sparse text" finds numbers scattered over a card; pass 2 (only if needed): normal page reading */
+    await w.setParameters({ tessedit_pageseg_mode: '11' });
+    let got = parseShot((await w.recognize(img)).data.text || '');
+    if (shotScore(got) < 5) {
+      await w.setParameters({ tessedit_pageseg_mode: '3' });
+      const g2 = parseShot((await w.recognize(img)).data.text || '');
+      const best = shotScore(g2) > shotScore(got) ? g2 : got, other = best === got ? g2 : got;
+      got = { ...other, ...best };
+    }
     const found = [];
     if (got.km) { $('h-d').value = got.km; found.push(got.km + ' km'); }
-    if (got.secs) { $('h-h').value = Math.floor(got.secs / 3600); $('h-m').value = Math.floor(got.secs % 3600 / 60); $('h-s').value = got.secs % 60; found.push('time ' + fmt(got.secs)); }
+    if (got.secs) { $('h-h').value = Math.floor(got.secs / 3600); $('h-m').value = Math.floor(got.secs % 3600 / 60); $('h-s').value = got.secs % 60; found.push('time ' + fmt(got.secs) + (got.fromPace ? ' (worked out from your pace)' : '')); }
     if (got.date) { $('h-date').value = got.date; found.push(got.date); }
+    if (got.time) { $('h-time').value = got.time; }
     if (got.temp != null) { $('h-t').value = got.temp; found.push(got.temp + ' °C'); }
     if (got.rh) { $('h-rh').value = got.rh; found.push(got.rh + '% humidity'); }
     calc();
-    if (!found.length) throw new Error('We couldn\'t find run details in that picture.');
-    status('Found: ' + found.join(', ') + '. Please check the numbers below.' + (got.temp == null || !got.rh ? ' Tap the weather button to fill in the weather.' : ''));
-  } catch (err) { status((err.message || 'Could not read that picture.') + ' Try a clearer screenshot, or type it in.', true); }
-});
+    if (!got.km && !got.secs) throw new Error('We couldn\'t find run details in that picture.');
+    status('Found: ' + found.join(', ') + '. Please check the numbers below' + (got.date ? '' : ' (the date is set to today)') + '.' + (got.temp == null || !got.rh ? ' Then fill in where you ran and tap the weather button.' : ''));
+  } catch (err) { status((err.message || 'Could not read that picture.') + ' Try the Strava card with the map, or type it in.', true); }
+};
+$('pic-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) readPicture(f); });
+
+/* --- shared from another app (Strava "Share" > More > Playground). The service worker (sw.js)
+   catches the picture, keeps it for a moment and opens this page with ?shared=1 --- */
+const takeShared = async () => {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('shared')) return;
+  history.replaceState(null, '', location.pathname + '#diary');
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  document.querySelector('[data-src="pic"]').click();
+  setTimeout(() => $('drop-pic').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  try {
+    if (q.get('shared') === 'error' || !window.caches) throw new Error('x');
+    const c = await caches.open('trp-share');
+    const r = await c.match('/shared/image'), m = await c.match('/shared/meta');
+    await c.delete('/shared/image'); await c.delete('/shared/meta');
+    if (r) { const blob = await r.blob(); await readPicture(blob); return; }
+    if (m) { status('Strava sent a link, not a picture. In Strava, tap Share and pick one of the picture cards (the one with the map works best), then share to Playground again.', true); return; }
+    throw new Error('x');
+  } catch (e) { status('The shared picture didn\'t come through. Save it from Strava and upload it here instead.', true); }
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+takeShared();
 
 /* --- private diary: one per username, encrypted with that user's PIN, stored on this device --- */
 const KEY = 'trp-diaries-v2', OLD_KEY = 'trp-diary-v1';
