@@ -1,0 +1,26 @@
+rules_version = '2';
+// THE RUNNERS PLAYGROUND — Firestore security rules
+// Paste this into Firebase console > Firestore Database > Rules > Publish.
+// Each runner can only read and change their own profile and runs. Nobody else (not even other members) can.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'cell', 'created', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && (!('cell' in request.resource.data) || (request.resource.data.cell is string && request.resource.data.cell.size() <= 16));
+      match /runs/{runId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.size() < 30;
+      }
+    }
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

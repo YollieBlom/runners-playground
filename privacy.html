@@ -60,7 +60,7 @@ footer a{color:#fff}
 </div></div>
 
 <div class="hero"><div class="in">
- <span class="pill">Last updated: 28 November 2026</span>
+ <span class="pill">Last updated: 29 November 2026</span>
  <h1 style="margin-top:12px">Privacy policy</h1>
  <p>Your runs, your details, your choice. Here's exactly what The Runners Playground collects, why, where it's kept and how to have it removed. Written in plain language, in line with South Africa's Protection of Personal Information Act (POPIA).</p>
 </div></div>
@@ -70,8 +70,8 @@ footer a{color:#fff}
 <section class="card ye" aria-labelledby="short">
  <h2 id="short">The short version</h2>
  <ul>
-  <li>Most of the Playground works <b>without giving us anything</b>. Your Run Diary, race predictions and settings stay <b>on your own phone or computer</b>. We never see them.</li>
-  <li>We only collect details when <b>you choose to</b>: joining the newsletter, adding yourself to a race leaderboard, requesting a race route, or switching on the daily nudge.</li>
+  <li>Most of the Playground works <b>without giving us anything</b>. Unless you create an account, your Run Diary, race predictions and settings stay <b>on your own phone or computer</b>. We never see them.</li>
+  <li>We only collect details when <b>you choose to</b>: creating a member account, joining the newsletter, adding yourself to a race leaderboard, requesting a race route, or switching on the daily nudge.</li>
   <li>We <b>never sell</b> your information, and we don't use advertising trackers. Sponsor banners are simple links that don't track you.</li>
   <li>You can ask us to <b>see, fix or delete</b> your information at any time.</li>
  </ul>
@@ -88,8 +88,9 @@ footer a{color:#fff}
  <table class="tbl">
   <thead><tr><th>When you…</th><th>We collect</th><th>Why</th><th>Who can see it</th></tr></thead>
   <tbody>
+   <tr><td>Create a member account</td><td data-h="We collect">Your email address, a password (stored scrambled by our login service; we can never see it), your first name or nickname, your cell number if you add it, and the runs you save to your Run Diary while logged in</td><td data-h="Why">To log you in, keep your Run Diary the same on every device, and (only if you ask) send you reminders by SMS later</td><td data-h="Who sees it">Only you. Our security rules stop anyone else, including other members, from reading your account. We can see it in our admin console if you ask us for help.</td></tr>
    <tr><td>Join the Playground Post newsletter</td><td data-h="We collect">Your first name (optional) and email address</td><td data-h="Why">To send the newsletter, about once a month</td><td data-h="Who sees it">Only us</td></tr>
-   <tr><td>Add your goal or result to a race leaderboard</td><td data-h="We collect">Your name, club or group (optional), race distance, goal time and finish time</td><td data-h="Why">To show the leaderboard and let you compare with other runners</td><td data-h="Who sees it"><b>Everyone</b>: leaderboards are public. Use a first name or nickname if you prefer.</td></tr>
+   <tr><td>Add your goal or result to a race leaderboard</td><td data-h="We collect">Your name, club or group (optional), race distance, goal time and finish time, and, if you choose, your category (male or female) and age group</td><td data-h="Why">To show the leaderboard and let you compare with other runners</td><td data-h="Who sees it"><b>Everyone</b>: leaderboards are public. Use a first name or nickname if you prefer. Category and age group are only used for the leaderboard filters and aren't shown next to your name, but they are part of the leaderboard information your browser downloads.</td></tr>
    <tr><td>Request a race route</td><td data-h="We collect">Race details, your name and email, your note and any route file (GPX) you upload</td><td data-h="Why">To build a pacer for that race and reply to you</td><td data-h="Who sees it">Only us</td></tr>
    <tr><td>Switch on the daily nudge</td><td data-h="We collect">A push-notification code for your browser, the reminder time you picked, your "skip days I've logged" choice, the date you last logged a run, plus your browser type, time zone and IP address (collected by our notification service)</td><td data-h="Why">To send your reminder at the time you chose, and skip it when you've already logged</td><td data-h="Who sees it">Only us</td></tr>
    <tr><td>Play Playground Quest</td><td data-h="We collect">Your runner name, club (optional), total kilometres and number of armour pieces. Your individual runs are <b>not</b> sent.</td><td data-h="Why">To show the game leaderboard</td><td data-h="Who sees it"><b>Everyone</b>: the game leaderboard is public</td></tr>
@@ -100,7 +101,7 @@ footer a{color:#fff}
 
  <h3>Kept on your device only (we never receive it)</h3>
  <ul>
-  <li><b>Run Diary and Heat Analyzer:</b> your runs, username and PIN. Your diary is locked with your PIN and saved in your browser.</li>
+  <li><b>Run Diary and Heat Analyzer (PIN diary):</b> your runs, username and PIN. Your diary is locked with your PIN and saved in your browser. If you log in to a member account instead, the runs you save go to your account (see above).</li>
   <li><b>Race prediction:</b> the recent runs you type in, and your pacer settings (goal, weight, cadence, strategy).</li>
   <li><b>Playground Quest runs:</b> the date, distance and (if you add them) time and effort of each run. Our race pacer can read your recent timed runs on the <b>same phone or computer</b> to fill in "Predict my time" when you tap "Use my Quest runs". They still never leave your device.</li>
   <li><b>Small preferences:</b> for example that you've joined the newsletter, your supporter code, or which tab you last opened.</li>
@@ -120,6 +121,7 @@ footer a{color:#fff}
  <p>We use a few trusted services to run the Playground. Some of their servers are outside South Africa (mainly in the USA and Europe). POPIA allows this when the service protects your information to a standard similar to South Africa's, which these services commit to in their own privacy terms.</p>
  <ul>
   <li><b>Google</b> (Google Sheets and Google Drive): newsletter list, leaderboards, route requests and game scores.</li>
+  <li><b>Google Firebase</b>: member accounts (logins), profiles and Run Diaries saved to an account. Logins are handled by Firebase Authentication; account data is stored in Cloud Firestore.</li>
   <li><b>OneSignal</b> (USA): daily nudge subscriptions and reminder settings.</li>
   <li><b>GitHub</b> (USA): hosts the website itself. It doesn't store your form details.</li>
   <li><b>Payment service</b> (for Supporters): handles your payment securely. We only receive a confirmation.</li>
@@ -129,6 +131,7 @@ footer a{color:#fff}
 <section class="card" aria-labelledby="keep">
  <h2 id="keep">How long we keep it</h2>
  <ul>
+  <li><b>Member account:</b> until you delete it (Account › Delete my account), which removes your login, your details and every run in your account straight away. Accounts nobody has logged in to for 3 years may be deleted.</li>
   <li><b>Newsletter:</b> until you unsubscribe. After that we keep only a note that you unsubscribed, so we never email you again by mistake.</li>
   <li><b>Race leaderboards:</b> kept as race history so runners can look back at past races, unless you ask us to remove your entry.</li>
   <li><b>Route requests:</b> deleted within 12 months, or sooner once the pacer is built.</li>
@@ -153,6 +156,7 @@ footer a{color:#fff}
  <h2 id="del-h">Delete my data now</h2>
  <p>Want a clean slate? This button deletes everything the Playground saved on <b>this phone or computer</b> (Run Diary, Playground Quest runner and runs, reminders settings, supporter code and preferences) and removes your runner from the Playground Quest leaderboard.</p>
  <ul>
+  <li><b>Member account:</b> log in, tap your name at the top, then "Delete my account". That removes your login, details and saved runs everywhere, not just on this device.</li>
   <li><b>Daily nudge:</b> switch it off on the Diary page first (or block notifications for runnersplayground.com in your browser settings).</li>
   <li><b>Race pacers and race leaderboards:</b> use "Delete my pacer data" at the bottom of any <a href="https://pacer.runnersplayground.com/">race pacer</a> page. To edit or remove just one leaderboard entry, tap "Edit" next to your name on that leaderboard.</li>
   <li><b>Newsletter:</b> reply "unsubscribe" to any Playground Post, or email us.</li>

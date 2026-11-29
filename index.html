@@ -160,6 +160,11 @@ footer a{color:#fff}
 .foot nav{display:flex;flex-wrap:wrap;gap:20px}
 .note{font-size:14px;color:var(--slate)}
 /* run diary & heat analyzer */
+.d-acct{color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px;padding:14px;border:2px dashed var(--ink);border-radius:16px;background:var(--ye-l);font-size:15px}
+.d-acct span{flex-basis:100%;font-weight:700;color:var(--slate)}
+.d-acct-ok{margin:0 0 12px;font-weight:800;font-size:15px}
+.d-imp{color:var(--ink);margin:0 0 14px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;background:var(--tq-l)}
+.d-imp summary{cursor:pointer;font-weight:800;font-size:15px}
 .diary{background:var(--ink);color:#fff}
 .diary .eyebrow{color:var(--tq)}
 .diary .lead{color:#E4EEF6}
@@ -523,6 +528,7 @@ body.reading{overflow:hidden}
     </div>
    </div>
    <div id="d-locked">
+    <div class="d-acct" data-acct hidden><b>New: keep your diary on every device.</b> <button type="button" class="btn dark" id="d-login" style="min-height:42px;padding:6px 18px;font-size:15px">Log in or create an account</button><span>Or use a PIN diary on this phone only:</span></div>
     <div class="src who" role="group" aria-label="Who are you?">
      <button type="button" id="d-new" aria-pressed="false">New user</button>
      <button type="button" id="d-old" aria-pressed="true">Existing user</button>
@@ -539,6 +545,16 @@ body.reading{overflow:hidden}
     <button type="button" id="d-reset" hidden style="background:none;border:0;color:var(--pk-d);font:700 14px 'Nunito',sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0">Forgot PIN? Start this diary again (deletes its saved runs)</button>
    </div>
    <div id="d-open" hidden>
+    <p class="d-acct-ok" id="d-cloud" hidden>☁️ Saved to your account: the same on every phone and computer you log in on.</p>
+    <details class="d-imp" id="d-import" hidden>
+     <summary>Have runs in a PIN diary on this phone? Copy them to your account</summary>
+     <div class="pin" style="margin-top:12px">
+      <label class="field">Username<input id="d-imp-user" type="text" autocapitalize="none" spellcheck="false" maxlength="24" list="d-users"></label>
+      <label class="field">PIN<input id="d-imp-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+      <button type="button" class="btn dark" id="d-imp-go">Copy my runs</button>
+     </div>
+     <p class="status" id="d-imp-msg" aria-live="polite"></p>
+    </details>
     <div class="chart" id="d-chart"><svg role="img" aria-label="Actual pace and heat-adjusted effort pace over time"></svg></div>
     <div class="key"><span><i style="background:#FF5C8A"></i>Actual pace</span><span><i style="background:#0B7A70"></i>Effort pace (heat-adjusted)</span></div>
     <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Date</th><th>Km</th><th>Pace</th><th>Weather</th><th>Heat</th><th>Effort</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden">Delete</span></th></tr></thead><tbody id="d-rows"></tbody></table></div>
@@ -1162,7 +1178,8 @@ takeShared();
 
 /* --- private diary: one per username, encrypted with that user's PIN, stored on this device --- */
 const KEY = 'trp-diaries-v2', OLD_KEY = 'trp-diary-v1';
-let cryptoKey = null, saltB = null, runs = [], who = null, mode = 'old';
+let cryptoKey = null, saltB = null, runs = [], who = null, mode = 'old', cloud = null; /* cloud = signed in: runs live in the member's account */
+const diaryOpen = () => !!cryptoKey || !!cloud;
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const readAll = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -1237,17 +1254,56 @@ $('d-reset').addEventListener('click', () => {
   resetArmed = false; fillUsers(); setMode('new'); alertMsg('Diary cleared. Choose a new PIN for ' + name + '.');
 });
 setLockedUI();
+/* member login (account.js): when signed in, the diary lives in the account and works on every device */
+const sortRuns = () => runs.sort((a, b) => (String(a.date) + a.time).localeCompare(String(b.date) + b.time));
+window.TRP_DIARY = {
+  on(api) {
+    cloud = api; cryptoKey = null; who = { id: 'account', name: api.name }; runs = api.runs || []; sortRuns();
+    $('d-hi').textContent = 'Hi, ' + api.name + '!'; $('d-hi').hidden = false;
+    $('d-locked').hidden = true; $('d-open').hidden = false; $('diary-tools').hidden = false; $('d-lock').hidden = true;
+    $('d-cloud').hidden = false; $('d-import').hidden = !Object.keys(readAll()).length;
+    render();
+  },
+  off() {
+    if (!cloud) return;
+    cloud = null; runs = []; who = null;
+    $('d-hi').hidden = true; $('d-open').hidden = true; $('diary-tools').hidden = true; $('d-locked').hidden = false; $('d-lock').hidden = false; $('d-cloud').hidden = true;
+    setLockedUI(); month();
+  },
+  rename(n) { if (cloud && who) { who.name = n; $('d-hi').textContent = 'Hi, ' + n + '!'; month(); } }
+};
+/* copy a PIN diary from this phone into the account */
+$('d-imp-go').addEventListener('click', async () => {
+  const name = $('d-imp-user').value.trim(), pin = $('d-imp-pin').value.trim(), mine = readAll()[idOf(name)], msg = $('d-imp-msg');
+  if (!cloud) return;
+  if (!mine) { msg.textContent = 'No PIN diary called "' + name + '" on this phone.'; return; }
+  let list;
+  try { const k = await derive(pin, unb64(mine.salt)); list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(mine.iv) }, k, unb64(mine.data)))); }
+  catch (e) { msg.textContent = 'Wrong username or PIN.'; return; }
+  if (!list.length) { msg.textContent = 'That PIN diary has no runs yet.'; return; }
+  const have = new Set(runs.map(r => String(r.id))), fresh = list.filter(r => !have.has(String(r.id)));
+  if (!fresh.length) { msg.textContent = 'Those runs are already in your account.'; return; }
+  $('d-imp-go').disabled = true; msg.textContent = 'Copying ' + fresh.length + ' runs…';
+  try { await cloud.addMany(fresh); runs = runs.concat(fresh); sortRuns(); render(); msg.textContent = 'Done! ' + fresh.length + ' runs copied to your account. Your PIN diary on this phone is still there too.'; $('d-imp-pin').value = ''; }
+  catch (e) { msg.textContent = 'Could not copy right now. Check your connection and try again.'; }
+  finally { $('d-imp-go').disabled = false; }
+});
+$('d-login').addEventListener('click', () => window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'));
 $('h-save').addEventListener('click', async () => {
   calc();
   if (!current) { status('Fill in the run first.', true); return; }
-  if (!cryptoKey) { status('Open your diary below first (username and PIN), then tap save again.', true); $('diary-panel').scrollIntoView({ behavior: 'smooth' }); $('d-user').focus({ preventScroll: true }); return; }
-  runs.push({ ...current, id: Date.now() });
+  if (!diaryOpen()) { status('Log in, or open your diary below (username and PIN), then tap save again.', true); $('diary-panel').scrollIntoView({ behavior: 'smooth' }); $('d-user').focus({ preventScroll: true }); return; }
+  const run = { ...current, id: Date.now() };
+  if (cloud) { try { await cloud.add(run); } catch (err) { status('Could not save to your account. Check your connection and try again.', true); return; } }
+  runs.push(run);
   runs.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  await persist(); render(); status('Saved to your diary.'); window.dispatchEvent(new Event('trp-run-saved'));
+  if (!cloud) await persist();
+  render(); status('Saved to your diary.'); window.dispatchEvent(new Event('trp-run-saved'));
 });
 $('d-rows').addEventListener('click', async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
-  runs = runs.filter(r => String(r.id) !== b.dataset.del); await persist(); render();
+  if (cloud) { try { await cloud.remove(b.dataset.del); } catch (err) { return; } }
+  runs = runs.filter(r => String(r.id) !== b.dataset.del); if (!cloud) await persist(); render();
 });
 $('d-csv').addEventListener('click', async () => {
   const csv = ['date,time,km,duration,pace_per_km,temp_c,humidity_pct,heat_cost_pct,effort_pace_per_km'].concat(runs.map(r => [r.date, r.time, r.km, fmt(r.secs), fmt(r.pace), r.temp, r.rh, r.pct, fmt(r.eff)].join(','))).join('\n');
@@ -1261,7 +1317,7 @@ const render = () => {
 };
 /* "My month" card: a quick summary from the open diary */
 const month = () => {
-  const open = !!cryptoKey && !$('d-open').hidden;
+  const open = diaryOpen() && !$('d-open').hidden;
   $('m-facts').hidden = !open;
   if (!open) { $('m-title').textContent = 'My month'; $('m-msg').textContent = 'Open your diary above to see your running month at a glance.'; return; }
   const now = new Date(), ym = now.toISOString().slice(0, 7);
@@ -1624,5 +1680,7 @@ else if (mine) {
 if (isIOS && !installed) $('r-ios').hidden = false;
 }
 </script>
+<script src="firebase-config.js"></script>
+<script type="module" src="account.js"></script>
 </body>
 </html>
