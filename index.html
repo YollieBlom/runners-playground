@@ -469,6 +469,7 @@ body.reading{overflow:hidden}
     <label class="drop" id="drop-gpx" hidden>Upload a .gpx file from your watch, Strava or Garmin<input id="gpx-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
     <div id="drop-pic" hidden>
      <label class="drop">Upload a screenshot or photo of your run summary<input id="pic-file" type="file" accept="image/*"></label>
+     <button type="button" class="mini" id="pic-retry" hidden style="display:block;margin:0 auto 10px">Try again</button>
      <img id="pic-prev" alt="The picture you shared" hidden style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px">
      <p style="font-size:14px;margin:0 0 12px"><b>From Strava on Android:</b> add this site to your home screen once (Chrome menu ⋮ &gt; Add to Home screen). Then in Strava tap Share, pick the card with the map, tap <b>More</b> and choose <b>Playground</b>.</p>
     </div>
@@ -1043,7 +1044,19 @@ $('gpx-file').addEventListener('change', async e => {
    Also used when a runner shares a picture straight from Strava (see "shared from another app" below). */
 let tessLoading = null, tessWorker = null;
 const loadTess = () => tessLoading || (tessLoading = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = () => res(window.Tesseract); s.onerror = () => { tessLoading = null; rej(new Error('Could not load the screenshot reader.')); }; document.head.appendChild(s); }));
-const getWorker = async () => { const T = await loadTess(); if (!tessWorker) tessWorker = await T.createWorker('eng'); return tessWorker; };
+/* friendly progress while the reader downloads (first time only, about 5 MB) and reads */
+const READ_STEPS = { 'loading tesseract core': 'Getting the picture reader ready', 'initializing tesseract': 'Getting the picture reader ready', 'loading language traineddata': 'Downloading the reader (first time only)', 'initializing api': 'Almost ready', 'recognizing text': 'Reading your picture' };
+const tessLog = m => { const step = READ_STEPS[m.status]; if (step) status(step + '… ' + Math.round((m.progress || 0) * 100) + '%'); };
+const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+const getWorker = async () => {
+  const T = await withTimeout(loadTess(), 45000, 'The picture reader took too long to load. Check your internet connection.');
+  if (!tessWorker) {
+    try { tessWorker = await withTimeout(T.createWorker('eng', 1, { logger: tessLog }), 120000, 'The picture reader took too long to download. Check your internet connection.'); }
+    catch (e) { tessWorker = null; throw e; }
+  }
+  return tessWorker;
+};
+let lastPicture = null;
 const toSecs = s => { const p = s.split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
 const parseShot = text => {
   const t = text.replace(/(\d),(\d)/g, '$1.$2').replace(/[’'′]/g, ':').replace(/″|"/g, '');
@@ -1096,16 +1109,17 @@ const prepImage = async file => {
 };
 const shotScore = g => (g.km && !g.kmFromPace ? 2 : g.km ? 1 : 0) + (g.secs && !g.fromPace ? 2 : g.secs ? 1 : 0) + (g.pace ? 1 : 0);
 const readPicture = async file => {
-  status('Reading your picture… this can take 10–20 seconds the first time.');
+  lastPicture = file; $('pic-retry').hidden = true;
+  status('Getting the picture reader ready… the first time can take up to a minute on mobile data.');
   try {
     const prev = $('pic-prev'); if (prev) { try { prev.src = URL.createObjectURL(file); prev.hidden = false; } catch (e) {} }
     const w = await getWorker(), img = await prepImage(file);
     /* pass 1: "sparse text" finds numbers scattered over a card; pass 2 (only if needed): normal page reading */
     await w.setParameters({ tessedit_pageseg_mode: '11' });
-    let got = parseShot((await w.recognize(img)).data.text || '');
+    let got = parseShot((await withTimeout(w.recognize(img), 90000, 'Reading the picture took too long.')).data.text || '');
     if (shotScore(got) < 5) {
       await w.setParameters({ tessedit_pageseg_mode: '3' });
-      const g2 = parseShot((await w.recognize(img)).data.text || '');
+      const g2 = parseShot((await withTimeout(w.recognize(img), 90000, 'Reading the picture took too long.')).data.text || '');
       const best = shotScore(g2) > shotScore(got) ? g2 : got, other = best === got ? g2 : got;
       got = { ...other, ...best };
     }
@@ -1119,9 +1133,10 @@ const readPicture = async file => {
     calc();
     if (!got.km && !got.secs) throw new Error('We couldn\'t find run details in that picture.');
     status('Found: ' + found.join(', ') + '. Please check the numbers below' + (got.date ? '' : ' (the date is set to today)') + '.' + (got.temp == null || !got.rh ? ' Then fill in where you ran and tap the weather button.' : ''));
-  } catch (err) { status((err.message || 'Could not read that picture.') + ' Try the Strava card with the map, or type it in.', true); }
+  } catch (err) { status((err.message || 'Could not read that picture.') + ' Tap "Try again", use the Strava card with the map, or type it in.', true); $('pic-retry').hidden = false; }
 };
 $('pic-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) readPicture(f); });
+$('pic-retry').addEventListener('click', () => { if (lastPicture) readPicture(lastPicture); });
 
 /* --- shared from another app (Strava "Share" > More > Playground). The service worker (sw.js)
    catches the picture, keeps it for a moment and opens this page with ?shared=1 --- */
