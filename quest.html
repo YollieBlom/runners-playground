@@ -68,6 +68,12 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .gear div.got{background:var(--ye)}
 .gear div.locked{border-style:dashed;color:var(--slate);background:#F7FAFC}
 .gear .ic{font-size:24px;display:block}
+.gear .ic3d{display:block;width:72px;height:72px;margin:0 auto 4px;object-fit:contain}
+.gear .got .ic3d{animation:bob3d 2.4s ease-in-out infinite}
+@keyframes bob3d{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-4deg)}}
+.pip-hop{animation:piphop .6s ease-in-out infinite}
+@keyframes piphop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.gear .got .ic3d,.pip-hop{animation:none}}
 /* log */
 .runs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .runs li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--mist);border-radius:12px;padding:6px 10px;font-weight:700}
@@ -214,13 +220,13 @@ const TOWNS = [
   { km: 180, name: 'Medal Mountain' }, { km: 200, name: 'Playground Palace' }
 ];
 const GEAR = [
-  { km: 3, id: 'band', name: 'Sweatband of Swiftness', p: 1, ic: '🎽' },
-  { km: 12, id: 'socks', name: 'Socks of Comfort', p: 1, ic: '🧦' },
+  { km: 3, id: 'band', name: 'Sweatband of Swiftness', p: 1, ic: '🎽', img: 'art/gear-band.webp' },
+  { km: 12, id: 'socks', name: 'Socks of Comfort', p: 1, ic: '🧦', img: 'art/gear-socks.webp' },
   { km: 25, id: 'gloves', name: 'Gloves of Grip', p: 2, ic: '🧤' },
   { km: 38, id: 'cap', name: 'Cap of Cool', p: 2, ic: '🧢' },
   { km: 50, id: 'shades', name: 'Shades of Sunshine', p: 2, ic: '🕶️' },
   { km: 64, id: 'belt', name: 'Bottle Belt of Hydration', p: 3, ic: '🥤' },
-  { km: 77, id: 'knees', name: 'Knee Guards of Bounce', p: 3, ic: '🦵' },
+  { km: 77, id: 'knees', name: 'Knee Guards of Bounce', p: 3, ic: '🦵', img: 'art/gear-knees.webp' },
   { km: 95, id: 'shoes', name: 'Shoes of Spring', p: 4, ic: '👟' },
   { km: 115, id: 'shield', name: 'Shield of Second Wind', p: 4, ic: '🛡️' },
   { km: 135, id: 'cape', name: 'Cape of Tailwind', p: 5, ic: '🦸' },
@@ -291,7 +297,7 @@ const drawPins = () => {
   const done = $('done');
   done.style.strokeDasharray = L; done.style.strokeDashoffset = L - L * (lapsDone && here === ROAD ? 1 : here) / ROAD;
   const p = at(here);
-  $('runner').innerHTML = `<circle r="24" fill="#FF5C8A" stroke="#0F2236" stroke-width="4"/><text y="9" text-anchor="middle" font-size="26">🏃</text>`;
+  $('runner').innerHTML = `<ellipse cy="30" rx="20" ry="5" fill="#0F2236" opacity=".2"/><g class="pip-hop"><image href="art/pip.webp" x="-34" y="-40" width="68" height="68"/></g>`;
   $('runner').style.transform = `translate(${p.x}px, ${p.y}px)`;
   const w = $('map-wrap'); if (w.scrollWidth > w.clientWidth) w.scrollLeft = Math.max(0, p.x / 1000 * w.scrollWidth - w.clientWidth / 2);
   $('lap-note').textContent = Q ? 'You: lap ' + lap(km) + (lap(km) > 1 ? ' (armour kept from lap 1)' : '') : '';
@@ -351,9 +357,11 @@ const drawMe = () => {
 };
 const drawGear = () => {
   const km = total();
+  /* new 3D art where we have it (art/), emoji for pieces still to be drawn */
+  const pic = g => g.img ? `<img class="ic3d" src="${g.img}" alt="" width="72" height="72" loading="lazy">` : `<span class="ic">${g.ic}</span>`;
   $('gear').innerHTML = GEAR.map(g => km >= g.km
-    ? `<div class="got"><span class="ic">${g.ic}</span>${esc(g.name)}<br>+${g.p} power</div>`
-    : `<div class="locked"><span class="ic" style="filter:grayscale(1);opacity:.45">${g.ic}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
+    ? `<div class="got">${pic(g)}${esc(g.name)}<br>+${g.p} power</div>`
+    : `<div class="locked"><span style="display:block;filter:grayscale(1);opacity:.45">${pic(g)}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
 };
 const drawRuns = () => {
   const list = Q ? Q.runs.map((r, i) => ({ ...r, i })).sort((a, b) => b.d.localeCompare(a.d) || b.i - a.i).slice(0, 8) : [];

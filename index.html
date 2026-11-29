@@ -112,6 +112,14 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .badge .ring{width:110px;height:110px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:5px 5px 0 var(--ink);transition:transform .15s}
 .badge:hover .ring,.badge[aria-pressed=true] .ring{transform:rotate(-8deg) scale(1.05)}
 .badge b{font:700 19px 'Fredoka',sans-serif}
+.badge .medal{width:140px;height:140px;object-fit:contain;transform-origin:50% 8%;animation:swing 2.8s ease-in-out infinite;transition:transform .15s}
+.badge:hover .medal,.badge[aria-pressed=true] .medal{animation:none;transform:scale(1.1) rotate(-6deg)}
+@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.pip-hero{width:150px;height:150px;object-fit:contain;margin:0 0 6px;animation:piprun .7s ease-in-out infinite}
+@keyframes piprun{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.f-ico.pip{width:76px;height:76px;border:0;background:none}
+.f-ico.pip img{width:76px;height:76px;object-fit:contain;animation:piprun .7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.badge .medal,.pip-hero,.f-ico.pip img{animation:none}}
 .badge-info{margin-top:28px;min-height:60px;text-align:center;font-weight:700;font-size:18px}
 /* plans + blog */
 details.card{padding:0}
@@ -373,11 +381,12 @@ body.reading{overflow:hidden}
  <div class="wrap home">
   <div class="blob" style="bottom:-40px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--ye)" aria-hidden="true"></div>
   <div class="blob" style="top:7%;right:7%;width:54px;height:54px;border-radius:18px;background:var(--pk);transform:rotate(14deg)" aria-hidden="true"></div>
+  <img class="pip-hero" src="art/pip.webp" alt="Pip, the Playground runner, waving" width="150" height="150">
   <span class="pill" style="background:var(--ye)" id="hello">Howzit, runner!</span>
   <h1>Run. Play.<br><mark>Brag about it.</mark></h1>
   <p>Your next race, paced to the second.</p>
   <a class="feature" data-link="nextRace" href="#">
-   <span class="f-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+   <span class="f-ico pip" aria-hidden="true"><img src="art/pip.webp" alt="" width="76" height="76"></span>
    <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap to plan your race</em></span>
    <span class="f-go" aria-hidden="true">→</span>
   </a>
@@ -920,9 +929,10 @@ const BADGES = [
   ['Half Hero', 'Finish a half marathon.', '#FFD23F', 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'],
   ['Social Butterfly', 'Run with 10 different buddies from Pace Matchmaker.', '#FF5C8A', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6']
 ];
+const BADGE_ART = {"First 5K": "badge-first-5k", "Early Bird": "badge-early-bird", "Hill Hero": "badge-hill-hero", "Streak Star": "badge-streak-star", "Half Hero": "badge-half-hero", "Social Butterfly": "badge-social-butterfly"};
 $('badge-list').innerHTML = BADGES.map(([n, how, c, d], i) => `
   <button type="button" class="badge" data-i="${i}" aria-pressed="false">
-   <span class="ring" style="background:${c}"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></span>
+   <img class="medal" src="art/${BADGE_ART[n]}.webp" alt="" width="140" height="140" loading="lazy" style="animation-delay:-${i * 0.4}s">
    <b>${n}</b>
   </button>`).join('');
 $('badge-list').addEventListener('click', e => {
