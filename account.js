@@ -233,8 +233,10 @@ async function start() {
       const snap = await F.getDocs(F.collection(db, 'users', user.uid, 'runs')), snap2 = await F.getDocs(F.collection(db, 'users', user.uid, 'entries'));
       let batch = F.writeBatch(db), n = 0;
       for (const d of snap.docs.concat(snap2.docs)) { batch.delete(d.ref); if (++n % 400 === 0) { await batch.commit(); batch = F.writeBatch(db); } }
+      batch.delete(F.doc(db, 'users', user.uid, 'plan', 'current')); /* training partner plan */
       batch.delete(F.doc(db, 'users', user.uid));
       await batch.commit();
+      try { localStorage.removeItem('trp-plan-' + user.uid); } catch (e) {}
       await A.deleteUser(user);
       close(); toast('Your account and diary have been deleted.');
     } catch (err) { say(nice(err), true); if ($('a-del-go')) $('a-del-go').disabled = false; }
@@ -286,7 +288,11 @@ async function start() {
     runs: async () => user ? (await F.getDocs(runsCol())).docs.map(d => d.data()) : [],
     entries: async () => user ? (await F.getDocs(entriesCol())).docs.map(d => d.data()) : [],
     saveEntry: async e => { if (user) await F.setDoc(F.doc(entriesCol(), String(e.id)), { id: String(e.id), key: String(e.key), race: String(e.race || ''), added: F.serverTimestamp() }); },
-    removeEntry: async id => { if (user) await F.deleteDoc(F.doc(entriesCol(), String(id))); }
+    removeEntry: async id => { if (user) await F.deleteDoc(F.doc(entriesCol(), String(id))); },
+    /* training partner plan (training.js) */
+    plan: async () => { if (!user) return null; const d = await F.getDoc(F.doc(db, 'users', user.uid, 'plan', 'current')); return d.exists() ? d.data() : null; },
+    savePlan: async p => { if (user) await F.setDoc(F.doc(db, 'users', user.uid, 'plan', 'current'), clean(p)); },
+    dropPlan: async () => { if (user) await F.deleteDoc(F.doc(db, 'users', user.uid, 'plan', 'current')); }
   });
   const tell = () => window.dispatchEvent(new CustomEvent('trp-auth', { detail: { user, profile } }));
 

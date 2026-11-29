@@ -17,6 +17,11 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && request.resource.data.size() < 30;
       }
+      // training partner plan (one document: users/{uid}/plan/current)
+      match /plan/{planId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && planId == 'current' && request.resource.data.size() < 20;
+      }
       // race pacer leaderboard entries this member added (lets them edit from any device)
       match /entries/{entryId} {
         allow read, delete: if isOwner(uid);
