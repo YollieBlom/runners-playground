@@ -519,6 +519,21 @@ body.reading{overflow:hidden}
 
   <div class="tp" id="tp" aria-live="polite"></div>
 
+  <!-- Daily nudge sits right under the training partner (its session goes in the push) -->
+  <div class="card" id="r-card" style="color:var(--ink);background:var(--ye);border-color:#fff;box-shadow:7px 7px 0 var(--pk);margin:0 0 24px">
+   <span class="pill" style="background:#fff">Opt-in</span>
+   <h3 style="margin:12px 0 8px">Daily nudge</h3>
+   <p style="margin:0 0 14px" id="r-msg">Pick a time and we'll send you a little push notification: today's session if you have a training plan, otherwise a reminder to log your run.</p>
+   <label class="field">Remind me at<select id="r-time"></select></label>
+   <label class="r-skip"><input type="checkbox" id="r-skip" checked>Skip days I've already logged a run</label>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+    <button type="button" class="btn dark" id="r-on">Remind me</button>
+    <button type="button" class="mini" id="r-off" hidden style="background:#fff">Turn off</button>
+   </div>
+   <p class="status" id="r-status" aria-live="polite" style="margin:12px 0 0"></p>
+   <p class="note" id="r-ios" hidden style="color:var(--ink);margin:8px 0 0"><b>On iPhone:</b> tap Share, then "Add to Home Screen". Open the Playground from that new icon and turn the nudge on there.</p>
+  </div>
+
   <div class="heat">
    <div class="panel">
     <h3 style="margin-bottom:14px">Add a run</h3>
@@ -630,19 +645,6 @@ body.reading{overflow:hidden}
      <div><b id="m-long">–</b><span>longest run</span></div>
      <div><b id="m-streak">0</b><span>week streak</span></div>
     </div>
-   </div>
-   <div class="card" id="r-card" style="color:var(--ink);background:var(--ye);border-color:#fff;box-shadow:7px 7px 0 var(--pk)">
-    <span class="pill" style="background:#fff">Opt-in</span>
-    <h3 style="margin:12px 0 8px">Daily nudge</h3>
-    <p style="margin:0 0 14px" id="r-msg">Pick a time and we'll send you a little push notification to log today's run.</p>
-    <label class="field">Remind me at<select id="r-time"></select></label>
-    <label class="r-skip"><input type="checkbox" id="r-skip" checked>Skip days I've already logged a run</label>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-     <button type="button" class="btn dark" id="r-on">Remind me</button>
-     <button type="button" class="mini" id="r-off" hidden style="background:#fff">Turn off</button>
-    </div>
-    <p class="status" id="r-status" aria-live="polite" style="margin:12px 0 0"></p>
-    <p class="note" id="r-ios" hidden style="color:var(--ink);margin:8px 0 0"><b>On iPhone:</b> tap Share, then "Add to Home Screen". Open the Playground from that new icon and turn the nudge on there.</p>
    </div>
    <div class="card" id="mm-card" style="background:var(--pk);border-color:#fff;box-shadow:7px 7px 0 var(--tq)">
     <span class="pill" style="background:#fff">Opt-in</span>
@@ -1702,7 +1704,7 @@ const show = on => {
   $('r-off').hidden = !on;
   $('r-msg').textContent = on
     ? 'Your nudge is on. We\'ll ping you around ' + sel.value + ' (SA time)' + ($('r-skip').checked ? ' on days you haven\'t logged a run yet.' : ' every day.')
-    : 'Pick a time and we\'ll send you a little push notification to log today\'s run.';
+    : 'Pick a time and we\'ll send you a little push notification: today\'s session if you have a training plan, otherwise a reminder to log your run.';
 };
 
 /* OneSignal only loads when someone uses the nudge, so the page stays quick for everyone else */
