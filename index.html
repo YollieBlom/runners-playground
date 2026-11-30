@@ -179,7 +179,7 @@ details.card .body{padding:0 26px 26px}
 .quest-card svg{width:100%;height:auto;border:var(--line);border-radius:18px}
 .quest-card:hover{transform:translate(-2px,-2px)}
 @media(max-width:620px){.quest-card{grid-template-columns:1fr}}
-/* support page: supporters + sponsors */
+/* support page: buy a coffee */
 .workshop{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center}
 .workshop h2 mark{background:var(--ye);color:var(--ink);padding:0 10px;border:var(--line);border-radius:16px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .workshop .lead{color:var(--ink)}
@@ -188,18 +188,11 @@ details.card .body{padding:0 26px 26px}
 @media (prefers-reduced-motion:no-preference){.beat{animation:beat 1.8s ease-in-out infinite;transform-origin:130px 105px}@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}}}
 .code-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
 .code-row input{min-height:48px;border:var(--line);border-radius:999px;padding:0 18px;font:700 16px 'Nunito',sans-serif;width:min(100%,200px);background:#fff;color:var(--ink)}
-/* sponsor banner */
-.spon-slot{padding:22px 0}
-.spon{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:var(--line);border-radius:22px;padding:14px 18px;box-shadow:5px 5px 0 var(--ink);text-decoration:none;color:var(--ink);position:relative}
-.spon:hover{transform:translate(-1px,-1px)}
-.spon .tag{position:absolute;top:-12px;left:16px;background:var(--ye);border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font:900 12px 'Nunito',sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.spon img{height:44px;width:auto;max-width:120px;object-fit:contain}
-.spon .txt{flex:1 1 220px;font-weight:600;font-size:15px;line-height:1.4;color:var(--slate)}
-.spon .txt b{font:700 18px 'Fredoka',sans-serif;display:block;color:var(--ink)}
-@media (max-width:600px){.spon{padding:14px 14px 12px;gap:8px}.spon .txt{font-size:14px}}
-.spon .go{font-weight:900;white-space:nowrap;border-bottom:3px solid var(--pk)}
-.spon.house{background:repeating-linear-gradient(135deg,#fff 0 14px,var(--ye-l) 14px 28px);border-style:dashed}
-.rd-wrap .spon-slot{padding:8px 0 24px}
+/* ad slot: one small ad at the bottom of the page (Google AdSense) */
+.ad-slot{padding:22px 0}
+.ad-box{position:relative;background:#fff;border:2px dashed #c9d3dc;border-radius:18px;padding:18px 10px 10px;min-height:90px;max-height:140px;overflow:hidden;text-align:center}
+.ad-box .tag{position:absolute;top:4px;left:12px;font:800 11px 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b7a89}
+.ad-box ins{display:block;width:100%;height:90px}
 .wall{margin-top:36px;background:#fff}
 .wall ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .wall li{padding:8px 16px;border:var(--line);border-radius:999px;font-weight:800;background:var(--tq-l)}
@@ -729,7 +722,7 @@ body.reading{overflow:hidden}
    <div>
     <span class="eyebrow" style="color:var(--ink)">Support the Playground</span>
     <h2>Free for every runner. <mark>Kept going</mark> by you.</h2>
-    <p class="lead">Every pacer, calculator, challenge and article on the Playground is free, and it's staying that way. No subscriptions, no paywalls. If it helps your running, you can help keep the lights on (and the domain paid) for less than a coffee.</p>
+    <p class="lead">Every pacer, calculator, challenge and article on the Playground is free, and it's staying that way. No subscriptions, no paywalls. If it helps your running, you can buy the developer a coffee to help keep the lights on (and the domain paid). Once-off, any amount, totally optional.</p>
    </div>
    <svg class="cones" viewBox="0 0 260 210" role="img" aria-label="A big pink heart with a running shoe">
     <circle cx="40" cy="40" r="14" fill="#FFD23F" stroke="#0F2236" stroke-width="4"/>
@@ -742,31 +735,21 @@ body.reading{overflow:hidden}
 
   <div class="grid" style="align-items:stretch;margin-top:44px">
    <div class="card price" style="background:var(--ye);box-shadow:9px 9px 0 var(--pk);position:relative">
-    <span class="pill" id="sup-pill" style="position:absolute;top:-16px;right:22px;background:var(--pk);border-width:3px">Open now</span>
-    <h3>Playground Supporter</h3>
-    <div class="amt">R10<small>/month</small></div>
-    <span style="font-weight:700;margin-top:-6px">or R99 for a whole year</span>
-    <p style="margin:0">The Playground is built and looked after by one developer. By supporting, you're helping keep it running, growing and free for every runner. Thank you!</p>
-    <ul><li>Your name on the Thank-you Wall</li><li>No sponsor banners while you browse</li><li>A Supporter badge next to your name (coming to the leaderboards soon)</li><li>A warm, fuzzy, post-run feeling</li></ul>
-    <p id="sup-soon" hidden style="margin:0;font-weight:800">Supporter payments open very soon. <a href="#join">Join the newsletter</a> to hear the moment they do.</p>
+    <span class="pill" id="sup-pill" style="position:absolute;top:-16px;right:22px;background:var(--pk);border-width:3px">Once-off</span>
+    <h3>Buy the Playground a coffee ☕</h3>
+    <p style="margin:0">The Playground is built and looked after by one developer, fuelled mostly by coffee. If a pacer or a plan helped you, a coffee says thanks and keeps it growing. No subscription, no strings, pick any amount.</p>
+    <ul><li>Your name on the Thank-you Wall (only if you'd like)</li><li>A very happy developer</li><li>A warm, fuzzy, post-run feeling</li></ul>
+    <p id="sup-soon" hidden style="margin:0;font-weight:800">The coffee button opens very soon. <a href="#join">Join the newsletter</a> to hear the moment it does.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px" id="sup-btns">
-     <a class="btn dark" data-link="supportMonthly" href="#">R10 a month</a>
-     <a class="btn" data-link="supportYearly" href="#">R99 a year</a>
+     <a class="btn dark" data-link="coffee" href="#">☕ Buy a coffee</a>
     </div>
-    <form class="code-row" id="sup-form" novalidate><label class="sr-only" for="sup-code">Supporter code</label><input id="sup-code" placeholder="Supporter code" autocomplete="off" maxlength="40"><button type="submit" class="btn dark">Hide banners</button></form>
-    <small id="sup-msg" aria-live="polite">Already a supporter? Enter the code from your thank-you message to hide the banners on this device.</small>
+    <small id="sup-msg">Payments are handled safely by Paystack. We never see your card details.</small>
    </div>
    <div class="card price" style="background:#fff">
     <h3>Free ways to help</h3>
     <p style="margin:0">No money needed. These help just as much:</p>
-    <ul><li>Share the race pacer in your club's WhatsApp group</li><li>Tell a running shop or physio about our sponsor spots</li><li>Join the Playground Post newsletter</li><li>Send us your ideas for new pacers and challenges</li></ul>
+    <ul><li>Share the race pacer in your club's WhatsApp group</li><li>Tag the Playground when you post your race-day pacing plan</li><li>Join the Playground Post newsletter</li><li>Send us your ideas for new pacers and challenges</li></ul>
     <a class="btn" href="#join">Join the newsletter</a>
-   </div>
-   <div class="card price" style="background:var(--pk-l)">
-    <h3>Business sponsors</h3>
-    <p style="margin:0">Own a running shop, physio practice, coffee spot or anything runners love? Put your name on a race pacer or a community challenge and get seen by runners all over South Africa.</p>
-    <ul><li>Your banner on the Playground's pages and articles</li><li>Your logo on a race pacer or challenge</li><li>A shout-out in the Playground Post newsletter</li><li>A spot on the Thank-you Wall</li></ul>
-    <a class="btn" data-link="sponsor" href="#">Let's talk</a>
    </div>
   </div>
 
@@ -778,7 +761,7 @@ body.reading{overflow:hidden}
  </div>
 </section>
 </main>
-<div class="spon-slot" id="spon-slot"><div class="wrap"></div></div>
+<div class="ad-slot" id="ad-slot" hidden><div class="wrap"></div></div>
 
 <footer>
  <div class="wrap" style="padding-bottom:40px">
@@ -820,22 +803,20 @@ const LINKS = {
   nextRace:   "https://pacer.runnersplayground.com/?race=westvaal",  // big button on the home page
   signup:     "",  // Google Form for sign-ups (not used at the moment)
   clubs:      "",  // Google Form or WhatsApp link for clubs
-  supportMonthly: "",  // payment link for R10 a month (e.g. Paystack payment page or SnapScan)
-  supportYearly:  "",  // payment link for R99 a year
-  sponsor:    "mailto:hello@runnersplayground.com?subject=Sponsoring%20The%20Runners%20Playground",  // email (mailto:...) or WhatsApp link for business sponsors
+  coffee:     "",  // Paystack one-time payment page ("let customers choose the amount"), e.g. https://paystack.com/pay/runners-playground-coffee
   sheet:      "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1_YdehnBkAiUMumAELNk_nWtRYYV42exLESbKCPsqdnN6p1ctjxSd7/exec"   // your Google Apps Script web app URL (same one as the leaderboard): blog articles come from here
 };
 document.querySelectorAll('[data-link]').forEach(a => {
   const url = LINKS[a.dataset.link];
   if (url) { a.href = url; if (!url.includes('runnersplayground.com')) { a.target = '_blank'; a.rel = 'noopener'; } }
-  else a.addEventListener('click', e => { e.preventDefault(); a.textContent = /^support/.test(a.dataset.link) ? 'Opening very soon!' : 'Link coming soon'; });
+  else a.addEventListener('click', e => { e.preventDefault(); a.textContent = a.dataset.link === 'coffee' ? 'Opening very soon!' : 'Link coming soon'; });
 });
 
 /* ===== NOT READY YET: hidden until their links are filled in above =====
-   - Supporter payment buttons appear once supportMonthly or supportYearly has a link.
+   - The coffee button appears once LINKS.coffee has a link.
    - Pace Matchmaker card appears once runDiary has a link. */
-if (!LINKS.supportMonthly && !LINKS.supportYearly) {
-  document.getElementById('sup-btns').hidden = true; document.getElementById('sup-form').hidden = true; document.getElementById('sup-msg').hidden = true;
+if (!LINKS.coffee) {
+  document.getElementById('sup-btns').hidden = true; document.getElementById('sup-msg').hidden = true;
   document.getElementById('sup-soon').hidden = false; document.getElementById('sup-pill').textContent = 'Opening soon';
 }
 if (!LINKS.runDiary) document.getElementById('mm-card').hidden = true;
@@ -850,48 +831,35 @@ const num = id => { const v = parseFloat($(id).value); return isFinite(v) && v >
 const secs = p => num(p + '-h') * 3600 + num(p + '-m') * 60 + num(p + '-s');
 const fmt = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 const store = { get(k){ try { return JSON.parse(localStorage.getItem('trp-' + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem('trp-' + k, JSON.stringify(v)); } catch(e){} } };
-/* ===== THANK-YOU WALL: add each supporter's name between the brackets, e.g. "Thandi M.", =====
-   Put business sponsors in SPONSORS. Always ask before showing someone's name. */
+/* ===== THANK-YOU WALL: add the name of each person who bought a coffee, e.g. "Thandi M.", =====
+   Always ask before showing someone's name. */
 const SUPPORTERS = [];
-const SPONSORS = [];
 (() => {
   const ul = $('wall'), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const items = SPONSORS.map(n => '<li class="biz">' + esc(n) + '</li>').concat(SUPPORTERS.map(n => '<li>' + esc(n) + '</li>'));
-  ul.innerHTML = items.length ? items.join('') : '<li class="empty">Your name could be first! 💛</li>';
+  ul.innerHTML = SUPPORTERS.length ? SUPPORTERS.map(n => '<li>' + esc(n) + '</li>').join('') : '<li class="empty">Your name could be first! 💛</li>';
 })();
 
-/* ===== SPONSOR BANNER: fill this in when a business sponsors the Playground =====
-   Leave name empty to show the "Your business here" banner instead.
-   logo: an image file uploaded to this repo (e.g. "sponsor-logo.png") or a full image link. */
-const SPONSOR_BANNER = {
-  name: "",       // e.g. "Lowveld Running Shop"
-  text: "",       // one short line, e.g. "10% off for Playground runners. Show this page in store."
-  link: "",       // their website, Instagram or WhatsApp link
-  logo: ""        // optional
-};
-/* ===== SUPPORTER CODE: give this code to supporters in your thank-you message.
-   Entering it hides the sponsor banners on their device. Change it whenever you like. */
-const SUPPORTER_CODE = "HIGHFIVE";
-
-const isSupporter = () => { try { return localStorage.getItem('trp-supporter') === '1'; } catch (e) { return false; } };
-const escB = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-window.TRP_BANNER = () => {
-  if (isSupporter()) return '';
-  const b = SPONSOR_BANNER;
-  if (b.name) {
-    const out = /^https?:/.test(b.link) && !b.link.includes('runnersplayground.com');
-    return `<a class="spon" href="${escB(b.link || '#support')}"${out ? ' target="_blank" rel="noopener sponsored"' : ''}><span class="tag">Sponsor</span>${b.logo ? `<img src="${escB(b.logo)}" alt="">` : ''}<span class="txt"><b>${escB(b.name)}</b>${escB(b.text)}</span><span class="go">Visit →</span></a>`;
-  }
-  return `<a class="spon house" href="#support"><span class="tag">Your business here</span><span class="txt"><b>Put your business in front of runners</b>Running shop, physio, coffee spot? Sponsor the Playground and support local running.</span><span class="go">Let's talk →</span></a>`;
-};
-const drawBanner = () => { $('spon-slot').querySelector('.wrap').innerHTML = window.TRP_BANNER(); };
-drawBanner();
-$('sup-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const ok = $('sup-code').value.trim().toUpperCase() === SUPPORTER_CODE.toUpperCase();
-  if (ok) { try { localStorage.setItem('trp-supporter', '1'); } catch (err) {} drawBanner(); $('sup-code').value = ''; }
-  $('sup-msg').textContent = ok ? "Thank you, legend! 💛 Sponsor banners are now hidden on this device." : "Hmm, that code doesn't match. Check your thank-you message and try again.";
-});
+/* ===== ONE AD AT THE BOTTOM (Google AdSense) =====
+   Stays switched off until both are filled in from your AdSense account:
+   client: your publisher ID, e.g. "ca-pub-1234567890123456"
+   slot:   the ad unit ID of one "Display ad" unit, e.g. "1234567890"
+   Only one ad, at the bottom of Tools, Diary, Play and Tips. Never on Home or Support.
+   In AdSense, keep Auto ads OFF so Google doesn't add more ads by itself. */
+const ADSENSE = { client: "", slot: "" };
+window.TRP_AD = (() => {
+  if (!ADSENSE.client) return { show() {} };
+  const sc = document.createElement('script');
+  sc.async = true; sc.crossOrigin = 'anonymous';
+  sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE.client);
+  document.head.appendChild(sc);
+  let filled = false;
+  return { show() {
+    if (filled || !ADSENSE.slot) return;
+    const box = document.querySelector('#ad-slot .wrap'); if (!box || !box.offsetWidth) return;
+    box.innerHTML = '<div class="ad-box"><span class="tag">Advertisement</span><ins class="adsbygoogle" data-ad-client="' + ADSENSE.client + '" data-ad-slot="' + ADSENSE.slot + '" data-ad-format="horizontal" data-full-width-responsive="false"></ins></div>';
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); filled = true; } catch (e) {}
+  } };
+})();
 
 const DISTS = [[5,'5K'],[10,'10K'],[21.1,'Half'],[42.2,'Marathon']];
 
@@ -1625,7 +1593,6 @@ const openPost = (s, push) => {
    <div style="padding:0 clamp(14px,4vw,24px)"><header class="rd-head"><span class="pill" style="background:${c[1]};display:inline-block;padding:5px 14px;border:2px solid #0F2236;border-radius:999px;font-weight:900;font-size:14px">${esc(p.category || 'Tips')}</span><h1>${esc(p.title)}</h1>${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}<div class="post-meta">${p.author ? `<span>By ${esc(p.author)}</span><span aria-hidden="true">·</span>` : ''}${p.date ? `<span>${esc(niceDate(p.date))}</span><span aria-hidden="true">·</span>` : ''}<span>${readTime(p)}</span></div></header></div>
    <div class="rd-wrap"><article class="rd-body">${render(p.body, s)}</article>
     <div class="rd-share"><b style="font:700 22px 'Fredoka',sans-serif">Found this useful? Share it with your running crew.</b><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="rd-btn" href="${esc(wa)}" target="_blank" rel="noopener" style="background:#25D366">WhatsApp</a><button type="button" class="rd-btn" data-copy="${esc(url)}">Copy link</button></div></div>
-    ${window.TRP_BANNER ? `<div class="spon-slot">${window.TRP_BANNER()}</div>` : ''}
     ${window.TRP_NEWS ? window.TRP_NEWS('article') : ''}
     ${more.length ? `<div class="rd-more"><h2 style="font-size:30px;margin-bottom:18px">Keep reading</h2><div class="post-grid">${more.map(x => card(x, posts.indexOf(x))).join('')}</div></div>` : ''}
    </div>`;
@@ -1679,7 +1646,8 @@ const go = () => {
   document.querySelectorAll('main > section').forEach(sec => { sec.hidden = !PAGES[page].includes(sec.id); });
   document.getElementById('join').hidden = page !== 'support';
   document.querySelector('footer').classList.toggle('slim', page !== 'support');
-  document.getElementById('spon-slot').hidden = page === 'support' || page === 'home'; /* home stays clean: greeting + race pacer only */
+  document.getElementById('ad-slot').hidden = !ADSENSE.slot || page === 'support' || page === 'home'; /* one ad at the bottom; home and support stay clean */
+  if (!document.getElementById('ad-slot').hidden) window.TRP_AD.show();
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const el = !PAGES[id] && document.getElementById(id);
   if (el && PAGES[page].indexOf(id) > 0) el.scrollIntoView();
