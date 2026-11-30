@@ -387,6 +387,9 @@ body.reading{overflow:hidden}
 .rd-more .post-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 @media (prefers-reduced-motion:reduce){.post-card,.post-card .pic img{transition:none}}
 </style>
+<!-- Google AdSense (one ad at the bottom; Auto ads must stay OFF in AdSense) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7669289592904476"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <!--
@@ -840,18 +843,15 @@ const SUPPORTERS = [];
 })();
 
 /* ===== ONE AD AT THE BOTTOM (Google AdSense) =====
-   Stays switched off until both are filled in from your AdSense account:
+   The ad box stays hidden until slot is filled in (after AdSense approves the site):
    client: your publisher ID, e.g. "ca-pub-1234567890123456"
    slot:   the ad unit ID of one "Display ad" unit, e.g. "1234567890"
    Only one ad, at the bottom of Tools, Diary, Play and Tips. Never on Home or Support.
    In AdSense, keep Auto ads OFF so Google doesn't add more ads by itself. */
-const ADSENSE = { client: "", slot: "" };
+const ADSENSE = { client: "ca-pub-7669289592904476", slot: "" };
 window.TRP_AD = (() => {
   if (!ADSENSE.client) return { show() {} };
-  const sc = document.createElement('script');
-  sc.async = true; sc.crossOrigin = 'anonymous';
-  sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE.client);
-  document.head.appendChild(sc);
+  /* Google's ad code is loaded in the <head> of this page */
   let filled = false;
   return { show() {
     if (filled || !ADSENSE.slot) return;
