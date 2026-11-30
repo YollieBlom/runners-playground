@@ -44,6 +44,35 @@ const LAYOUT = {
   5: { 3: { 1: 'Q', 3: 'E', 5: 'L' }, 4: { 0: 'E', 1: 'Q', 3: 'E', 5: 'L' }, 5: { 0: 'E', 1: 'Q', 2: 'E', 3: 'E', 5: 'L' } },
   6: { 3: { 1: 'Q', 3: 'E', 6: 'L' }, 4: { 1: 'Q', 3: 'E', 5: 'E', 6: 'L' }, 5: { 0: 'E', 1: 'Q', 3: 'E', 5: 'E', 6: 'L' } }
 };
+/* Runner-picked days (newer plans): p.runDays [0..6], p.long (one of them),
+   p.club { day: 'S' social run | 'T' time trial }, p.tt (time trial km).
+   S = club social run (counts as easy), T = club time trial (counts as the week's quality). */
+function makeLayout(runDays, long, club) {
+  const lay = {}; club = club || {};
+  runDays.forEach(d => { lay[d] = club[d] === 'T' ? 'T' : club[d] === 'S' ? 'S' : 'E'; });
+  lay[long] = 'L';
+  if (!Object.values(lay).includes('T')) {
+    /* one quality session: on a free day as far from the long run as possible, never the day before or after it */
+    const gap = d => Math.min((d - long + 7) % 7, (long - d + 7) % 7);
+    const free = runDays.filter(d => lay[d] === 'E' && gap(d) > 1).sort((a, b) => gap(b) - gap(a) || a - b);
+    if (free.length) lay[free[0]] = 'Q';
+  }
+  return lay;
+}
+const layoutFor = p => p.runDays && p.runDays.length ? makeLayout(p.runDays, p.long, p.club) : LAYOUT[p.long][p.days];
+const runCount = p => p.runDays && p.runDays.length ? p.runDays.length : p.days;
+
+/* club sessions (same in race and Keep fit plans) */
+function clubSession(kind, w, p, raceWeek) {
+  const tt = p.tt || 6;
+  if (kind === 'S') return raceWeek
+    ? { t: 'E', km: 5, club: true, title: 'Club social run: 5 km easy', text: 'Race week, so keep it really easy and chatty. Save your legs for race day.' }
+    : { t: 'E', km: 5, club: true, title: 'Club social run: 5 km', text: 'Run with the group at chatting pace. Easy days are what make the hard days work.' };
+  if (raceWeek) return { t: 'E', km: tt, club: true, title: `Club time trial: ${tt} km, jog it`, text: 'Race week, so don\'t race the time trial. Jog it at chatting pace, with a few 1-minute pick-ups at race pace if you feel good.' };
+  if (w % 4 === 3) return { t: 'Q', km: tt + 2, club: true, title: `Club time trial: ${tt} km at tempo effort`, text: 'An easier week: run it comfortably hard, not flat out. 1 to 2 km warm-up jog first.' };
+  return { t: 'Q', km: tt + 2, club: true, title: `Club time trial: ${tt} km`, text: '1 to 2 km warm-up jog, then race it! Log it with your time: your time trials show how much you\'re improving.' };
+}
+
 const MAX_WEEKS = 20;
 const peakLong = D => D <= 5 ? 8 : D <= 10 ? 14 : D <= 21.1 ? 19 : D <= 42.2 ? 32 : 42;
 
@@ -59,12 +88,13 @@ const recoveryEnd = p => addDays(p.race.date, RECOVERY(p.race.km).days);
    session, the rest easy. Paces by feel, since there's no goal time. */
 const FIT_LONG = [0.85, 0.92, 1, 0.75];
 function buildFit(p) {
-  return { fit: true, first: monday(p.start || today()), layout: LAYOUT[p.long][p.days], Lf: p.fitKm || 8 };
+  return { fit: true, first: monday(p.start || today()), layout: layoutFor(p), Lf: p.fitKm || 8 };
 }
 function fitSession(p, s, B) {
   if (s < B.first) return null;
   const w = daysBetween(B.first, monday(s)) / 7, kind = B.layout[dow(s)];
   if (!kind) return null;
+  if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
   const L = r05(B.Lf * FIT_LONG[w % 4]), E = r05(Math.min(10, Math.max(3, B.Lf * 0.5)));
   if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: 'Slow and steady, at a pace where you could chat the whole way. Walk breaks are fine.' };
   if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: 'Chatting pace. If it feels hard, slow down. Easy runs are meant to feel easy.' };
@@ -105,7 +135,7 @@ function build(p) {
     const base = L0 + (Lp - L0) * Math.min(1, w / Math.max(1, nb - 1));
     return r05(w % 4 === 3 ? base * 0.8 : base);                                  // every 4th week: easier
   };
-  return { first, W, P, D, G, raceDay, longKm, layout: LAYOUT[p.long][p.days] };
+  return { first, W, P, D, G, raceDay, longKm, layout: layoutFor(p) };
 }
 
 /* the session on one day (null = rest) */
@@ -126,10 +156,12 @@ function session(p, s, B) {
   const L = B.longKm(w), E = r05(Math.min(12, Math.max(3, (L || B.D) * 0.45))), raceWeek = w >= B.W - 1;
   if (raceWeek) {
     if (kind === 'L' || daysBetween(s, B.raceDay) === 2) return null;             // rest 2 days out
+    if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, true);
     return kind === 'Q'
       ? { t: 'Q', km: 5, title: `Sharpener: 5 km with race-pace bits`, text: `2 km easy, then 4 × 1 min at ${pace(B.G / B.D)}/km (your race pace) with 1 min jog, then easy home.` }
       : { t: 'E', km: Math.min(5, E), title: `Easy ${Math.min(5, E)} km`, text: `Nice and easy at about ${pace(B.P.easy)}/km. Legs fresh for race day.` };
   }
+  if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
   if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: `Slow and steady at about ${pace(B.P.long)}/km. Walk breaks are fine. Time on your feet is the point.` };
   if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: `Chatting pace, about ${pace(B.P.easy)}/km. If it feels hard, slow down.` };
   /* quality: tempo on even weeks, intervals on odd weeks */
@@ -164,7 +196,7 @@ const missedLast7 = () => {
 };
 const ease = () => missedLast7() >= 2 ? 0.85 : 1;
 const sessionFor = (s, B) => {
-  const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec) return x;
+  const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec || x.club) return x;
   const f = ease(); if (f === 1 || s < today()) return x;
   const km = r05(x.km * f);
   return { ...x, km, title: x.title.replace(/\d+(\.\d+)? km/, km + ' km'), eased: true };
@@ -217,7 +249,7 @@ const draw = () => {
   let head, sub;
   if (isFit()) {
     head = 'Training partner · Keep fit';
-    sub = (before ? 'Starts ' + nice(startDay) : 'Week ' + (daysBetween(B.first, monday(t)) / 7 + 1)) + ' · ' + plan.days + ' runs a week';
+    sub = (before ? 'Starts ' + nice(startDay) : 'Week ' + (daysBetween(B.first, monday(t)) / 7 + 1)) + ' · ' + runCount(plan) + ' runs a week';
   } else {
     const toGo = daysBetween(t, plan.race.date), wk = Math.min(B.W, Math.max(1, daysBetween(B.first, monday(t)) / 7 + 1));
     head = 'Training partner · ' + esc(plan.race.name);
@@ -258,19 +290,50 @@ const draw = () => {
   pushNote();
 };
 
+/* ---------- setup: the runner's own week ----------
+   sched = { run: [days 0..6], long: day, club: { day: 'S'|'T' }, tt: 4|6|8, fitKm, goalTxt }
+   Remembered on this device so the next plan starts from the same week. */
+const SCHED = () => 'trp-tp-week-' + uid;
+let sched = null, setupFor = null;
+const freshSched = () => {
+  try { const x = JSON.parse(localStorage.getItem(SCHED())); if (x && x.run && x.run.length >= 2) return { club: {}, tt: 6, ...x }; } catch (e) {}
+  return { run: [1, 3, 5, 6], long: 6, club: {}, tt: 6 };
+};
+const fixSched = () => {
+  sched.run = [...new Set(sched.run)].sort((a, b) => a - b);
+  if (!sched.run.includes(sched.long)) sched.long = sched.run.includes(6) ? 6 : sched.run.includes(5) ? 5 : sched.run[sched.run.length - 1];
+  Object.keys(sched.club).forEach(d => { if (!sched.run.includes(+d) || +d === sched.long) delete sched.club[d]; });
+};
+const CLUB_TXT = { S: 'Social', T: 'Time trial' };
+const weekFields = () => {
+  fixSched();
+  const club = sched.run.filter(d => d !== sched.long), hasTT = Object.values(sched.club).includes('T');
+  return `
+    <span class="tp-lab">Days I can run</span>
+    <div class="tp-days">${DAY.map((n, d) => `<button type="button" data-sd="run" data-v="${d}" aria-pressed="${sched.run.includes(d)}">${n}</button>`).join('')}</div>
+    <span class="tp-lab">Long run on</span>
+    <div class="tp-days">${sched.run.map(d => `<button type="button" data-sd="long" data-v="${d}" aria-pressed="${d === sched.long}">${DAY[d]}</button>`).join('')}</div>
+    <span class="tp-lab">Club runs <small>(optional)</small></span>
+    <p class="tp-small" style="margin:0 0 6px">Tap a day: social run, then time trial, then none. Your plan works around them.</p>
+    <div class="tp-days tp-club">${club.length ? club.map(d => `<button type="button" data-sd="club" data-v="${d}" data-c="${sched.club[d] || ''}" aria-pressed="${!!sched.club[d]}">${DAY[d]}<small>${CLUB_TXT[sched.club[d]] || '–'}</small></button>`).join('') : '<p class="tp-small">Pick more run days to add a club run.</p>'}</div>
+    ${hasTT ? `<span class="tp-lab">Time trial distance</span>
+    <div class="tp-days">${[4, 6, 8].map(v => `<button type="button" data-sd="tt" data-v="${v}" aria-pressed="${v === sched.tt}">${v} km</button>`).join('')}</div>` : ''}`;
+};
+
 const drawSetup = w => {
+  if (!sched || setupFor !== (w.fit ? 'fit' : w.id + w.date)) {
+    sched = freshSched(); setupFor = w.fit ? 'fit' : w.id + w.date;
+    if (w.fit) { const opts = [5, 8, 10, 15]; sched.fitKm = opts.reduce((b, v) => Math.abs(v - (recentLong || 8)) < Math.abs(b - (recentLong || 8)) ? v : b, 8); }
+    sched.goalTxt = w.goal ? dur(w.goal) : '';
+  }
   if (w.fit) {
-    const opts = [5, 8, 10, 15], near = opts.reduce((b, v) => Math.abs(v - (recentLong || 8)) < Math.abs(b - (recentLong || 8)) ? v : b, 8);
     box.innerHTML = `
       <div class="tp-head"><span class="tp-ico" aria-hidden="true">💪</span><div><b>Start a Keep fit plan</b><span>No race needed. A steady week of runs that keeps you fit and ready for whatever comes next.</span></div></div>
       <form id="tp-form" class="tp-form" novalidate>
         ${recentLong ? `<p class="tp-small">Your longest run in the last 6 weeks: <b>${recentLong} km</b>.</p>` : ''}
         <span class="tp-lab">Long run of about</span>
-        <div class="tp-seg" data-k="fitKm">${opts.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === near}">${v} km</button>`).join('')}</div>
-        <span class="tp-lab">Runs per week</span>
-        <div class="tp-seg" data-k="days">${[3, 4, 5].map(n => `<button type="button" data-v="${n}" aria-pressed="${n === 3}">${n}</button>`).join('')}</div>
-        <span class="tp-lab">Long run on</span>
-        <div class="tp-seg" data-k="long">${[[5, 'Saturday'], [6, 'Sunday']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === 6}">${l}</button>`).join('')}</div>
+        <div class="tp-days">${[5, 8, 10, 15].map(v => `<button type="button" data-sd="fitKm" data-v="${v}" aria-pressed="${v === sched.fitKm}">${v} km</button>`).join('')}</div>
+        ${weekFields()}
         <button type="submit" class="btn pk" style="margin-top:14px">Start keeping fit</button>
         <button type="button" class="tp-link" data-tp="cancel">Not now</button>
       </form>`;
@@ -284,14 +347,29 @@ const drawSetup = w => {
     <form id="tp-form" class="tp-form" novalidate>
       ${recNote}
       ${recentLong ? `<p class="tp-small">Your longest run in the last 6 weeks: <b>${recentLong} km</b>. Your plan builds from there.</p>` : '<p class="tp-small">No recent runs in your diary, so your plan starts gently. Log your runs to keep it on track.</p>'}
-      <label class="field">Goal time (optional)<input id="tp-goal" inputmode="numeric" placeholder="e.g. 55:00" value="${w.goal ? dur(w.goal) : ''}"></label>
-      <span class="tp-lab">Runs per week</span>
-      <div class="tp-seg" data-k="days">${[3, 4, 5].map(n => `<button type="button" data-v="${n}" aria-pressed="${n === 4}">${n}</button>`).join('')}</div>
-      <span class="tp-lab">Long run on</span>
-      <div class="tp-seg" data-k="long">${[[5, 'Saturday'], [6, 'Sunday']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === 6}">${l}</button>`).join('')}</div>
+      <label class="field">Goal time (optional)<input id="tp-goal" inputmode="numeric" placeholder="e.g. 55:00" value="${esc(sched.goalTxt || '')}"></label>
+      ${weekFields()}
       <button type="submit" class="btn pk" style="margin-top:14px">Start my plan</button>
       <button type="button" class="tp-link" data-tp="cancel">Not now</button>
     </form>`;
+};
+
+/* a tap on the week fields: update sched and redraw the setup form */
+const tapWeek = b => {
+  const k = b.dataset.sd, v = +b.dataset.v, g = $('tp-goal'); if (g) sched.goalTxt = g.value;
+  if (k === 'run') {
+    const on = sched.run.includes(v);
+    if (on && sched.run.length <= 2) return;          /* at least 2 run days */
+    if (!on && sched.run.length >= 6) return;          /* keep 1 rest day */
+    sched.run = on ? sched.run.filter(d => d !== v) : sched.run.concat(v);
+  } else if (k === 'long') sched.long = v;
+  else if (k === 'club') {
+    const next = { '': 'S', S: 'T', T: '' }[sched.club[v] || ''];
+    if (next === 'T') Object.keys(sched.club).forEach(d => { if (sched.club[d] === 'T') sched.club[d] = 'S'; });   /* one time trial a week */
+    if (next) sched.club[v] = next; else delete sched.club[v];
+  } else if (k === 'tt') sched.tt = v;
+  else if (k === 'fitKm') sched.fitKm = v;
+  draw();
 };
 
 /* reminder line + OneSignal tags for the Daily nudge */
@@ -319,14 +397,14 @@ const fillDiary = x => {
   const m = $('h-m'); if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => m.focus({ preventScroll: true }), 400); }
 };
 box && box.addEventListener('click', async e => {
-  const b = e.target.closest('[data-tp],#tp-login,.tp-seg button'); if (!b) return;
+  const b = e.target.closest('[data-tp],#tp-login,[data-sd]'); if (!b) return;
   if (b.id === 'tp-login') { window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); return; }
-  if (b.closest('.tp-seg')) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.sd) { tapWeek(b); return; }
   const t = today(), act = b.dataset.tp;
   if (act === 'done') { const x = sessionFor(t); await mark(t, 'done'); if (x) fillDiary(x); }
   else if (act === 'skip') await mark(t, 'skip');
   else if (act === 'undo') await mark(t, null);
-  else if (act === 'cancel') { fitSetup = false; try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }
+  else if (act === 'cancel') { fitSetup = false; sched = null; try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }
   else if (act === 'fit') { fitSetup = true; draw(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'nudge') { e.preventDefault(); const c = $('r-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   else if (act === 'stop') {
@@ -336,19 +414,23 @@ box && box.addEventListener('click', async e => {
 });
 box && box.addEventListener('submit', async e => {
   e.preventDefault();
-  const pick = k => +box.querySelector(`.tp-seg[data-k="${k}"] [aria-pressed="true"]`).dataset.v;
+  if (!sched) return;
+  fixSched();
+  const week = { runDays: sched.run.slice(), long: sched.long, club: { ...sched.club }, tt: sched.tt, days: sched.run.length };
+  try { localStorage.setItem(SCHED(), JSON.stringify({ run: sched.run, long: sched.long, club: sched.club, tt: sched.tt })); } catch (err) {}
   const w = pending();
   if (w) {
     const goal = readT($('tp-goal').value);
     /* still recovering from the last race: the new plan starts the day after recovery */
     const rec = plan && plan.race && today() > plan.race.date && today() <= recoveryEnd(plan) ? addDays(recoveryEnd(plan), 1) : '';
     const start = rec && rec < w.date ? rec : today();
-    plan = { race: { id: w.id, name: w.name, date: w.date, km: w.km, label: w.label }, goal: goal > 60 ? goal : 0, base: recentLong || 0, days: pick('days'), long: pick('long'), start, created: today(), log: {} };
+    plan = { race: { id: w.id, name: w.name, date: w.date, km: w.km, label: w.label }, goal: goal > 60 ? goal : 0, base: recentLong || 0, ...week, start, created: today(), log: {} };
     try { sessionStorage.removeItem(SETUP); } catch (err) {}
   } else if (fitSetup) {
-    plan = { mode: 'fit', race: null, fitKm: pick('fitKm'), base: recentLong || 0, days: pick('days'), long: pick('long'), start: today(), created: today(), log: {} };
+    plan = { mode: 'fit', race: null, fitKm: sched.fitKm || 8, base: recentLong || 0, ...week, start: today(), created: today(), log: {} };
     fitSetup = false;
   } else return;
+  sched = null;
   draw(); syncPush(); await persist();
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
