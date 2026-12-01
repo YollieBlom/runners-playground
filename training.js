@@ -37,6 +37,15 @@ const dur = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.f
 const readT = v => { const p = String(v || '').trim().split(':').map(Number); if (!p.length || p.some(x => !isFinite(x))) return 0; return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 60; };
 const r05 = x => Math.max(1, Math.round(x * 2) / 2);       // distances to the nearest 0.5 km
 
+/* ---------- session steps (the table under today's session) ----------
+   Each step: { km } or { sec }, what to do, est = sec/km (to work out where halfway is),
+   show = the pace text. The table adds a "Halfway: turn around" row for out-and-back runs. */
+const FEEL = { easy: 420, tempo: 360, fast: 330 };          /* Keep fit: rough paces, only to place halfway */
+const stD = (km, what, est, show) => ({ km, what, est, show });
+const stT = (sec, what, est, show) => ({ sec, what, est, show });
+const stReps = (n, on, off) => { const a = []; for (let i = 1; i <= n; i++) { a.push({ ...on, what: on.what + ' (' + i + '/' + n + ')' }); if (off && i < n) a.push(off); } return a; };
+const easyShow = p => p ? '~' + pace(p) + '/km, chatty' : 'Chatting pace';
+
 /* ---------- the plan ----------
    Weekly layout, by runs per week and long-run day (0 = Mon … 6 = Sun):
    Q = quality (tempo or intervals, alternating weeks), E = easy, L = long. */
@@ -96,15 +105,18 @@ function fitSession(p, s, B) {
   if (!kind) return null;
   if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
   const L = r05(B.Lf * FIT_LONG[w % 4]), E = r05(Math.min(10, Math.max(3, B.Lf * 0.5)));
-  if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: 'Slow and steady, at a pace where you could chat the whole way. Walk breaks are fine.' };
-  if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: 'Chatting pace. If it feels hard, slow down. Easy runs are meant to feel easy.' };
-  if (w % 4 === 3) return { t: 'E', km: E, title: `Easy ${E} km + 6 strides`, text: 'An easier week. Chatting pace, then 6 × 20 s quick-but-relaxed strides at the end.' };
+  if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: 'Slow and steady, at a pace where you could chat the whole way. Walk breaks are fine.', steps: [stD(L, 'Long run', FEEL.easy, 'Slow & steady, chatty')] };
+  if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: 'Chatting pace. If it feels hard, slow down. Easy runs are meant to feel easy.', steps: [stD(E, 'Easy run', FEEL.easy, easyShow())] };
+  if (w % 4 === 3) return { t: 'E', km: E, title: `Easy ${E} km + 6 strides`, text: 'An easier week. Chatting pace, then 6 × 20 s quick-but-relaxed strides at the end.',
+    steps: [stD(E, 'Easy run', FEEL.easy, easyShow()), stT(120, '6 × 20 s strides', FEEL.fast, 'Quick but relaxed')] };
   if (w % 2 === 0) {
     const mins = [15, 20, 25][w % 4 === 0 ? 0 : 2] || 20;
-    return { t: 'Q', km: r05(3 + mins / 6), title: `Tempo run: ${mins} min comfortably hard`, text: `2 km easy, then ${mins} min comfortably hard (you can talk in short bursts), then 1 km easy.` };
+    return { t: 'Q', km: r05(3 + mins / 6), title: `Tempo run: ${mins} min comfortably hard`, text: `2 km easy, then ${mins} min comfortably hard (you can talk in short bursts), then 1 km easy.`,
+      steps: [stD(2, 'Warm-up', FEEL.easy, easyShow()), stT(mins * 60, 'Tempo', FEEL.tempo, 'Comfortably hard'), stD(1, 'Cool-down', FEEL.easy, easyShow())] };
   }
   const reps = w % 4 === 1 ? 6 : 5, m = w % 4 === 1 ? 400 : 600;
-  return { t: 'Q', km: r05(3 + reps * m / 1000 * 1.6), title: `Intervals: ${reps} × ${m} m`, text: `2 km easy, then ${reps} × ${m} m fast but controlled, with 90 s easy jog between, then 1 km easy.` };
+  return { t: 'Q', km: r05(3 + reps * m / 1000 * 1.6), title: `Intervals: ${reps} × ${m} m`, text: `2 km easy, then ${reps} × ${m} m fast but controlled, with 90 s easy jog between, then 1 km easy.`,
+    steps: [stD(2, 'Warm-up', FEEL.easy, easyShow()), ...stReps(reps, stD(m / 1000, m + ' m fast', FEEL.fast, 'Fast but controlled'), stT(90, 'Jog', FEEL.easy * 1.1, 'Easy jog')), stD(1, 'Cool-down', FEEL.easy, easyShow())] };
 }
 
 function build(p) {
@@ -146,11 +158,12 @@ function session(p, s, B) {
   if (s > B.raceDay) {
     const n = daysBetween(B.raceDay, s), R = RECOVERY(B.D), km = R.runs[n];
     if (n > R.days || !km) return null;
-    return { t: 'E', km, rec: true, title: `Recovery jog: ${km} km`, text: 'Very easy, no watch-watching. If your legs still feel the race, walk it or take another rest day. That\'s fine.' };
+    return { t: 'E', km, rec: true, title: `Recovery jog: ${km} km`, text: 'Very easy, no watch-watching. If your legs still feel the race, walk it or take another rest day. That\'s fine.', steps: [stD(km, 'Recovery jog', B.P.easy * 1.08, 'Very easy, no watch')] };
   }
   if (s === B.raceDay) return { t: 'R', km: B.D, title: '🏁 Race day: ' + p.race.name, text: `${p.race.label || B.D + ' km'}. Start easy, run your plan${p.goal ? ', and go get ' + dur(p.goal) : ''}! Log your result in the diary afterwards.` };
   if (s > B.raceDay || s < B.first) return null;
-  if (daysBetween(s, B.raceDay) === 1) return { t: 'E', km: 3, title: 'Shake-out: 3 km very easy', text: '15 to 20 minutes, super relaxed, plus 4 short strides. Lay out your kit tonight.' };
+  if (daysBetween(s, B.raceDay) === 1) return { t: 'E', km: 3, title: 'Shake-out: 3 km very easy', text: '15 to 20 minutes, super relaxed, plus 4 short strides. Lay out your kit tonight.',
+    steps: [stD(3, 'Shake-out jog', B.P.easy * 1.05, 'Super relaxed'), stT(80, '4 × 20 s strides', B.P.fast, 'Quick but relaxed')] };
   const w = daysBetween(B.first, monday(s)) / 7, kind = B.layout[dow(s)];
   if (!kind) return null;
   const L = B.longKm(w), E = r05(Math.min(12, Math.max(3, (L || B.D) * 0.45))), raceWeek = w >= B.W - 1;
@@ -158,20 +171,23 @@ function session(p, s, B) {
     if (kind === 'L' || daysBetween(s, B.raceDay) === 2) return null;             // rest 2 days out
     if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, true);
     return kind === 'Q'
-      ? { t: 'Q', km: 5, title: `Sharpener: 5 km with race-pace bits`, text: `2 km easy, then 4 × 1 min at ${pace(B.G / B.D)}/km (your race pace) with 1 min jog, then easy home.` }
-      : { t: 'E', km: Math.min(5, E), title: `Easy ${Math.min(5, E)} km`, text: `Nice and easy at about ${pace(B.P.easy)}/km. Legs fresh for race day.` };
+      ? { t: 'Q', km: 5, title: `Sharpener: 5 km with race-pace bits`, text: `2 km easy, then 4 × 1 min at ${pace(B.G / B.D)}/km (your race pace) with 1 min jog, then 2 km easy.`,
+          steps: [stD(2, 'Warm-up', B.P.easy, easyShow(B.P.easy)), ...stReps(4, stT(60, 'Race pace', B.G / B.D, pace(B.G / B.D) + '/km'), stT(60, 'Jog', B.P.easy * 1.1, 'Easy jog')), stD(2, 'Cool-down', B.P.easy, easyShow(B.P.easy))] }
+      : { t: 'E', km: Math.min(5, E), title: `Easy ${Math.min(5, E)} km`, text: `Nice and easy at about ${pace(B.P.easy)}/km. Legs fresh for race day.`, steps: [stD(Math.min(5, E), 'Easy run', B.P.easy, easyShow(B.P.easy))] };
   }
   if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
-  if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: `Slow and steady at about ${pace(B.P.long)}/km. Walk breaks are fine. Time on your feet is the point.` };
-  if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: `Chatting pace, about ${pace(B.P.easy)}/km. If it feels hard, slow down.` };
+  if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: `Slow and steady at about ${pace(B.P.long)}/km. Walk breaks are fine. Time on your feet is the point.`, steps: [stD(L, 'Long run', B.P.long, '~' + pace(B.P.long) + '/km, slow & steady')] };
+  if (kind === 'E') return { t: 'E', km: E, title: `Easy ${E} km`, text: `Chatting pace, about ${pace(B.P.easy)}/km. If it feels hard, slow down.`, steps: [stD(E, 'Easy run', B.P.easy, easyShow(B.P.easy))] };
   /* quality: tempo on even weeks, intervals on odd weeks */
   if (w % 2 === 0) {
     const mins = Math.round(Math.min(35, 12 + w * 2) * (B.D <= 5 ? 0.7 : 1)), km = r05(3 + mins * 60 / B.P.tempo);
-    return { t: 'Q', km, title: `Tempo run: ${mins} min comfortably hard`, text: `2 km easy, then ${mins} min at about ${pace(B.P.tempo)}/km (you can talk in short bursts), then 1 km easy.` };
+    return { t: 'Q', km, title: `Tempo run: ${mins} min comfortably hard`, text: `2 km easy, then ${mins} min at about ${pace(B.P.tempo)}/km (you can talk in short bursts), then 1 km easy.`,
+      steps: [stD(2, 'Warm-up', B.P.easy, easyShow(B.P.easy)), stT(mins * 60, 'Tempo', B.P.tempo, '~' + pace(B.P.tempo) + '/km, comfortably hard'), stD(1, 'Cool-down', B.P.easy, easyShow(B.P.easy))] };
   }
   const reps = Math.min(8, 4 + Math.floor(w / 2)), m = B.D >= 21.1 ? 800 : 400 + 100 * Math.min(4, Math.floor(w / 3));
   const km = r05(3 + reps * m / 1000 * 1.6);
-  return { t: 'Q', km, title: `Intervals: ${reps} × ${m} m`, text: `2 km easy, then ${reps} × ${m} m at about ${pace(B.P.fast)}/km with 90 s easy jog between, then 1 km easy.` };
+  return { t: 'Q', km, title: `Intervals: ${reps} × ${m} m`, text: `2 km easy, then ${reps} × ${m} m at about ${pace(B.P.fast)}/km with 90 s easy jog between, then 1 km easy.`,
+    steps: [stD(2, 'Warm-up', B.P.easy, easyShow(B.P.easy)), ...stReps(reps, stD(m / 1000, m + ' m fast', B.P.fast, '~' + pace(B.P.fast) + '/km'), stT(90, 'Jog', B.P.easy * 1.1, 'Easy jog')), stD(1, 'Cool-down', B.P.easy, easyShow(B.P.easy))] };
 }
 
 /* ---------- state ---------- */
@@ -199,7 +215,8 @@ const sessionFor = (s, B) => {
   const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec || x.club) return x;
   const f = ease(); if (f === 1 || s < today()) return x;
   const km = r05(x.km * f);
-  return { ...x, km, title: x.title.replace(/\d+(\.\d+)? km/, km + ' km'), eased: true };
+  const steps = x.steps && x.steps.length && x.t !== 'Q' ? x.steps.map((st, i) => i === 0 && st.km ? { ...st, km } : st) : x.steps;
+  return { ...x, km, steps, title: x.title.replace(/\d+(\.\d+)? km/, km + ' km'), eased: true };
 };
 
 /* ---------- setup link from the race pacer ---------- */
@@ -216,6 +233,28 @@ const pending = () => { try { return JSON.parse(sessionStorage.getItem(SETUP)); 
 
 /* ---------- drawing ---------- */
 const box = $('tp');
+
+/* today's session as a step table, with a "Halfway: turn around" row for out-and-back runs */
+const kmTxt = k => (Math.round(k * 10) / 10) + ' km';
+const stepsTable = steps => {
+  if (!steps || !steps.length) return '';
+  const est = st => st.km || st.sec / st.est;
+  const total = steps.reduce((a, st) => a + est(st), 0), half = total / 2;
+  const rows = []; let cum = 0, turned = false;
+  const row = (st, km) => rows.push(`<tr><td>${km != null ? kmTxt(km) : st.km ? kmTxt(st.km) : st.sec % 60 ? st.sec + ' s' : st.sec / 60 + ' min'}</td><td><b>${esc(st.what)}</b></td><td>${esc(st.show)}</td></tr>`);
+  const turn = () => { rows.push(`<tr class="tp-turn"><td colspan="3">↩️ Halfway (about ${kmTxt(half)}): turn around</td></tr>`); turned = true; };
+  steps.forEach(st => {
+    const d = est(st);
+    if (!turned && cum + d >= half - 0.01) {
+      const a = Math.round((half - cum) * 10) / 10, b = Math.round((st.km - a) * 10) / 10;
+      if (st.km && a >= 0.2 && b >= 0.2) { row(st, a); turn(); row(st, b); cum += d; return; }
+      if (cum + d / 2 >= half && rows.length) turn(); else { row(st); turn(); cum += d; return; }
+    }
+    row(st); cum += d;
+  });
+  return `<table class="tp-steps"><thead><tr><th>How far</th><th>Do</th><th>Pace</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <p class="tp-small">Running out and back? Turn at halfway and the session finishes at your front door. Total about ${kmTxt(total)}.</p>`;
+};
 let fitSetup = false;                      /* showing the Keep fit setup form */
 const isFit = () => plan && plan.mode === 'fit';
 const ended = () => plan && !isFit() && today() > recoveryEnd(plan);
@@ -276,7 +315,7 @@ const draw = () => {
     <div class="tp-head"><span class="tp-ico" aria-hidden="true">${isFit() ? '💪' : after ? '🛀' : '🤝'}</span><div><b>${head}</b><span>${sub}</span></div></div>
     <div class="tp-today">
       <small>Today · ${nice(t)}</small>
-      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
+      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${stepsTable(x.steps)}${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
         ${st === 'done' ? '<p class="tp-ok">✓ Done. Lekker! See you next session.</p>' : st === 'skip' ? '<p class="tp-ok">No worries. Rest up and go again next time. <button type="button" class="tp-link" data-tp="undo">Undo</button></p>'
           : `<div class="tp-btns"><button type="button" class="btn dark" data-tp="done">✓ I did it</button><button type="button" class="btn" data-tp="skip">Didn't do it</button></div>`}`
       : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>`
