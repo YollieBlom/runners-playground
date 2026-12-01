@@ -442,78 +442,11 @@ body.reading{overflow:hidden}
 
 <section id="calculators" class="band">
  <div class="wrap">
+  <div class="head-row" style="margin-bottom:24px">
+   <div><span class="eyebrow">Tools</span><h2>Do the maths,<br>then go run.</h2></div>
+   <p class="lead" style="max-width:420px">Pick your race and get your predicted time, km splits and a pacing plan in 30 seconds.</p>
+  </div>
   <a class="tool tool-hero" data-link="pacer" href="#" style="background:var(--ye)"><span class="ico" style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span><b>Race pacer: 85 SA races</b>Your predicted time, km splits, pacing plan and leaderboard</span><span class="f-go" aria-hidden="true">→</span></a>
-  <div class="head-row">
-   <div><span class="eyebrow">Calculators</span><h2>Do the maths,<br>then go run.</h2></div>
-   <p class="lead" style="max-width:420px">Set your pace, predict your finish and plan race day, km by km. Your last numbers are remembered on this device.</p>
-  </div>
-  <p class="calc-or">Or quick calculators for any run:</p>
-  <div class="tabs" role="tablist" aria-label="Calculators">
-   <button class="tab" role="tab" id="t-pace" aria-selected="true" aria-controls="p-pace">Pace</button>
-   <button class="tab" role="tab" id="t-pred" aria-selected="false" aria-controls="p-pred">Finish predictor</button>
-   <button class="tab" role="tab" id="t-split" aria-selected="false" aria-controls="p-split">Split sheet</button>
-  </div>
-
-  <div class="calc" id="p-pace" role="tabpanel" aria-labelledby="t-pace">
-   <div class="calc-in">
-    <h3 style="margin-bottom:14px">Pace calculator</h3>
-    <div class="chips" data-for="pace-d"></div>
-    <label class="field">Distance (km)<input id="pace-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="5"></label>
-    <div class="trio">
-     <label class="field">Hours<input id="pace-h" type="number" inputmode="numeric" min="0" value="0"></label>
-     <label class="field">Min<input id="pace-m" type="number" inputmode="numeric" min="0" max="59" value="30"></label>
-     <label class="field">Sec<input id="pace-s" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
-    </div>
-   </div>
-   <div class="result" aria-live="polite">
-    <span style="font-weight:700">Your pace</span>
-    <div class="big" id="pace-out">6:00 <small>/km</small></div>
-    <div class="sub">
-     <div><b id="pace-kmh">10.0 km/h</b><span>Speed</span></div>
-     <div><b id="pace-400">2:24</b><span>Per 400 m lap</span></div>
-    </div>
-   </div>
-  </div>
-
-  <div class="calc" id="p-pred" role="tabpanel" aria-labelledby="t-pred" hidden>
-   <div class="calc-in">
-    <h3 style="margin-bottom:6px">Finish time predictor</h3>
-    <p style="margin:0 0 14px;font-size:15px;font-weight:600">Enter a recent race. We'll estimate the others.</p>
-    <div class="chips" data-for="pred-d"></div>
-    <label class="field">Race distance (km)<input id="pred-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="5"></label>
-    <div class="trio">
-     <label class="field">Hours<input id="pred-h" type="number" inputmode="numeric" min="0" value="0"></label>
-     <label class="field">Min<input id="pred-m" type="number" inputmode="numeric" min="0" max="59" value="28"></label>
-     <label class="field">Sec<input id="pred-s" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
-    </div>
-   </div>
-   <div class="result" aria-live="polite">
-    <span style="font-weight:700">Predicted finish times</span>
-    <div class="sub" id="pred-out"></div>
-    <p style="margin:16px 0 0;font-size:14px;color:#CFE3F2">Uses the Riegel formula. Predictions assume you've trained for the longer distance, and hills like Kaapsehoop will add time.</p>
-   </div>
-  </div>
-
-  <div class="calc" id="p-split" role="tabpanel" aria-labelledby="t-split" hidden>
-   <div class="calc-in">
-    <h3 style="margin-bottom:14px">Split sheet</h3>
-    <div class="chips" data-for="sp-d"></div>
-    <label class="field">Distance (km)<input id="sp-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="21.1"></label>
-    <div class="trio">
-     <label class="field">Hours<input id="sp-h" type="number" inputmode="numeric" min="0" value="2"></label>
-     <label class="field">Min<input id="sp-m" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
-     <label class="field">Sec<input id="sp-s" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
-    </div>
-    <label class="field">Strategy
-     <select id="sp-x"><option value="0">Even pace</option><option value="0.02">Negative split (start 2% slower)</option></select>
-    </label>
-   </div>
-   <div class="result" aria-live="polite">
-    <span style="font-weight:700">Average pace</span>
-    <div class="big" id="sp-avg">5:41 <small>/km</small></div>
-    <div class="splits"><table><thead><tr><th>Km</th><th>Pace</th><th>Clock</th></tr></thead><tbody id="sp-out"></tbody></table></div>
-   </div>
-  </div>
  </div>
 </section>
 
@@ -869,71 +802,6 @@ window.TRP_AD = (() => {
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); filled = true; } catch (e) {}
   } };
 })();
-
-const DISTS = [[5,'5K'],[10,'10K'],[21.1,'Half'],[42.2,'Marathon']];
-
-/* tabs */
-const tabs = [...document.querySelectorAll('.tab')];
-const showTab = t => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); $(x.getAttribute('aria-controls')).hidden = !on; }); store.set('tab', t.id); };
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => showTab(t));
-  t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); showTab(n); } });
-});
-const savedTab = store.get('tab'); if (savedTab && $(savedTab)) showTab($(savedTab));
-
-/* distance chips */
-document.querySelectorAll('.chips[data-for]').forEach(box => {
-  const input = $(box.dataset.for);
-  box.innerHTML = DISTS.map(([v, l]) => `<button type="button" class="chip" data-v="${v}">${l}</button>`).join('');
-  const mark = () => box.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', parseFloat(c.dataset.v) === parseFloat(input.value)));
-  box.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; input.value = c.dataset.v; input.dispatchEvent(new Event('input', { bubbles: true })); });
-  input.addEventListener('input', mark); mark();
-});
-
-/* pace */
-const pace = () => {
-  const d = num('pace-d'), t = secs('pace');
-  if (!d || !t) { $('pace-out').innerHTML = '– <small>/km</small>'; $('pace-kmh').textContent = '–'; $('pace-400').textContent = '–'; return; }
-  const p = t / d;
-  $('pace-out').innerHTML = fmt(p) + ' <small>/km</small>';
-  $('pace-kmh').textContent = (3600 / p).toFixed(1) + ' km/h';
-  $('pace-400').textContent = fmt(p * 0.4);
-};
-/* predictor */
-const pred = () => {
-  const d = num('pred-d'), t = secs('pred');
-  $('pred-out').innerHTML = DISTS.map(([v, l]) => {
-    const T = d && t ? t * Math.pow(v / d, 1.06) : 0;
-    return `<div><b>${T ? fmt(T) : '–'}</b><span>${l}${T ? ' · ' + fmt(T / v) + '/km' : ''}</span></div>`;
-  }).join('');
-};
-/* splits */
-const split = () => {
-  const d = num('sp-d'), t = secs('sp'), x = parseFloat($('sp-x').value) || 0;
-  if (!d || !t) { $('sp-avg').innerHTML = '– <small>/km</small>'; $('sp-out').innerHTML = ''; return; }
-  const avg = t / d, half = d / 2; let clock = 0, rows = '';
-  for (let k = 1; k <= Math.ceil(d - 1e-9); k++) {
-    const seg = Math.min(1, d - (k - 1));
-    const mid = k - 1 + seg / 2;
-    const p = avg * (mid < half ? 1 + x : 1 - x);
-    clock += p * seg;
-    rows += `<tr><td>${seg < 1 ? (k - 1 + seg).toFixed(1) : k}</td><td>${fmt(p)}</td><td>${fmt(clock)}</td></tr>`;
-  }
-  $('sp-avg').innerHTML = fmt(avg) + ' <small>/km</small>';
-  $('sp-out').innerHTML = rows;
-};
-
-/* remember inputs */
-const groups = { pace: ['pace-d','pace-h','pace-m','pace-s'], pred: ['pred-d','pred-h','pred-m','pred-s'], split: ['sp-d','sp-h','sp-m','sp-s','sp-x'] };
-const runs = { pace, pred, split };
-Object.entries(groups).forEach(([g, ids]) => {
-  const saved = store.get(g);
-  if (saved) ids.forEach((id, i) => { if (saved[i] != null) $(id).value = saved[i]; });
-  ids.forEach(id => $(id).addEventListener('input', () => { runs[g](); store.set(g, ids.map(x => $(x).value)); }));
-  ids.forEach(id => $(id).addEventListener('change', () => runs[g]()));
-  runs[g]();
-});
-document.querySelectorAll('.chips[data-for]').forEach(b => b.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', parseFloat(c.dataset.v) === parseFloat($(b.dataset.for).value))));
 
 /* challenges */
 const CHALLENGES = [
