@@ -315,7 +315,7 @@ const draw = () => {
     <div class="tp-head"><span class="tp-ico" aria-hidden="true">${isFit() ? '💪' : after ? '🛀' : '🤝'}</span><div><b>${head}</b><span>${sub}</span></div></div>
     <div class="tp-today">
       <small>Today · ${nice(t)}</small>
-      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${stepsTable(x.steps)}${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
+      ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${stepsTable(x.steps)}${x.steps && window.TRP_GUIDE ? '<button type="button" class="btn tp-guide" data-tp="guide">🎧 Guided run (phone can stay locked)</button>' : ''}${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
         ${st === 'done' ? '<p class="tp-ok">✓ Done. Lekker! See you next session.</p>' : st === 'skip' ? '<p class="tp-ok">No worries. Rest up and go again next time. <button type="button" class="tp-link" data-tp="undo">Undo</button></p>'
           : `<div class="tp-btns"><button type="button" class="btn dark" data-tp="done">✓ I did it</button><button type="button" class="btn" data-tp="skip">Didn't do it</button></div>`}`
       : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>`
@@ -441,6 +441,7 @@ box && box.addEventListener('click', async e => {
   if (b.dataset.sd) { tapWeek(b); return; }
   const t = today(), act = b.dataset.tp;
   if (act === 'done') { const x = sessionFor(t); await mark(t, 'done'); if (x) fillDiary(x); }
+  else if (act === 'guide') { const x = sessionFor(t); if (x && window.TRP_GUIDE) window.TRP_GUIDE.open(x, box); }
   else if (act === 'skip') await mark(t, 'skip');
   else if (act === 'undo') await mark(t, null);
   else if (act === 'cancel') { fitSetup = false; sched = null; try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }

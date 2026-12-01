@@ -1,0 +1,16 @@
+{
+  "start": "start.mp3",
+  "warmup": "warmup.mp3",
+  "easy": "easy.mp3",
+  "longrun": "longrun.mp3",
+  "racepace": "racepace.mp3",
+  "tempo": "tempo.mp3",
+  "fast": "fast.mp3",
+  "strides": "strides.mp3",
+  "jog": "jog.mp3",
+  "recovery": "recovery.mp3",
+  "shakeout": "shakeout.mp3",
+  "halfway": "halfway.mp3",
+  "cooldown": "cooldown.mp3",
+  "done": "done.mp3"
+}
