@@ -87,7 +87,8 @@ const peakLong = D => D <= 5 ? 8 : D <= 10 ? 14 : D <= 21.1 ? 19 : D <= 42.2 ? 3
 
 /* ---------- after race day: recovery ----------
    Days after the race, by race distance: a few short, very easy jogs, then "Plan complete". */
-const RECOVERY = D => D <= 10 ? { days: 7, runs: { 3: 3, 5: 4, 7: 5 } }
+const RECOVERY = D => D > 60 ? { days: 28, runs: { 22: 3, 24: 4, 26: 4, 28: 5 } }   /* Comrades-size: 2 weeks no running, 1 week cross-training, then short jogs */
+  : D <= 10 ? { days: 7, runs: { 3: 3, 5: 4, 7: 5 } }
   : D <= 21.1 ? { days: 10, runs: { 3: 3, 5: 4, 7: 5, 9: 6 } }
   : { days: 14, runs: { 4: 3, 6: 4, 8: 5, 10: 5, 12: 6, 14: 8 } };
 const recoveryEnd = p => addDays(p.race.date, RECOVERY(p.race.km).days);
@@ -121,6 +122,7 @@ function fitSession(p, s, B) {
 
 function build(p) {
   if (p.mode === 'fit') return buildFit(p);
+  if (racePlan(p)) return racePlan(p).build(p);
   const D = p.race.km, raceDay = p.race.date;
   const G = p.goal > 0 ? p.goal : D * (D <= 10 ? 390 : D <= 21.1 ? 420 : 450);   // no goal: a comfortable pace
   const gp = G / D;
@@ -150,6 +152,195 @@ function build(p) {
   return { first, W, P, D, G, raceDay, longKm, layout: layoutFor(p) };
 }
 
+
+/* =====================================================================
+   RACE-SPECIFIC PLANS
+   Some races need their own kind of training. When the race picked in the
+   race pacer has an entry here, its plan replaces the standard one.
+   ===================================================================== */
+
+/* ---------- COMRADES (Down Run, ~90 km) ----------
+   Built from the Comrades coaching dossier (Dec 2026), mostly Coach Parry's
+   approach for 2027:
+   - Base until ~25 Jan, then a 20-week block.
+   - Three marathon-or-longer runs, 4 weeks apart: a marathon (the qualifier),
+     45 km (or Two Oceans), and a last 50 km. 50 km is the most, ever.
+     The last 50 km is 6 weeks out (goal 11h+), 5 weeks (9-11h) or 4 weeks (sub-9).
+   - A 5-week taper after that. No fast running in the last 7-10 days.
+   - One quality session a week: hills with controlled downhills (the Down Run
+     is decided by the quads), or a Comrades-pace run.
+   - Walk breaks from the start (every 9 / 6 / 3 km by goal), race eating
+     practice in March-April, downhills in the second half of long runs.
+   - Sub-9 goals: back-to-back long weekends.
+   - Cut-off points (2025 Down Run) as training targets.
+   - 4-week recovery after the race: 2 weeks no running, 1 week cross-training,
+     then short jogs. */
+const CM_CUT = [
+  { at: 'Cato Ridge', km: 30.5, t: 5 * 3600 + 10 * 60 },
+  { at: 'Drummond (halfway)', km: 45, t: 6 * 3600 + 40 * 60 },
+  { at: 'Winston Park', km: 58.3, t: 8 * 3600 + 30 * 60 },
+  { at: 'Pinetown', km: 69.1, t: 10 * 3600 + 5 * 60 },
+  { at: '45th Cutting', km: 81.5, t: 11 * 3600 + 30 * 60 },
+  { at: 'Finish (Kings Park)', km: 90, t: 12 * 3600 }
+];
+/* medal, peak weekly km (Coach Parry, March-April) and the peak week the plan aims for */
+const CM_MEDAL = G => G < 6 * 3600 ? { m: 'Wally Hayward (men) or Isavel Roche-Kelly (women)', wk: '120-160', pk: 130 }
+  : G < 7.5 * 3600 ? { m: G < 7 * 3600 ? 'Silver (men) or Isavel Roche-Kelly (women)' : 'Silver', wk: '100-160', pk: 115 }
+  : G < 9 * 3600 ? { m: 'Bill Rowan', wk: '80-90', pk: 88 }
+  : G < 10 * 3600 ? { m: 'Robert Mtshali', wk: '70-85', pk: 80 }
+  : G < 11 * 3600 ? { m: 'Bronze', wk: '60-80', pk: 72 }
+  : { m: 'Vic Clapham', wk: '50-60', pk: 58 };
+
+function buildComrades(p) {
+  const D = p.race.km, raceDay = p.race.date;
+  const G = p.goal > 0 ? Math.min(p.goal, 12 * 3600) : 11.5 * 3600;
+  /* Coach Parry: Comrades ≈ 2.5 × marathon − 2.25 × marathon pace (min/km). Turned round: marathon ≈ Comrades / 2.447 */
+  const M = G / (2.5 - 2.25 / 42.2), mp = M / 42.2;
+  const P = { easy: mp * 1.1, long: mp * 1.13, cp: G / D, run: G / D * 0.94, fast: mp * 0.93 };
+  const tier = G < 9 * 3600 ? 'fast' : G < 11 * 3600 ? 'mid' : 'novice';
+  const raceMon = monday(raceDay);
+  let first = monday(p.start || today());
+  if (daysBetween(first, raceMon) / 7 + 1 > 30) first = addDays(raceMon, -7 * 29);
+  const W = Math.max(1, daysBetween(first, raceMon) / 7 + 1);
+  const F = { fast: 4, mid: 5, novice: 6 }[tier];                     /* weeks out for the last 50 km */
+  const BIG = [[F + 8, 42.2, 'mara'], [F + 4, tier === 'fast' ? 48 : 45, 'ultra'], [F, 50, 'final']];
+  const cap = { fast: 38, mid: 35, novice: 32 }[tier];                /* normal long runs top out here */
+  const L0 = Math.min(21, Math.max(8, p.base > 0 ? p.base * 1.1 : 10));
+  const BLOCK = 19;                                                     /* the 20-week block starts 19 weeks before race week */
+  const longs = []; let top = L0 * 0.9;
+  for (let w = 0; w < W; w++) {
+    const wb = W - 1 - w, prev = longs[w - 1], big = BIG.find(b => b[0] === wb);
+    let km, tag = wb > BLOCK ? 'base' : 'build';
+    if (wb === 0) { km = 0; tag = 'race'; }
+    else if (big && w >= 3 && top + 11 >= big[1]) { km = big[1]; tag = big[2]; }
+    else if (wb < F) { km = Math.min({ 4: 24, 3: 21, 2: 16, 1: 12 }[wb] || 28, prev && prev.big ? 25 : 99); tag = 'taper'; }
+    else if (prev && prev.big) { km = tier === 'novice' ? 18 : 21; tag = 'rec'; }
+    else if (wb < BIG[0][0]) {                                          /* between the big runs */
+      const next = Math.max(...BIG.map(b => b[0]).filter(x => x < wb));
+      km = wb - next === 1 ? cap : cap * 0.9;
+    } else {                                                            /* building up to the first big run */
+      const a = wb > BLOCK ? [W - 1, L0, BLOCK + 1, 21] : [Math.min(BLOCK, W - 1), W - 1 > BLOCK ? 21 : L0, BIG[0][0] + 1, cap];
+      const f = a[0] === a[2] ? 1 : (a[0] - wb) / (a[0] - a[2]);
+      km = a[1] + (a[3] - a[1]) * Math.max(0, Math.min(1, f));
+      if (w % 4 === 3) { km *= 0.8; tag = 'down'; }
+    }
+    if (!['mara', 'ultra', 'final', 'taper', 'rec', 'race'].includes(tag)) km = Math.min(km, top + 6);
+    km = tag === 'race' ? 0 : r05(km);
+    longs.push({ km, tag, big: ['mara', 'ultra', 'final'].includes(tag) });
+    top = Math.max(top, km);
+  }
+  const walkKm = tier === 'fast' ? 9 : tier === 'mid' ? 6 : 3;
+  const carbs = tier === 'fast' ? '60-90' : '30-50';
+  return { cm: true, first, W, P, D, G, M, raceDay, tier, F, longs, walkKm, carbs, layout: layoutFor(p) };
+}
+
+/* what to add to a Comrades long run, by how many weeks are left */
+function cmLongNotes(B, wb, km) {
+  const n = [];
+  if (wb <= 19) n.push(`Practise your race walk breaks: walk 2-3 min every ${B.walkKm} km.`);
+  if (wb <= 19 && wb > 12) n.push('Pick a route with some downhills and run them controlled.');
+  else if (wb <= 12 && wb >= B.F) n.push('Put the downhills in the second half, like Fields Hill on tired legs: shorter, quicker steps.');
+  if (wb <= 13 && wb >= B.F) n.push(`Practise race eating: ${B.carbs} g of carbs an hour, with the drinks you'll get on the route.`);
+  const c = km >= 45 ? CM_CUT[1] : km >= 30.5 ? CM_CUT[0] : null;
+  if (c) n.push(`Cut-off target: reach ${c.km} km in under ${dur(c.t)} (the ${c.at.replace(' (halfway)', '')} cut-off). You should beat it easily.`);
+  return n.join(' ');
+}
+
+function cmSession(p, s, B) {
+  const w = daysBetween(B.first, monday(s)) / 7, wb = B.W - 1 - w, kind = B.layout[dow(s)];
+  if (!kind) return null;
+  const P = B.P, Lw = B.longs[w] || { km: 0, tag: 'race' };
+  /* easy runs fill the week up to the medal's weekly kilometres (less in base, recovery and taper weeks) */
+  const cap = { fast: 38, mid: 35, novice: 32 }[B.tier], Ln = Math.min(Lw.km, cap);
+  const f = Lw.tag === 'rec' ? 0.7 : Lw.tag === 'taper' ? (wb >= 4 ? 0.8 : wb === 3 ? 0.7 : wb === 2 ? 0.5 : 0.4) : Math.max(0.6, Math.min(1, Ln / cap));
+  const nE = Object.values(B.layout).filter(k => k === 'E' || k === 'S').length || 1;
+  let E = r05(Math.max(4, Math.max(5, Ln * 0.3) * (wb <= 2 ? 0.7 : 1), Math.min(14, (CM_MEDAL(B.G).pk * f - Ln - 10) / nE)));
+  const afterLong = B.layout[(dow(s) + 6) % 7] === 'L' && wb > 0;
+  if (afterLong && Lw.big) return { t: 'E', km: 5, title: 'Recovery jog: 5 km (or rest)', text: 'After yesterday\'s big run: 30 minutes very easy, or a walk, or a rest day if your legs say so.', steps: [stD(5, 'Recovery jog', P.easy * 1.08, 'Very easy')] };
+  if (afterLong && B.tier !== 'fast') E = r05(E * 0.75);
+  const easy = (km, extra) => ({ t: 'E', km, title: `Easy ${km} km`, text: `Chatting pace, about ${pace(P.easy)}/km.${extra || ''}`, steps: [stD(km, 'Easy run', P.easy, easyShow(P.easy))] });
+  /* race week: short and easy only, rest 2 days out */
+  if (wb === 0) {
+    if (kind === 'L' || daysBetween(s, B.raceDay) === 2) return null;
+    if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, true);
+    return easy(Math.min(5, E), ' No fast running now: the hay is in the barn. Keep warm, sleep lots, and no anti-inflammatories (NSAIDs) this week or on race day.');
+  }
+  if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
+  if (kind === 'L') {
+    const L = Lw.km, notes = cmLongNotes(B, wb, L), slow = `about ${pace(P.long)}/km`;
+    const step = [stD(L, 'Long run', P.long, '~' + pace(P.long) + '/km + walk breaks')];
+    if (Lw.tag === 'mara') {
+      const q = Math.min(B.M * 0.98, 4 * 3600 + 50 * 60);
+      return { t: 'L', km: L, fixed: true, title: 'Marathon: 42.2 km (your qualifier?)', text: `Still need to qualify? Race an official marathon this weekend (or the closest one) and aim for ${dur(q)}: the cut-off is 4:59:59 and GPS times don't count. Already qualified? Run it as a long run at ${pace(P.cp)}-${pace(P.cp + 10)}/km, about your Comrades pace. Qualifiers close 3 May 2027.`, steps: [stD(L, 'Marathon', P.cp, pace(P.cp) + '/km or your qualifier pace')] };
+    }
+    if (Lw.tag === 'ultra') return { t: 'L', km: L, fixed: true, title: `Long run: ${L} km`, text: `Your second big run. Slow (${slow}) with walk breaks and race eating. Running Two Oceans (56 km) around now? It can take this run's place: run it easy, then take a full week off running. ${notes}`, steps: step };
+    if (Lw.tag === 'final') return { t: 'L', km: L, fixed: true, title: `Your big one: ${L} km`, text: `Your last long run before Comrades, and the longest. Slow (${slow}), walk breaks, race eating, race kit. Don't make it longer and don't race it. Ran Two Oceans? Make this 45 km. The taper starts after this. ${notes}`, steps: step };
+    if (Lw.tag === 'taper') return { t: 'L', km: L, title: `Taper long run: ${L} km`, text: `Easy, ${slow}. Don't test yourself and don't make up missed kilometres: the work is done. ${notes}`.trim(), steps: step };
+    if (Lw.tag === 'rec') return { t: 'L', km: L, title: `Long run: ${L} km, easy`, text: `A shorter long run after last week's big one. Very relaxed, ${slow}.`, steps: step };
+    return { t: 'L', km: L, title: `Long run: ${L} km`, text: `Slow and steady at ${slow}. Time on your feet is the point.${Lw.tag === 'down' ? ' An easier week.' : ''} ${notes}`.trim(), steps: step };
+  }
+  /* back-to-back weekends for sub-9 goals: the day after a long build run */
+  if (B.tier === 'fast' && kind === 'E' && B.layout[(dow(s) + 6) % 7] === 'L' && Lw.tag === 'build' && Lw.km >= 28) {
+    const k = r05(Math.min(20, Lw.km * 0.45));
+    return { t: 'E', km: k, title: `Back-to-back: ${k} km easy`, text: `On yesterday's tired legs, at ${pace(P.easy)}/km or slower. This teaches your legs the second half of Comrades.`, steps: [stD(k, 'Easy run, tired legs', P.easy, easyShow(P.easy))] };
+  }
+  if (kind === 'E') return easy(E, wb < B.F ? ' Taper: less running, same easy feel.' : '');
+  /* quality: one a week */
+  const wu = stD(2, 'Warm-up', P.easy, easyShow(P.easy)), cd = stD(2, 'Cool-down', P.easy, easyShow(P.easy));
+  if (wb < B.F) {
+    if (wb < 2) return easy(E, ' No hard sessions this close to the race.');
+    return { t: 'Q', km: 7, title: 'Short & sharp: 6 × 1 min', text: `2 km easy, then 6 × 1 min at about ${pace(P.fast)}/km (marathon effort) with 1 min jog, then 2 km easy. Keeps your legs sharp while the kilometres drop.`,
+      steps: [wu, ...stReps(6, stT(60, '1 min marathon effort', P.fast, '~' + pace(P.fast) + '/km'), stT(60, 'Jog', P.easy * 1.1, 'Easy jog')), cd] };
+  }
+  if (wb > 19) {
+    if (w % 2 === 0) { const n = Math.min(10, 6 + Math.floor(w / 2));
+      return { t: 'Q', km: r05(5 + n * 0.4), title: `Hills: ${n} × 60 s`, text: `2 km easy, then ${n} × 60 s up a hill at a strong effort, jogging back down slowly. Then 2 km easy. Strong legs for Polly Shorts and Inchanga.`,
+        steps: [wu, ...stReps(n, stT(60, '60 s uphill, strong', P.fast, 'Strong effort'), stT(90, 'Jog down', P.easy * 1.2, 'Slow, short steps')), cd] }; }
+    return easy(E, ' Finish with 6 × 20 s quick, relaxed strides.');
+  }
+  if (w % 2 === 0) {
+    const n = Math.min(10, 6 + Math.floor((19 - wb) / 3));
+    return { t: 'Q', km: r05(5 + n * 0.6), title: `Down Run hills: ${n} × 90 s`, text: `2 km easy, then ${n} × 90 s up a hill, then run back DOWN at a steady pace with short, quick steps (don't just jog it: the downhill is the training). Then 2 km easy. This is what saves your quads on Fields Hill.`,
+      steps: [wu, ...stReps(n, stT(90, '90 s uphill', P.fast, 'Strong effort'), stT(80, 'Run back down', P.run, 'Steady, short quick steps')), cd] };
+  }
+  const k = r05(Math.min(16, 8 + (19 - wb) * 0.5));
+  return { t: 'Q', km: k + 3, title: `Comrades-pace run: ${k} km`, text: `1.5 km easy, then ${k} km at about ${pace(P.run)}/km (your Comrades running pace, a little quicker than your overall race pace because of the walk breaks), then 1.5 km easy. Practise the pace until it feels automatic.`,
+    steps: [stD(1.5, 'Warm-up', P.easy, easyShow(P.easy)), stD(k, 'Comrades pace', P.run, '~' + pace(P.run) + '/km'), stD(1.5, 'Cool-down', P.easy, easyShow(P.easy))] };
+}
+
+/* this week's tip on the card */
+function cmTip(B, t) {
+  if (t > B.raceDay) {
+    const n = daysBetween(B.raceDay, t);
+    return n <= 14 ? 'Recovery weeks 1-2: no running. Walks are great, and a gentle massage after 4-5 days.'
+      : n <= 21 ? 'Recovery week 3: easy cycling or swimming if you like. Still no running.'
+      : 'Recovery week 4: short easy jogs of 20-30 minutes. Then you can start training again.';
+  }
+  const wb = B.W - 1 - Math.max(0, daysBetween(B.first, monday(t)) / 7);
+  const gym = wb > 14 ? '2-3 strength sessions' : wb > 5 ? '2 strength sessions' : wb > 1 ? '1 strength session' : null;
+  let tip = gym ? `This week: ${gym} (slow squats, split squats, step-downs, lunges, calf raises). Never the day before your long run.` : 'No strength work now: fresh legs for race day.';
+  if (t <= '2027-01-31') tip += ' Paid half your entry? The balance is due by 31 Jan 2027.';
+  else if (t <= '2027-05-03' && wb > 5) tip += ' Qualifier and medical form due by 3 May 2027 (16:30).';
+  if (wb <= 1) tip += ' No anti-inflammatories (NSAIDs) before or during the race.';
+  return tip;
+}
+
+/* goal, medal and cut-off targets */
+function cmPanel(B) {
+  const M = CM_MEDAL(B.G), rows = CM_CUT.map(c => {
+    const at = B.G * c.km / B.D, spare = c.t - at;
+    return `<tr><td>${esc(c.at)}<small>${c.km} km</small></td><td>${dur(c.t)}</td><td>${dur(at)}<small>${spare > 0 ? dur(spare) + ' spare' : 'too slow'}</small></td></tr>`;
+  }).join('');
+  return `<details class="tp-week tp-cm"><summary>Your Comrades targets</summary>
+    <p class="tp-small">Goal <b>${dur(B.G)}</b>: the <b>${esc(M.m)}</b> medal. That usually takes about a <b>${dur(Math.round(B.M / 60) * 60)}</b> marathon and <b>${M.wk} km a week</b> at your peak (March-April).</p>
+    <p class="tp-small">On race day: walk 2-3 min every ${B.walkKm} km from the start, eat ${B.carbs} g of carbs an hour, and take the first 30 km (it climbs!) slower than feels right.</p>
+    <table class="tp-steps"><thead><tr><th>Cut-off</th><th>Closes</th><th>You (even pace)</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="tp-small">Cut-offs from the 2025 Down Run, timed from the last start group's gun. The 2027 times come in the Final Race Instructions. A cut-off is the bus, not the plan: stay well ahead of it.</p>
+  </details>`;
+}
+const RACE_PLANS = { comrades: { build: buildComrades, session: cmSession, tip: cmTip, panel: cmPanel } };
+const racePlan = p => p && p.mode !== 'fit' && p.race && RACE_PLANS[p.race.id] || null;
+
 /* the session on one day (null = rest) */
 function session(p, s, B) {
   B = B || build(p);
@@ -164,6 +355,7 @@ function session(p, s, B) {
   if (s > B.raceDay || s < B.first) return null;
   if (daysBetween(s, B.raceDay) === 1) return { t: 'E', km: 3, title: 'Shake-out: 3 km very easy', text: '15 to 20 minutes, super relaxed, plus 4 short strides. Lay out your kit tonight.',
     steps: [stD(3, 'Shake-out jog', B.P.easy * 1.05, 'Super relaxed'), stT(80, '4 × 20 s strides', B.P.fast, 'Quick but relaxed')] };
+  if (racePlan(p)) return racePlan(p).session(p, s, B);
   const w = daysBetween(B.first, monday(s)) / 7, kind = B.layout[dow(s)];
   if (!kind) return null;
   const L = B.longKm(w), E = r05(Math.min(12, Math.max(3, (L || B.D) * 0.45))), raceWeek = w >= B.W - 1;
@@ -212,7 +404,7 @@ const missedLast7 = () => {
 };
 const ease = () => missedLast7() >= 2 ? 0.85 : 1;
 const sessionFor = (s, B) => {
-  const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec || x.club) return x;
+  const x = session(plan, s, B); if (!x || x.t === 'R' || x.rec || x.club || x.fixed) return x;   /* fixed: race-plan key runs (e.g. the Comrades qualifier, 45 and 50 km) are never cut */
   const f = ease(); if (f === 1 || s < today()) return x;
   const km = r05(x.km * f);
   const steps = x.steps && x.steps.length && x.t !== 'Q' ? x.steps.map((st, i) => i === 0 && st.km ? { ...st, km } : st) : x.steps;
@@ -321,7 +513,9 @@ const draw = () => {
       : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>`
       : `<h3>Rest day 😌</h3><p>${after ? 'Your body is rebuilding after the race. Let it.' : 'Recovery is training too.'}${next ? ' Next: <b>' + esc(next.y.title) + '</b> on ' + nice(next.s) + '.' : ''}</p>`}
     </div>
+    ${racePlan(plan) ? `<p class="tp-note tp-tip">💡 ${esc(racePlan(plan).tip(B, t))}</p>` : ''}
     <details class="tp-week" open><summary>Next 7 days</summary>${recap}<ul>${week}</ul></details>
+    ${racePlan(plan) && !after ? racePlan(plan).panel(B) : ''}
     ${after ? `<p class="tp-foot">Already know your next race? <a href="${PACER}">Pick it</a> and your new plan starts after recovery.</p>` : ''}
     ${isFit() ? `<p class="tp-foot">Got a race coming up? <a href="${PACER}">Pick it in the race pacer</a> to switch to a race plan.</p>` : ''}
     <p class="tp-foot" id="tp-push"></p>
@@ -385,8 +579,9 @@ const drawSetup = w => {
     <div class="tp-head"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Start your training plan</b><span>${raceTxt}</span></div></div>
     <form id="tp-form" class="tp-form" novalidate>
       ${recNote}
+      ${RACE_PLANS[w.id] && w.id === 'comrades' ? '<p class="tp-small">🏅 A Comrades plan: a slow build to one 50 km run, hills for the Down Run, walk breaks and race eating practice, with the cut-offs as your targets. Best with <b>4 run days</b> a week or more.</p>' : ''}
       ${recentLong ? `<p class="tp-small">Your longest run in the last 6 weeks: <b>${recentLong} km</b>. Your plan builds from there.</p>` : '<p class="tp-small">No recent runs in your diary, so your plan starts gently. Log your runs to keep it on track.</p>'}
-      <label class="field">Goal time (optional)<input id="tp-goal" inputmode="numeric" placeholder="e.g. 55:00" value="${esc(sched.goalTxt || '')}"></label>
+      <label class="field">Goal time (optional)<input id="tp-goal" inputmode="numeric" placeholder="${w.km > 60 ? 'e.g. 11:00:00' : 'e.g. 55:00'}" value="${esc(sched.goalTxt || '')}"></label>
       ${weekFields()}
       <button type="submit" class="btn pk" style="margin-top:14px">Start my plan</button>
       <button type="button" class="tp-link" data-tp="cancel">Not now</button>
