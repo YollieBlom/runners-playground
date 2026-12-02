@@ -19,12 +19,15 @@ const HOME = /^pacer\./.test(location.hostname) || window.TRP_ACCT_REMOTE ? 'htt
 if (CFG && CFG.apiKey) start().catch(err => console.warn('Login could not start', err));
 
 async function start() {
-  const [{ initializeApp }, A, F] = await Promise.all([
+  /* SPEED: start downloading Firebase straight away, but draw the button first (don't wait for it) */
+  const sdk = Promise.all([
     import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')
   ]);
-  const app = initializeApp(CFG);
-  const auth = A.getAuth(app); auth.languageCode = 'en';
-  const db = F.getFirestore(app);
+  let A, F, auth, db, ready = false, wantOpen = null;
+  /* SPEED: who was logged in on this phone last time (name only). Shown at once, confirmed by Firebase a moment later */
+  const HINT = 'trp-acct-hint';
+  let hint = null; try { hint = JSON.parse(localStorage.getItem(HINT)); } catch (e) {}
+  const keepHint = () => { try { if (user) localStorage.setItem(HINT, JSON.stringify({ uid: user.uid, name: (profile && profile.name) || user.displayName || '' })); else localStorage.removeItem(HINT); } catch (e) {} };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -78,7 +81,7 @@ async function start() {
   document.body.appendChild(box);
   let tab = 'in', user = null, profile = null, creating = false;
 
-  const open = t => { if (t) tab = t; draw(); box.hidden = false; const f = box.querySelector('input,button.btn'); if (f) f.focus(); };
+  const open = t => { if (!ready) { wantOpen = t || ''; return; } if (t) tab = t; draw(); box.hidden = false; const f = box.querySelector('input,button.btn'); if (f) f.focus(); };
   const close = () => { box.hidden = true; btn.focus(); };
   btn.addEventListener('click', () => open());
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('.acct-x')) close(); });
@@ -217,7 +220,7 @@ async function start() {
     try {
       await F.setDoc(F.doc(db, 'users', user.uid), { name, cell, updated: F.serverTimestamp() }, { merge: true });
       if (user.displayName !== name) await A.updateProfile(user, { displayName: name });
-      profile = { ...(profile || {}), name, cell };
+      profile = { ...(profile || {}), name, cell }; delete profile.guess; keepHint();
       paintButton(); greet(); if (window.TRP_DIARY) window.TRP_DIARY.rename(name);
       drawIn('Saved!');
     } catch (err) { say(nice(err), true); }
@@ -249,15 +252,17 @@ async function start() {
   };
 
   const paintButton = () => {
-    const n = user ? (profile && profile.name) || user.displayName || user.email : '';
-    btn.classList.toggle('in', !!user);
-    if (user) btn.querySelector('i').textContent = (n.trim()[0] || '★').toUpperCase(); else btn.querySelector('i').innerHTML = PERSON;
-    btn.querySelector('span').textContent = user ? n.split(' ')[0] : 'Log in';
-    btn.setAttribute('aria-label', user ? 'My account (' + n + ')' : 'Log in or create an account');
+    const early = !user && !ready && hint && hint.name; /* page just opened: show last login until Firebase confirms */
+    const on = !!user || !!early;
+    const n = user ? (profile && profile.name) || user.displayName || user.email : early ? hint.name : '';
+    btn.classList.toggle('in', on);
+    if (on) btn.querySelector('i').textContent = (n.trim()[0] || '★').toUpperCase(); else btn.querySelector('i').innerHTML = PERSON;
+    btn.querySelector('span').textContent = on ? n.split(' ')[0] : 'Log in';
+    btn.setAttribute('aria-label', on ? 'My account (' + n + ')' : 'Log in or create an account');
   };
   const greet = () => {
-    const h = $('hello'); if (!h || !user) return;
-    const n = (profile && profile.name) || user.displayName; if (!n) return;
+    const h = $('hello'); if (!h) return;
+    const n = user ? (profile && profile.name) || user.displayName : (!ready && hint && hint.name); if (!n) return;
     h.textContent = h.textContent.replace(/,\s.*!$/, ', ' + n.split(' ')[0] + '!');
   };
 
@@ -265,27 +270,30 @@ async function start() {
   const runsCol = () => F.collection(db, 'users', user.uid, 'runs');
   const clean = r => JSON.parse(JSON.stringify(r)); /* Firestore won't take undefined values */
   const diaryApi = {
-    add: async r => { await F.setDoc(F.doc(runsCol(), String(r.id)), clean(r)); },
-    remove: async id => { await F.deleteDoc(F.doc(runsCol(), String(id))); },
+    add: async r => { runsP = null; await F.setDoc(F.doc(runsCol(), String(r.id)), clean(r)); },
+    remove: async id => { runsP = null; await F.deleteDoc(F.doc(runsCol(), String(id))); },
     addMany: async list => {
+      runsP = null;
       let batch = F.writeBatch(db), n = 0;
       for (const r of list) { batch.set(F.doc(runsCol(), String(r.id)), clean(r)); if (++n % 400 === 0) { await batch.commit(); batch = F.writeBatch(db); } }
       await batch.commit();
     }
   };
+  /* SPEED: runs are kept on the phone too, so the diary shows at once; the internet copy follows */
+  let runsP = null;
+  const getRuns = () => runsP || (runsP = F.getDocs(runsCol()).then(s => s.docs.map(d => d.data())).catch(err => { runsP = null; throw err; }));
   const loadDiary = async () => {
     if (!window.TRP_DIARY) return;
-    try {
-      const snap = await F.getDocs(runsCol());
-      window.TRP_DIARY.on({ ...diaryApi, name: (profile && profile.name) || user.displayName || 'runner', runs: snap.docs.map(d => d.data()) });
-    } catch (err) { console.warn('Could not load the diary', err); }
+    const show = runs => window.TRP_DIARY.on({ ...diaryApi, name: (profile && profile.name) || user.displayName || 'runner', runs });
+    try { const c = await F.getDocsFromCache(runsCol()); if (!c.empty) show(c.docs.map(d => d.data())); } catch (e) { /* nothing on the phone yet */ }
+    try { show(await getRuns()); } catch (err) { console.warn('Could not load the diary', err); }
   };
 
   /* for other pages (race pacer): the member's diary runs and leaderboard entries */
   const entriesCol = () => F.collection(db, 'users', user.uid, 'entries');
   Object.defineProperty(window.TRP_ACCOUNT, 'profile', { get: () => profile });
   Object.assign(window.TRP_ACCOUNT, {
-    runs: async () => user ? (await F.getDocs(runsCol())).docs.map(d => d.data()) : [],
+    runs: async () => user ? getRuns() : [],
     entries: async () => user ? (await F.getDocs(entriesCol())).docs.map(d => d.data()) : [],
     saveEntry: async e => { if (user) await F.setDoc(F.doc(entriesCol(), String(e.id)), { id: String(e.id), key: String(e.key), race: String(e.race || ''), added: F.serverTimestamp() }); },
     removeEntry: async id => { if (user) await F.deleteDoc(F.doc(entriesCol(), String(id))); },
@@ -296,20 +304,43 @@ async function start() {
   });
   const tell = () => window.dispatchEvent(new CustomEvent('trp-auth', { detail: { user, profile } }));
 
+  /* SPEED: show "logged in" as soon as Firebase knows who you are; profile and diary load side by side after */
   const signedIn = async (u, fresh) => {
-    user = u;
-    if (!profile) {
-      try { const s = await F.getDoc(F.doc(db, 'users', u.uid)); profile = s.exists() ? s.data() : { name: u.displayName || '', cell: '' }; }
-      catch (err) { profile = { name: u.displayName || '', cell: '' }; }
-    }
-    paintButton(); greet(); await loadDiary(); tell();
+    user = u; runsP = null;
+    if (!profile && hint && hint.uid === u.uid && hint.name) profile = { name: hint.name, cell: '', guess: true };
+    paintButton(); greet(); tell();
+    const prof = (async () => {
+      if (profile && !profile.guess) return;
+      try {
+        const ref = F.doc(db, 'users', u.uid);
+        let s = null; try { s = await F.getDocFromCache(ref); } catch (e) {}
+        if (!s || !s.exists()) s = await F.getDoc(ref);
+        else F.getDoc(ref).then(x => { if (x.exists() && user === u) { profile = x.data(); paintButton(); greet(); keepHint(); } }).catch(() => {});
+        profile = s.exists() ? s.data() : { name: u.displayName || '', cell: '' };
+      } catch (err) { if (!profile) profile = { name: u.displayName || '', cell: '' }; }
+      if (user === u) { paintButton(); greet(); keepHint(); if (window.TRP_DIARY && profile.name) window.TRP_DIARY.rename(profile.name); }
+    })();
+    keepHint();
+    await Promise.all([prof, loadDiary()]);
     if (fresh) { drawIn('Welcome to the Playground! Check your inbox to confirm your email.'); }
     else if (!box.hidden) drawIn();
   };
 
+  paintButton(); greet(); /* instant: last login on this phone, before Firebase has even arrived */
+
+  /* ---------- Firebase arrives ---------- */
+  const [{ initializeApp }, AA, FF] = await sdk;
+  A = AA; F = FF;
+  const app = initializeApp(CFG);
+  auth = A.getAuth(app); auth.languageCode = 'en';
+  /* keep a copy of profile + runs on the phone (falls back to normal if the browser can't, e.g. private mode) */
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
+
   A.onAuthStateChanged(auth, u => {
+    const first = !ready; ready = true;
     if (u) { if (!creating && (!user || user.uid !== u.uid)) { profile = null; signedIn(u); } }
-    else { user = null; profile = null; tab = 'in'; paintButton(); if (window.TRP_DIARY) window.TRP_DIARY.off(); if (!box.hidden) draw(); tell(); }
+    else { user = null; profile = null; tab = 'in'; keepHint(); paintButton(); if (window.TRP_DIARY) window.TRP_DIARY.off(); if (!box.hidden) draw(); tell(); }
+    if (first && wantOpen !== null) { const t = wantOpen; wantOpen = null; open(t || undefined); }
   });
-  paintButton();
 }
