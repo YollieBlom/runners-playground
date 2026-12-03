@@ -721,7 +721,7 @@ body.reading{overflow:hidden}
     <div style="display:flex;flex-wrap:wrap;gap:10px" id="sup-btns">
      <a class="btn dark" data-link="coffee" href="#">☕ Buy a coffee</a>
     </div>
-    <small id="sup-msg">Payments are handled safely by Paystack. We never see your card details.</small>
+    <small id="sup-msg">Coffees go through Ko-fi and PayPal, so we never see your card details. Prices show in US dollars; your bank converts to rand.</small>
    </div>
    <div class="card price" style="background:#fff">
     <h3>Free ways to help</h3>
@@ -781,7 +781,7 @@ const LINKS = {
   nextRace:   "https://pacer.runnersplayground.com/?race=westvaal",  // big button on the home page
   signup:     "",  // Google Form for sign-ups (not used at the moment)
   clubs:      "",  // Google Form or WhatsApp link for clubs
-  coffee:     "",  // Paystack one-time payment page ("let customers choose the amount"), e.g. https://paystack.com/pay/runners-playground-coffee
+  coffee:     "https://ko-fi.com/runnersplayground",  // Ko-fi page (paid out to PayPal)
   sheet:      "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1_YdehnBkAiUMumAELNk_nWtRYYV42exLESbKCPsqdnN6p1ctjxSd7/exec"   // your Google Apps Script web app URL (same one as the leaderboard): blog articles come from here
 };
 document.querySelectorAll('[data-link]').forEach(a => {
