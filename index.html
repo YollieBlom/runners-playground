@@ -20,7 +20,9 @@
 <meta name="apple-mobile-web-app-title" content="Playground">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: playful, sporty, encouraging — a running club's toy box
    IDEA: a playground — chunky outlined pieces, sticker shadows, bright fields
@@ -181,6 +183,19 @@ details.card .body{padding:0 26px 26px}
 .tp-recap{margin:8px 0 0}
 .tp-foot a{color:var(--ink);text-decoration-color:var(--pk);text-decoration-thickness:3px}
 .tp-week li.now{background:var(--ye-l);border:2px solid var(--ink)}
+.tp-ahead > summary{margin-bottom:6px}
+.tp-wk{margin:6px 0 0;border:2px solid var(--mist,#CFE3F2);border-radius:14px;background:#fff}
+.tp-wk > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer}
+.tp-wk > summary::-webkit-details-marker{display:none}
+.tp-wk > summary::after{content:"";flex:none;width:9px;height:9px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg);margin:-4px 2px 0 0}
+.tp-wk[open] > summary::after{transform:rotate(-135deg);margin-top:4px}
+.tp-wk > summary b{display:block;font-size:15px}
+.tp-wk > summary span{display:block;flex:1;font-size:14px;font-weight:700;color:var(--slate)}
+.tp-wk > summary > b + span{margin-left:0}
+.tp-wk > summary{flex-wrap:wrap}
+.tp-wk > summary b{flex:0 0 100%;margin-bottom:-6px}
+.tp-wk.race{border-color:var(--ink);background:var(--ye-l)}
+.tp-wk ul{padding:0 8px 8px}
 .tp-week li i{color:var(--slate);font-style:normal}
 .tp-foot{margin:12px 0 0;font-size:14px;font-weight:700}
 .tp-link{border:0;background:none;padding:8px 0 0;font:800 14px 'Nunito',sans-serif;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pk);text-decoration-thickness:3px;cursor:pointer;display:block}
@@ -263,6 +278,21 @@ footer a{color:#fff}
 .drop{display:block;border:3px dashed var(--ink);border-radius:20px;padding:22px;text-align:center;font-weight:700;background:var(--tq-l);cursor:pointer;margin-bottom:14px}
 .drop input{display:block;margin:10px auto 0;max-width:100%;font-size:15px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Diary: sign in first, short form, weather added for you */
+#diary:not(.on) .heat,#diary:not(.on) #diary-panel,#diary:not(.on) #m-card{display:none}
+#diary:not(.on) .grid{display:none}
+.wx-wait{display:none;margin:10px 0 0;font-weight:700}
+#diary:not(.wx) .wx-wait{display:block}
+#diary:not(.wx) #h-eff,#diary:not(.wx) #h-meter-l,#diary:not(.wx) #h-meter-l + div,#diary:not(.wx) #h-verdict,#diary:not(.wx) .h-more{display:none!important}
+.signin{margin-bottom:24px;color:var(--ink)}
+.signin h3{margin:0 0 6px}
+.d-pinbox{margin-top:16px;border-top:2px dashed #CFE3F2;padding-top:12px}
+.d-pinbox summary,.wx-more summary,.h-more summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.d-pinbox[open] summary{margin-bottom:10px}
+.wx-more{margin:4px 0 0;padding:4px 14px 8px;border:2px solid #CFE3F2;border-radius:14px}
+.wx-more summary{font-size:15px}
+.wx-more summary span{font-weight:700;margin-left:6px;color:var(--slate)}
+.h-more summary{font-size:15px;margin-top:10px}
 #h-save.done{background:var(--tq-d);box-shadow:4px 4px 0 var(--ye)}
 .status{min-height:24px;font-weight:700;font-size:15px;margin:4px 0 12px;color:var(--tq-d)}
 .status.err{color:var(--pk-d)}
@@ -476,24 +506,13 @@ body.reading{overflow:hidden}
 <section id="calculators" class="band">
  <div class="wrap">
   <div class="head-row" style="margin-bottom:24px">
-   <div><span class="eyebrow">Tools</span><h2>Do the maths,<br>then go run.</h2></div>
-   <p class="lead" style="max-width:420px">Pick your race and get your predicted time, km splits and a pacing plan in 30 seconds.</p>
+   <div><span class="eyebrow">My training</span><h2>Today's run,<br>and the road ahead.</h2></div>
+   <p class="lead" style="max-width:420px">Your plan to race day: today's session, the next 7 days, and every week up to the start line.</p>
   </div>
-  <a class="tool tool-hero" data-link="pacer" href="#" style="background:var(--ye)"><span class="ico" style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span><b>Race pacer: 85 SA races</b>Your predicted time, km splits, pacing plan and leaderboard</span><span class="f-go" aria-hidden="true">→</span></a>
- </div>
-</section>
-
-<section id="diary" class="band diary">
- <div class="wrap">
-  <div class="head-row">
-   <div><span class="eyebrow">Run Diary &amp; Heat Analyzer</span><h2>Your real effort<br>in South African heat.</h2></div>
-   <p class="lead" style="max-width:440px">Running 5:30/km at 28 °C and 75% humidity is a very different effort from a cool 14 °C morning. Add a run and see your true, heat-adjusted effort pace.</p>
-  </div>
-
-  <div class="tp" id="tp" aria-live="polite"></div>
+  <div class="tp" id="tp" aria-live="polite" style="margin-bottom:24px"></div>
 
   <!-- Daily nudge sits right under the training partner (its session goes in the push) -->
-  <div class="card" id="r-card" style="color:var(--ink);background:var(--ye);border-color:#fff;box-shadow:7px 7px 0 var(--pk);margin:0 0 24px">
+  <div class="card" id="r-card" style="color:var(--ink);background:var(--ye);border-color:#fff;box-shadow:7px 7px 0 var(--pk);margin:0 0 28px">
    <span class="pill" style="background:#fff">Opt-in</span>
    <h3 style="margin:12px 0 8px">Daily nudge</h3>
    <p style="margin:0 0 14px" id="r-msg">Pick a time and we'll send you a little push notification: today's session if you have a training plan, otherwise a reminder to log your run.</p>
@@ -505,6 +524,44 @@ body.reading{overflow:hidden}
    </div>
    <p class="status" id="r-status" aria-live="polite" style="margin:12px 0 0"></p>
    <p class="note" id="r-ios" hidden style="color:var(--ink);margin:8px 0 0"><b>On iPhone:</b> tap Share, then "Add to Home Screen". Open the Playground from that new icon and turn the nudge on there.</p>
+  </div>
+
+  <a class="tool tool-hero" data-link="pacer" href="#" style="background:var(--ye)"><span class="ico" style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span><b>Race pacer: 85 SA races</b>Your predicted time, km splits, pacing plan and leaderboard</span><span class="f-go" aria-hidden="true">→</span></a>
+ </div>
+</section>
+
+<section id="diary" class="band diary">
+ <div class="wrap">
+  <div class="head-row">
+   <div><span class="eyebrow">Run Diary</span><h2>Log a run<br>in 30 seconds.</h2></div>
+   <p class="lead" style="max-width:440px">Date, distance and time. We add the weather and show you how much the heat slowed you down.</p>
+  </div>
+
+
+
+  <div class="panel signin" id="d-signin">
+   <h3>Start your diary</h3>
+   <p style="margin:0 0 14px">Log in once and your runs are saved on every phone and computer. Free, no spam.</p>
+   <div id="d-locked">
+    <div class="d-acct" data-acct hidden><button type="button" class="btn dark" id="d-login" style="width:100%;max-width:420px">Log in or create an account</button><span>Or use a PIN diary on this phone only:</span></div>
+    <details class="d-pinbox" id="d-pinbox">
+     <summary>I already have a PIN diary on this phone</summary>
+    <div class="src who" role="group" aria-label="Who are you?">
+     <button type="button" id="d-new" aria-pressed="false" hidden>New user</button>
+     <button type="button" id="d-old" aria-pressed="true">Existing user</button>
+    </div>
+    <p id="d-msg" style="margin:0 0 14px">Your runs are saved on this device only, locked with your PIN. Nobody else can see them. (Your last 6 weeks' distances and times stay readable on this phone so the race pacer can predict your time.)</p>
+    <div class="pin">
+     <label class="field">Username<input id="d-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" list="d-users"></label>
+     <datalist id="d-users"></datalist>
+     <label class="field">PIN (4 to 8 digits)<input id="d-pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8"></label>
+     <label class="field" id="d-pin2-wrap" hidden>Type your PIN again<input id="d-pin2" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8"></label>
+     <button type="button" class="btn dark" id="d-go">Open diary</button>
+    </div>
+    <p class="status err" id="d-err" aria-live="polite"></p>
+    <button type="button" id="d-reset" hidden style="background:none;border:0;color:var(--pk-d);font:700 14px 'Nunito',sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0">Forgot PIN? Start this diary again (deletes its saved runs)</button>
+       </details>
+   </div>
   </div>
 
   <div class="heat">
@@ -523,10 +580,7 @@ body.reading{overflow:hidden}
      <p style="font-size:14px;margin:0 0 12px"><b>From Strava on Android:</b> add this site to your home screen once (Chrome menu ⋮ &gt; Add to Home screen). Then in Strava tap Share, pick the card with the map, tap <b>More</b> and choose <b>Playground</b>.</p>
     </div>
     <p class="status" id="h-status" aria-live="polite"></p>
-    <div class="duo">
-     <label class="field">Date<input id="h-date" type="date"></label>
-     <label class="field">Start time<input id="h-time" type="time" value="06:00"></label>
-    </div>
+    <label class="field">Date<input id="h-date" type="date"></label>
     <label class="field">Distance (km)<input id="h-d" type="number" inputmode="decimal" min="0.1" step="0.01" value="10"></label>
     <div class="trio">
      <label class="field">Hours<input id="h-h" type="number" inputmode="numeric" min="0" value="0"></label>
@@ -534,60 +588,51 @@ body.reading{overflow:hidden}
      <label class="field">Sec<input id="h-s" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
     </div>
     <label class="field">How hard was it? (optional)<select id="h-eff-in"><option value="">–</option><option value="easy">Easy</option><option value="steady">Steady</option><option value="hard">Hard</option><option value="race">Race / time trial</option></select></label>
+    <label class="field">Where did you run? <small style="font-weight:600">(we remember it)</small>
+     <input id="h-loc" type="text" autocomplete="address-level2" placeholder="Town or suburb, e.g. Durban">
+    </label>
+    <button type="button" class="mini" id="h-gps" aria-pressed="false" style="margin:-4px 0 12px">Use my phone's location</button>
+        <details class="wx-more" id="wx-more">
+     <summary>Weather: <span id="wx-sum">added when you save</span></summary>
+     <label class="field">Start time<input id="h-time" type="time" value="06:00"></label>
     <div class="duo">
      <label class="field">Temperature (°C)<input id="h-t" type="number" inputmode="decimal" step="0.1" value="28"></label>
      <label class="field">Humidity (%)<input id="h-rh" type="number" inputmode="numeric" min="1" max="100" value="75"></label>
     </div>
-    <label class="field">Where did you run?
-     <input id="h-loc" type="text" autocomplete="address-level2" placeholder="Town or suburb, e.g. Durban">
-    </label>
-    <button type="button" class="mini" id="h-gps" aria-pressed="false" style="margin:-4px 0 12px">Use my phone's location</button>
-    <button type="button" class="mini" id="h-wx">Fill in the weather for this date and time</button>
+     <button type="button" class="mini" id="h-wx">Fill in the weather for this date and time</button>
+    </details>
    </div>
 
    <div>
     <div class="heat-out" aria-live="polite">
      <span style="font-weight:800">Your heat-adjusted effort pace</span>
+     <p class="wx-wait">Add where you ran, and we'll show how much the heat slowed you down.</p>
      <div class="big" id="h-eff">5:13 <small>/km</small></div>
      <div class="meter" role="img" id="h-meter-l" aria-label="Heat stress meter"><i id="h-needle" style="left:50%"></i></div>
      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800"><span>Cool</span><span>Warm</span><span>Steamy</span><span>Danger</span></div>
      <p id="h-verdict" style="margin:14px 0 0;font-weight:700"></p>
+     <details class="h-more"><summary>See the heat numbers</summary>
      <div class="facts">
       <div><b id="h-pace">5:30</b><span>Actual pace /km</span></div>
       <div><b id="h-pct">+5.4%</b><span>Heat cost</span></div>
       <div><b id="h-dew">23 °C</b><span>Dew point</span></div>
       <div><b id="h-sum">156</b><span>Heat score <small style="opacity:.75">(out of ~180)</small></span></div>
      </div>
+     <p style="font-size:14px;margin:10px 0 0">Heat score adds the air temperature and dew point on the scale running coaches use (in °F). Under 100 is easy, 130–150 means you'll be slower, and 170+ means take it easy. Weather data from Open-Meteo.</p>
+     </details>
      <button type="button" class="btn dark" id="h-save" style="margin-top:18px;width:100%">Save to my diary</button>
     </div>
-    <p style="font-size:14px;color:#CFE3F2;margin:12px 4px 0">Heat score adds the air temperature and dew point on the scale running coaches use (in °F). Under 100 is easy, 130–150 means you'll be slower, and 170+ means take it easy. Weather data from Open-Meteo.</p>
+    
    </div>
   </div>
 
   <div class="panel log" id="diary-panel">
    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-    <div><h3>My private diary</h3><p class="d-hi" id="d-hi" hidden></p></div>
+    <div><h3>My runs</h3><p class="d-hi" id="d-hi" hidden></p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="diary-tools" hidden>
      <button type="button" class="mini" id="d-csv" style="background:var(--tq-l)">Copy as CSV</button>
      <button type="button" class="mini" id="d-lock" style="background:#fff">Lock</button>
     </div>
-   </div>
-   <div id="d-locked">
-    <div class="d-acct" data-acct hidden><b>New: keep your diary on every device.</b> <button type="button" class="btn dark" id="d-login" style="min-height:42px;padding:6px 18px;font-size:15px">Log in or create an account</button><span>Or use a PIN diary on this phone only:</span></div>
-    <div class="src who" role="group" aria-label="Who are you?">
-     <button type="button" id="d-new" aria-pressed="false">New user</button>
-     <button type="button" id="d-old" aria-pressed="true">Existing user</button>
-    </div>
-    <p id="d-msg" style="margin:0 0 14px">Your runs are saved on this device only, locked with your PIN. Nobody else can see them. (Your last 6 weeks' distances and times stay readable on this phone so the race pacer can predict your time.)</p>
-    <div class="pin">
-     <label class="field">Username<input id="d-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" list="d-users"></label>
-     <datalist id="d-users"></datalist>
-     <label class="field">PIN (4 to 8 digits)<input id="d-pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8"></label>
-     <label class="field" id="d-pin2-wrap" hidden>Type your PIN again<input id="d-pin2" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8"></label>
-     <button type="button" class="btn dark" id="d-go">Open diary</button>
-    </div>
-    <p class="status err" id="d-err" aria-live="polite"></p>
-    <button type="button" id="d-reset" hidden style="background:none;border:0;color:var(--pk-d);font:700 14px 'Nunito',sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0">Forgot PIN? Start this diary again (deletes its saved runs)</button>
    </div>
    <div id="d-open" hidden>
     <p class="d-acct-ok" id="d-cloud" hidden>☁️ Saved to your account: the same on every phone and computer you log in on.</p>
@@ -1572,13 +1617,29 @@ window.addEventListener('hashchange', go); window.addEventListener('popstate', g
 const h = new Date().getHours(), part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 let name = ''; try { const u = Object.values(JSON.parse(localStorage.getItem('trp-diaries-v2')) || {}); if (u.length === 1) name = u[0].name; } catch (e) {}
 document.getElementById('hello').textContent = part + ', ' + (name || 'runner') + '!';
-const r = window.NEXT_RACE_INFO;
-if (r && r.name) {
+/* Next race on the home page. NEXT_RACE pins a race you're promoting; once its date has passed,
+   the next upcoming race in the race pacer's calendar is picked by itself (no weekly edits). */
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const showNext = (r, url) => {
   const d = new Date(r.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
   const days = Math.round((d - t) / 864e5);
-  document.getElementById('nr-name').textContent = r.name + ' · ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+  document.getElementById('nr-name').textContent = r.name + ' · ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + MON3[d.getMonth()];
   if (days >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + r.name + ' time in 30 seconds.';
   document.getElementById('nr-when').textContent = days > 1 ? days + ' days to go' : days === 1 ? 'Tomorrow!' : days === 0 ? 'Race day!' : 'Next race';
+  if (url) document.querySelector('.feature[data-link="nextRace"]').href = url;
+};
+const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
+const r = window.NEXT_RACE_INFO;
+if (r && r.name && r.date >= todayISO) showNext(r);
+else {
+  document.getElementById('nr-name').textContent = '85 South African races';
+  const pick = () => {
+    const next = (window.RACES || []).filter(x => x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date))[0];
+    if (next) showNext({ name: next.name, date: next.date }, 'https://pacer.runnersplayground.com/?race=' + encodeURIComponent(next.id));
+  };
+  const sc = document.createElement('script');
+  sc.src = 'https://pacer.runnersplayground.com/races-calendar.js'; sc.async = true; sc.onload = pick;
+  document.head.appendChild(sc);
 }
 }
 </script>
@@ -1680,8 +1741,75 @@ else if (mine) {
 if (isIOS && !installed) $('r-ios').hidden = false;
 }
 </script>
+<script>
+/* Diary helpers (Dec 2026): sign-in first, PIN only for runners who already have one,
+   town remembered, and the weather fetched by itself before a run is saved. */
+{
+const $ = id => document.getElementById(id);
+const diary = $('diary'), open = $('d-open'), signin = $('d-signin');
+const sync = () => { const on = !open.hidden; diary.classList.toggle('on', on); signin.hidden = on; };
+new MutationObserver(sync).observe(open, { attributes: true, attributeFilter: ['hidden'] }); sync();
+
+/* PIN diaries: only shown to runners who already have one on this phone */
+let hasPin = false;
+try { hasPin = Object.keys(JSON.parse(localStorage.getItem('trp-diaries-v2')) || {}).length > 0 || !!localStorage.getItem('trp-diary-v1'); } catch (e) {}
+$('d-pinbox').hidden = !hasPin;
+if (hasPin && !document.querySelector('[data-acct]:not([hidden])')) $('d-pinbox').open = true;
+/* if the login system can't load (no signal, blocked), fall back to a PIN diary so nobody is stuck */
+setTimeout(() => {
+  if (document.querySelector('.d-acct[data-acct]:not([hidden])') || !open.hidden) return;
+  $('d-pinbox').hidden = false; $('d-pinbox').open = true; $('d-new').hidden = false;
+  if (!hasPin) $('d-new').click();
+}, 8000);
+
+/* where you ran: remembered on this phone */
+const TOWN = 'trp-home-town';
+try { if (!$('h-loc').value) $('h-loc').value = localStorage.getItem(TOWN) || ''; } catch (e) {}
+$('h-loc').addEventListener('change', () => { try { localStorage.setItem(TOWN, $('h-loc').value.trim()); } catch (e) {} });
+
+/* weather: looked up by itself whenever the date, time or place changes, and before saving */
+const gps = () => $('h-gps').getAttribute('aria-pressed') === 'true';
+const place = () => $('h-loc').value.trim() || gps();
+const key = () => [$('h-date').value, $('h-time').value, $('h-loc').value.trim(), gps()].join('|');
+let wxKey = null, manual = false, waiting = null;
+const sum = () => { diary.classList.toggle('wx', wxKey === key() || manual); $('wx-sum').textContent = wxKey || manual ? $('h-t').value + ' °C · ' + $('h-rh').value + '% humidity' : 'added when you save'; };
+['h-t', 'h-rh'].forEach(id => $(id).addEventListener('input', () => { manual = true; sum(); }));
+new MutationObserver(() => {
+  const t = $('h-status').textContent;
+  if (/^Weather/.test(t)) { wxKey = key(); sum(); }
+  if (waiting && (/^Weather/.test(t) || $('h-status').classList.contains('err'))) { const w = waiting; waiting = null; w(); }
+}).observe($('h-status'), { childList: true, characterData: true, subtree: true });
+const getWx = () => new Promise(res => { waiting = res; $('h-wx').click(); setTimeout(() => { if (waiting === res) { waiting = null; res(); } }, 10000); });
+let tmr;
+const auto = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (place() && wxKey !== key() && diary.classList.contains('on')) getWx(); }, 700); };
+['h-date', 'h-time'].forEach(id => $(id).addEventListener('change', () => { sum(); auto(); }));
+$('h-loc').addEventListener('change', auto);
+$('h-gps').addEventListener('click', auto);
+let again = false, failed = null;
+$('h-save').addEventListener('click', async e => {
+  if (again) { again = false; return; }
+  if (wxKey === key() || manual || failed === key()) return;
+  if (!place()) {
+    e.stopImmediatePropagation();
+    $('h-status').textContent = 'Where did you run? Type your town (or use your phone\'s location) so we can add the weather.';
+    $('h-status').classList.add('err'); $('h-loc').focus(); return;
+  }
+  e.stopImmediatePropagation();
+  const b = $('h-save'); b.disabled = true; b.textContent = 'Adding the weather…';
+  await getWx();
+  b.disabled = false; b.textContent = 'Save to my diary';
+  if (wxKey !== key() && failed !== key()) {   /* no weather: let them check it, and save on the next tap */
+    failed = key(); $('wx-more').open = true;
+    $('h-status').textContent = 'We couldn\'t get the weather. Check the temperature and humidity under Weather, then tap save again.';
+    $('h-status').classList.add('err'); return;
+  }
+  again = true; b.click();
+}, true);
+sum();
+}
+</script>
 <script src="guide.js?v=20261201"></script>
-<script src="training.js?v=20261202a"></script>
+<script src="training.js?v=20261203a"></script>
 <script src="firebase-config.js"></script>
 <script type="module" src="account.js"></script>
 </body>

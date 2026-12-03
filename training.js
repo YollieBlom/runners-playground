@@ -418,7 +418,7 @@ const SETUP = 'trp-tp-setup';
   if (!q.get('tp')) return;
   const s = { id: q.get('race') || '', name: q.get('rn') || 'your race', date: q.get('rd') || '', km: parseFloat(q.get('km')) || 0, label: q.get('dl') || '', goal: parseInt(q.get('goal'), 10) || 0 };
   if (/^\d{4}-\d\d-\d\d$/.test(s.date) && s.km > 0) { try { sessionStorage.setItem(SETUP, JSON.stringify(s)); } catch (e) {} }
-  history.replaceState(null, '', location.pathname + '#diary');
+  history.replaceState(null, '', location.pathname + '#tools');
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 })();
 const pending = () => { try { return JSON.parse(sessionStorage.getItem(SETUP)); } catch (e) { return null; } };
@@ -497,6 +497,19 @@ const draw = () => {
     return `<li class="${s === t ? 'now' : ''}">${shortDay(s)}<span>${what}</span><b>${mark}</b></li>`;
   }).join('');
 
+  /* the road ahead: every week after this one, up to race week (Keep fit: the next 8 weeks) */
+  const endDay = isFit() ? addDays(t, 56) : plan.race.date, ahead = [];
+  for (let m = addDays(monday(t), 7); m <= endDay && ahead.length < 24; m = addDays(m, 7)) {
+    const items = Array.from({ length: 7 }, (_, i) => addDays(m, i)).map(s => ({ s, y: sessionFor(s, B) }));
+    ahead.push({ m, items, km: items.reduce((a, o) => a + (o.y && o.y.km || 0), 0), race: !isFit() && plan.race.date >= m && plan.race.date <= addDays(m, 6) });
+  }
+  const wkNo = m => daysBetween(B.first, m) / 7 + 1;
+  const aheadHtml = !ahead.length ? '' : `<details class="tp-week tp-ahead"><summary>The road ahead · ${ahead.length} more week${ahead.length === 1 ? '' : 's'}</summary>
+    <p class="tp-small">Tap a week to see each day. Plans adjust as you tick sessions off, so the far-off weeks are a guide.</p>
+    ${ahead.map(w => `<details class="tp-wk${w.race ? ' race' : ''}"><summary><b>${w.race ? '🏁 Race week' : isFit() ? 'Week ' + wkNo(w.m) : 'Week ' + wkNo(w.m) + ' of ' + B.W}</b><span>${toD(w.m).getUTCDate()} ${MON[toD(w.m).getUTCMonth()]} – ${toD(addDays(w.m, 6)).getUTCDate()} ${MON[toD(addDays(w.m, 6)).getUTCMonth()]}${w.km ? ' · about ' + Math.round(w.km) + ' km' : ''}</span></summary>
+      <ul>${w.items.map(o => `<li class="${o.s === (isFit() ? '' : plan.race.date) ? 'now' : ''}">${shortDay(o.s)}<span>${o.y ? esc(o.y.title) : '<i>Rest</i>'}</span><b></b></li>`).join('')}</ul></details>`).join('')}
+  </details>`;
+
   /* how the last 7 days went (planned sessions only, since the plan started) */
   let planned = 0, hit = 0;
   for (let i = 1; i <= 7; i++) { const s = addDays(t, -i); if (s < (plan.start || t)) break; if (session(plan, s, B)) { planned++; if (done(s)) hit++; } }
@@ -515,6 +528,7 @@ const draw = () => {
     </div>
     ${racePlan(plan) ? `<p class="tp-note tp-tip">💡 ${esc(racePlan(plan).tip(B, t))}</p>` : ''}
     <details class="tp-week" open><summary>Next 7 days</summary>${recap}<ul>${week}</ul></details>
+    ${aheadHtml}
     ${racePlan(plan) && !after ? racePlan(plan).panel(B) : ''}
     ${after ? `<p class="tp-foot">Already know your next race? <a href="${PACER}">Pick it</a> and your new plan starts after recovery.</p>` : ''}
     ${isFit() ? `<p class="tp-foot">Got a race coming up? <a href="${PACER}">Pick it in the race pacer</a> to switch to a race plan.</p>` : ''}
@@ -628,7 +642,8 @@ const fillDiary = x => {
   set('h-date', today()); set('h-d', x.km);
   const eff = $('h-eff-in'); if (eff) { eff.value = { E: 'easy', L: 'steady', Q: 'hard', R: 'race' }[x.t] || ''; eff.dispatchEvent(new Event('change')); }
   const st = $('h-status'); if (st) { st.textContent = 'Nice one! Add your time (and fix the distance if needed), then tap "Save to my diary".'; st.classList.remove('err'); }
-  const m = $('h-m'); if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => m.focus({ preventScroll: true }), 400); }
+  if (location.hash !== '#diary') location.hash = 'diary';
+  setTimeout(() => { const m = $('h-m'); if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => m.focus({ preventScroll: true }), 400); } }, 120);
 };
 box && box.addEventListener('click', async e => {
   const b = e.target.closest('[data-tp],#tp-login,[data-sd]'); if (!b) return;
