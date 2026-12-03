@@ -824,6 +824,7 @@ const SUPPORTERS = [];
    Only one ad, at the bottom of Tools, Diary, Play and Tips. Never on Home or Support.
    In AdSense, keep Auto ads OFF so Google doesn't add more ads by itself. */
 const ADSENSE = { client: "ca-pub-7669289592904476", slot: "" };
+window.ADSENSE = ADSENSE; /* the page-switching code further down reads this */
 window.TRP_AD = (() => {
   if (!ADSENSE.client) return { show() {} };
   /* Google's ad code is loaded in the <head> of this page */
@@ -1556,7 +1557,7 @@ const go = () => {
   document.querySelectorAll('main > section').forEach(sec => { sec.hidden = !PAGES[page].includes(sec.id); });
   document.getElementById('join').hidden = page !== 'support';
   document.querySelector('footer').classList.toggle('slim', page !== 'support');
-  document.getElementById('ad-slot').hidden = !ADSENSE.slot || page === 'support' || page === 'home'; /* one ad at the bottom; home and support stay clean */
+  document.getElementById('ad-slot').hidden = !(window.ADSENSE && window.ADSENSE.slot) || page === 'support' || page === 'home'; /* one ad at the bottom; home and support stay clean */
   if (!document.getElementById('ad-slot').hidden) window.TRP_AD.show();
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const el = !PAGES[id] && document.getElementById(id);
