@@ -430,6 +430,9 @@ footer a{color:#fff}
 .d-play b{display:block;font:700 18px 'Fredoka',sans-serif}
 .d-play span{display:block;font-size:14px;font-weight:600}
 .d-play-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.d-stats{margin-top:14px;border:2px dashed var(--ink);border-radius:16px;padding:10px 14px;background:#fff}
+.d-stats>summary{cursor:pointer;font-weight:900}
+#diary-panel:not(.stats-on) th:nth-child(4),#diary-panel:not(.stats-on) td:nth-child(4),#diary-panel:not(.stats-on) th:nth-child(5),#diary-panel:not(.stats-on) td:nth-child(5),#diary-panel:not(.stats-on) th:nth-child(6),#diary-panel:not(.stats-on) td:nth-child(6){display:none}
 .d-hi{margin:4px 0 0;font-weight:800;color:var(--tq-d)}
 @media(max-width:600px){.log th:nth-child(4),.log td:nth-child(4){display:none}}
 /* ---------- pages + bottom bar ---------- */
@@ -767,10 +770,14 @@ body.reading{overflow:hidden}
      </div>
      <p class="status" id="d-imp-msg" aria-live="polite"></p>
     </details>
-    <div class="chart" id="d-chart"><svg role="img" aria-label="Actual pace and heat-adjusted effort pace over time"></svg></div>
-    <div class="key"><span><i style="background:#FF5C8A"></i>Actual pace</span><span><i style="background:#0B7A70"></i>Effort pace (heat-adjusted)</span></div>
     <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Date</th><th>Km</th><th>Pace</th><th>Weather</th><th>Heat</th><th>Effort</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden">Delete</span></th></tr></thead><tbody id="d-rows"></tbody></table></div>
     <p id="d-empty" style="font-weight:700">No runs yet. Add one above and tap "Save to my diary".</p>
+    <details class="d-stats" id="d-stats">
+     <summary>📊 See my stats: weather, heat and effort pace</summary>
+     <p style="font-size:14px;margin:8px 0 0">Effort pace is your pace with the heat taken out, so you can compare a hot run with a cool one.</p>
+     <div class="chart" id="d-chart"><svg role="img" aria-label="Actual pace and heat-adjusted effort pace over time"></svg></div>
+     <div class="key"><span><i style="background:#FF5C8A"></i>Actual pace</span><span><i style="background:#0B7A70"></i>Effort pace (heat-adjusted)</span></div>
+    </details>
     <div class="d-play" id="d-play">
      <img src="art/char-pip.webp" alt="" width="64" height="64" id="d-play-img">
      <div><b>Playground Quest</b><span id="d-play-msg">Your diary runs move your runner across the map.</span>
@@ -1554,6 +1561,7 @@ $('d-play-add').addEventListener('click', () => {
   try { localStorage.setItem(QUEST_KEY, JSON.stringify(q)); $('d-play-note').textContent = '✓ Added! Tap "Go play" to watch your runner move.'; } catch (e) { $('d-play-note').textContent = 'Could not save on this phone.'; }
   drawPlay();
 });
+$('d-stats').addEventListener('toggle', () => { $('diary-panel').classList.toggle('stats-on', $('d-stats').open); if ($('d-stats').open) draw(); });
 const render = () => {
   shareRecent(); drawPlay();
   $('d-empty').hidden = runs.length > 0;
