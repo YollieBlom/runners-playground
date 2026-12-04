@@ -117,11 +117,63 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .badge .medal{width:140px;height:140px;object-fit:contain;transform-origin:50% 8%;animation:swing 2.8s ease-in-out infinite;transition:transform .15s}
 .badge:hover .medal,.badge[aria-pressed=true] .medal{animation:none;transform:scale(1.1) rotate(-6deg)}
 @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-.pip-hero{width:150px;height:150px;object-fit:contain;margin:0 0 6px;animation:piprun .7s ease-in-out infinite}
+.race-frame{position:relative;width:184px;margin:0 0 18px;padding:10px 10px 8px;background:var(--ye);border:var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-3deg);text-align:center}
+.race-frame .tape{position:absolute;width:54px;height:18px;background:var(--pk);border:2px solid var(--ink);border-radius:4px;opacity:.95}
+.race-frame .t1{top:-10px;left:-14px;transform:rotate(-28deg)}
+.race-frame .t2{bottom:22px;right:-16px;transform:rotate(-24deg);background:var(--tq-l)}
+.rf-pic{height:132px;border:var(--line);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .35s}
+.rf-pic img{max-width:88%;max-height:88%;object-fit:contain}
+.rf-pic.fade{opacity:0}
+.rf-badge{width:104px;height:104px;border-radius:50%;border:var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 19%),var(--tq);box-shadow:inset -6px -8px 0 rgba(15,34,54,.18)}
+.rf-badge b{font:700 30px/1 'Fredoka',sans-serif;color:var(--ink)}
+.rf-badge small{font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:.05em;max-width:84px;line-height:1.15;margin-top:3px}
+.race-frame figcaption{font:700 15px/1.2 'Fredoka',sans-serif;margin-top:7px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.rf-dots i{width:8px;height:8px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.rf-dots i.on{background:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.race-frame{animation:framewiggle 5s ease-in-out infinite}@keyframes framewiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(2deg) translateY(-3px)}}}
+.race-trio{display:flex;flex-direction:column;gap:14px;width:min(100%,460px)}
+.feature.mini{padding:12px 16px;border-radius:22px;background:#fff;box-shadow:5px 5px 0 var(--ink);gap:12px}
+.feature.mini.pk{background:var(--pk-l)}
+.feature.mini .f-ico{width:46px;height:46px;font-size:24px;border-radius:14px}
+.feature.mini small{color:var(--tq-d)}
+.feature.mini.pk small{color:var(--pk-d)}
+.feature .mini-b{font:700 20px/1.15 'Fredoka',sans-serif}
+.feature.mini .f-txt span{font-size:14px}
+.f-go.sm{width:38px;height:38px;font-size:19px;line-height:38px;animation:none !important}
+.f-go.sm::after{display:none}
+.feature.lit{outline:3px dashed var(--pk);outline-offset:4px}
+@media(min-width:901px){
+ .hero .wrap.home{display:grid !important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;column-gap:56px;text-align:left !important}
+ .hero .wrap.home p{margin-left:0 !important}
+ .home-races{display:flex;flex-direction:column;align-items:center}
+ .home-races .race-frame{margin:0 0 22px}
+ .home-more{grid-column:1 / -1;text-align:center}
+}
+@media(max-width:900px){.home-races{width:100%}}
+@media(max-width:600px){
+ .hero .wrap.home{justify-content:flex-start;min-height:0;padding-top:22px;padding-bottom:26px}
+ .home .race-frame{position:absolute;top:16px;right:18px;width:120px;padding:6px 6px 7px;border-radius:16px;margin:0;z-index:1}
+ .home > .home-races{position:static}
+ .rf-pic{height:78px;border-radius:10px}
+ .rf-badge{width:66px;height:66px}.rf-badge b{font-size:20px}.rf-badge small{font-size:9px}
+ .race-frame figcaption,.rf-dots{display:none}
+ .race-frame .tape{width:38px;height:13px}
+ .home .pill{max-width:calc(100% - 140px)}
+ .hero h1{font-size:40px;margin:14px 0 12px}
+ .hero p{font-size:17px;margin-bottom:18px}
+ .race-trio{gap:12px}
+ .feature{padding:14px 16px;gap:12px}
+ .f-txt b{font-size:24px}
+ .f-tap{display:none}
+ .f-ico.pip,.f-ico.pip img{width:62px;height:62px}
+ .home-more{display:none}
+}
+}
 @keyframes piprun{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
 .f-ico.pip{width:76px;height:76px;border:0;background:none}
 .f-ico.pip img{width:76px;height:76px;object-fit:contain;animation:piprun .7s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.badge .medal,.pip-hero,.f-ico.pip img{animation:none}}
+@media (prefers-reduced-motion:reduce){.badge .medal,.f-ico.pip img{animation:none}}
 .badge-info{margin-top:28px;min-height:60px;text-align:center;font-weight:700;font-size:18px}
 /* plans + blog */
 details.card{padding:0}
@@ -231,7 +283,7 @@ details.card .body{padding:0 26px 26px}
 .workshop .lead{color:var(--ink)}
 .cones{width:100%;max-width:340px;justify-self:center;overflow:visible}
 @media (max-width:600px){.cones{max-width:200px}}
-@media (prefers-reduced-motion:no-preference){.beat{animation:beat 1.8s ease-in-out infinite;transform-origin:130px 105px}@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}}}
+@media (prefers-reduced-motion:no-preference){.bub{animation:bub 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.b2{animation-delay:-1s}.b3{animation-delay:-2s}.b4{animation-delay:-3s}@keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.shoe-hop{animation:shoehop 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes shoehop{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg) translateY(-4px)}}.beat{animation:beat 1.8s ease-in-out infinite;transform-origin:130px 105px}@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}}}
 .code-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
 .code-row input{min-height:48px;border:var(--line);border-radius:999px;padding:0 18px;font:700 16px 'Nunito',sans-serif;width:min(100%,200px);background:#fff;color:var(--ink)}
 /* ad slot: one small ad at the bottom of the page (Google AdSense) */
@@ -318,6 +370,13 @@ footer a{color:#fff}
 .pin{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .pin .field{flex:1 1 160px;margin:0}
 .src.who{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;margin-top:16px}
+.share-tip{margin:-4px 0 14px;font-size:14px;line-height:1.45;color:var(--slate)}
+.plan-card{display:flex;flex-direction:column;gap:6px}
+.plan-how{margin:6px 0 10px;font-size:15px;font-weight:600}
+.plan-card .btn{align-self:flex-start}
+.plan-peek{margin-top:12px}
+.plan-peek summary{cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.plan-peek .weeks{margin:10px 0 0}
 .d-hi{margin:4px 0 0;font-weight:800;color:var(--tq-d)}
 @media(max-width:600px){.log th:nth-child(4),.log td:nth-child(4){display:none}}
 /* ---------- pages + bottom bar ---------- */
@@ -326,7 +385,7 @@ footer a{color:#fff}
 .hero .wrap.home{display:flex;position:relative;min-height:calc(100svh - 76px - 78px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
 .home > *{position:relative}
 .home .blob{position:absolute}
-.feature{display:flex;align-items:center;gap:16px;width:min(100%,460px);background:var(--ye);border:var(--line);border-radius:28px;padding:18px 20px;box-shadow:7px 7px 0 var(--ink);text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.feature{display:flex;align-items:center;gap:16px;width:100%;background:var(--ye);border:var(--line);border-radius:28px;padding:18px 20px;box-shadow:7px 7px 0 var(--ink);text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s}
 .feature:hover,.feature:active{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
 .f-ico{flex:none;width:60px;height:60px;border:var(--line);border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center}
 .f-txt{flex:1;display:flex;flex-direction:column;line-height:1.25}
@@ -490,15 +549,38 @@ body.reading{overflow:hidden}
  <div class="wrap home">
   <div class="blob" style="bottom:-40px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--ye)" aria-hidden="true"></div>
   <div class="blob" style="top:7%;right:7%;width:54px;height:54px;border-radius:18px;background:var(--pk);transform:rotate(14deg)" aria-hidden="true"></div>
-  <img class="pip-hero" src="art/pip.webp" alt="Pip, the Playground runner, waving" width="150" height="150">
+  <div class="home-text">
   <span class="pill" style="background:var(--ye)" id="hello">Howzit, runner!</span>
   <h1>Run. Play.<br><mark>Brag about it.</mark></h1>
   <p id="nr-hook">Your next race, paced to the second.</p>
-  <a class="feature" data-link="nextRace" href="#">
-   <span class="f-ico pip" aria-hidden="true"><img src="art/pip.webp" alt="" width="76" height="76"></span>
-   <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap for your time, splits &amp; plan</em></span>
-   <span class="f-go" aria-hidden="true">→</span>
-  </a>
+  </div>
+  <div class="home-races">
+  <!-- Race logo in a fun frame. Logos: drop art/races/<race-id>.webp (e.g. art/races/elands.webp) into the repo;
+        races without a logo get a colourful name badge instead. Cycles through the three races below. -->
+   <figure class="race-frame" id="race-frame" aria-live="polite">
+    <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
+    <div class="rf-pic" id="rf-pic"><span class="rf-badge"><b>85</b><small>SA races</small></span></div>
+    <figcaption id="rf-cap">Race logos</figcaption>
+    <div class="rf-dots" id="rf-dots" aria-hidden="true"></div>
+   </figure>
+  <div class="race-trio">
+   <a class="feature" data-link="nextRace" data-slot="0" href="https://pacer.runnersplayground.com/">
+    <span class="f-ico pip" aria-hidden="true"><img src="art/pip.webp" alt="" width="76" height="76"></span>
+    <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap for your time, splits &amp; plan</em></span>
+    <span class="f-go" aria-hidden="true">→</span>
+   </a>
+   <a class="feature mini" data-slot="1" id="big6w" href="https://pacer.runnersplayground.com/" hidden>
+    <span class="f-ico" aria-hidden="true">🏁</span>
+    <span class="f-txt"><small>Big race · next 6 weeks</small><b class="mini-b" id="b6w-name">–</b><span id="b6w-when"></span></span>
+    <span class="f-go sm" aria-hidden="true">→</span>
+   </a>
+   <a class="feature mini pk" data-slot="2" id="big6m" href="https://pacer.runnersplayground.com/" hidden>
+    <span class="f-ico" aria-hidden="true">🏆</span>
+    <span class="f-txt"><small>Big race · next 6 months</small><b class="mini-b" id="b6m-name">–</b><span id="b6m-when"></span></span>
+    <span class="f-go sm" aria-hidden="true">→</span>
+   </a>
+  </div>
+  </div>
   <p class="home-more"><span class="m">Or tap the menu below to explore.</span><span class="d">Or pick a page from the menu at the top.</span></p>
  </div>
 </section>
@@ -572,6 +654,7 @@ body.reading{overflow:hidden}
      <button type="button" data-src="gpx" aria-pressed="false">GPX file</button>
      <button type="button" data-src="pic" aria-pressed="false">Screenshot</button>
     </div>
+    <p class="share-tip"><i>Did you know? You can share your run straight from Strava (or your favourite running app): tap <b>Share</b>, then the <b>More</b> button, and search for <b>Playground</b>. Remember, you're only sharing the picture, so please check the details are correct once it's in.</i></p>
     <label class="drop" id="drop-gpx" hidden>Upload a .gpx file from your watch, Strava or Garmin<input id="gpx-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
     <div id="drop-pic" hidden>
      <label class="drop">Upload a screenshot or photo of your run summary<input id="pic-file" type="file" accept="image/*"></label>
@@ -681,7 +764,7 @@ body.reading{overflow:hidden}
    <div>
     <span class="eyebrow" style="color:var(--ink)">New game</span>
     <h2 style="margin:4px 0 8px">Playground Quest</h2>
-    <p style="margin:0 0 14px;font-weight:700">Every km you run moves your runner across the Playground Isles. Collect 12 pieces of armour, visit 14 tiny towns and race your club to Playground Palace.</p>
+    <p style="margin:0 0 14px;font-weight:700">Pick your runner (Pip or one of the family), then every km you run moves you across the map. Start on the Playground Isles, run South Africa province by province, then the world. Collect landmark stamps and armour, and become a World Traveller.</p>
     <span class="btn dark">Start my quest →</span>
    </div>
   </a>
@@ -709,7 +792,8 @@ body.reading{overflow:hidden}
 <section id="plans" class="band">
  <div class="wrap">
   <span class="eyebrow">Training plans</span>
-  <h2 style="margin-bottom:36px">Pick your race. We'll get you there.</h2>
+  <h2 style="margin-bottom:12px">Pick a plan. Follow along.</h2>
+  <p class="lead" style="margin:0 0 30px;max-width:620px">Tap <b>Follow this plan</b> and your training partner shows you each day's session. Tick it off and it's in your Run Diary. Training for a race? Pick it in the race pacer for a plan made for that race.</p>
   <div class="grid" id="plan-list"></div>
   <p class="note" style="margin-top:20px">Plans are general guides. Listen to your body, and check with a doctor before starting if you're new to exercise.</p>
  </div>
@@ -747,12 +831,14 @@ body.reading{overflow:hidden}
     <h2>Free for every runner. <mark>Kept going</mark> by you.</h2>
     <p class="lead">Every pacer, calculator, challenge and article on the Playground is free, and it's staying that way. No subscriptions, no paywalls. If it helps your running, you can buy the developer a coffee to help keep the lights on (and the domain paid). Once-off, any amount, totally optional.</p>
    </div>
-   <svg class="cones" viewBox="0 0 260 210" role="img" aria-label="A big pink heart with a running shoe">
-    <circle cx="40" cy="40" r="14" fill="#FFD23F" stroke="#0F2236" stroke-width="4"/>
-    <circle cx="226" cy="54" r="9" fill="#fff" stroke="#0F2236" stroke-width="4"/>
-    <circle cx="214" cy="176" r="12" fill="#FFD23F" stroke="#0F2236" stroke-width="4"/>
+   <svg class="cones" viewBox="-10 -10 280 230" role="img" aria-label="A big pink heart with a running shoe">
+    <g class="bub b1"><circle cx="12" cy="20" r="14" fill="#FFD23F" stroke="#0F2236" stroke-width="4"/></g>
+    <g class="bub b2"><circle cx="252" cy="18" r="9" fill="#fff" stroke="#0F2236" stroke-width="4"/></g>
+    <g class="bub b3"><circle cx="236" cy="190" r="12" fill="#FFD23F" stroke="#0F2236" stroke-width="4"/></g>
+    <g class="bub b4"><circle cx="10" cy="150" r="8" fill="#fff" stroke="#0F2236" stroke-width="4"/></g>
     <g class="beat"><path d="M130 190C70 150 34 118 34 78a44 44 0 0 1 96-14 44 44 0 0 1 96 14c0 40-36 72-96 112z" fill="#FF5C8A" stroke="#0F2236" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M82 112h52l8-14h22c10 0 16 6 16 14v6H82z" fill="#fff" stroke="#0F2236" stroke-width="5" stroke-linejoin="round"/><path d="M82 118h98v10H82z" fill="#2EC4B6" stroke="#0F2236" stroke-width="5" stroke-linejoin="round"/><path d="M112 104l6 8M124 100l6 8" stroke="#0F2236" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M62 66 q8-18 26-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    <g class="shoe-hop"><image href="art/icon-shoe.webp" x="66" y="40" width="128" height="128"/></g></g>
    </svg>
   </div>
 
@@ -823,7 +909,7 @@ const LINKS = {
   mataffin:   "https://pacer.runnersplayground.com/?race=mataffin",    // Mataffin Home Run (past race)
   kaapsehoop: "https://pacer.runnersplayground.com/?race=kaapsehoop",  // Kaapsehoop 4 in 1 Marathon (past race)
   pacer:      "https://pacer.runnersplayground.com/",       // Race pacers for every race (Westvaal and more)
-  nextRace:   "https://pacer.runnersplayground.com/?race=westvaal",  // big button on the home page
+  nextRace:   "https://pacer.runnersplayground.com/",  // home page: replaced by the closest race once the calendar loads
   signup:     "",  // Google Form for sign-ups (not used at the moment)
   clubs:      "",  // Google Form or WhatsApp link for clubs
   coffee:     "https://ko-fi.com/runnersplayground",  // Ko-fi page (paid out to PayPal)
@@ -845,7 +931,7 @@ if (!LINKS.coffee) {
 if (!LINKS.runDiary) document.getElementById('mm-card').hidden = true;
 
 /* ===== NEXT RACE on the home page: change these when a new race comes up ===== */
-const NEXT_RACE = { name: "Westvaal", date: "2026-12-05" };
+const NEXT_RACE = null;   // e.g. { name: "Westvaal", date: "2026-12-05" } to pin the first home card to a race you are promoting
 window.NEXT_RACE_INFO = NEXT_RACE;
 
 /* helpers */
@@ -921,14 +1007,25 @@ $('badge-list').addEventListener('click', e => {
 
 /* plans */
 const PLANS = [
-  ['Beginner', 'var(--tq-l)', 'Couch to 5K', '8 weeks · 3 runs a week', ['Weeks 1–2: 1 min run / 2 min walk, x8','Weeks 3–4: 3 min run / 2 min walk, x5','Weeks 5–6: 5 min run / 1 min walk, x4','Week 7: run 10 min, walk 1, run 10 min','Week 8: run 25–30 min, then your first 5K!']],
-  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3–4 runs a week', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before']]
+  ['Beginner', 'var(--tq-l)', 'Couch to 5K', '8 weeks · 3 runs a week', ['Weeks 1–2: 1 min run / 2 min walk, x8','Weeks 3–4: 3 min run / 2 min walk, x5','Weeks 5–6: 5 min run / 1 min walk, x4','Week 7: run 10 min, walk 1, run 10 min','Week 8: run 25–30 min, then your first 5K!'], 'c25k'],
+  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3 runs a week (+ club runs)', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before'], '10k']
 ];
-$('plan-list').innerHTML = PLANS.map(([tag, bg, n, meta, weeks]) => `
-  <details class="card" style="background:${bg}">
-   <summary><span class="pill" style="align-self:flex-start;background:#fff;font-size:13px">${tag}</span><h3 style="font-size:28px">${n}</h3><span style="font-weight:700">${meta}</span><span class="more">See the plan →</span></summary>
-   <div class="body"><ul class="weeks">${weeks.map(w => `<li>${w}</li>`).join('')}</ul></div>
-  </details>`).join('');
+/* "Follow this plan": the plan moves into the training partner (My training, on the Tools page),
+   day by day, with ✓ I did it filling in the Run Diary. Same as a race plan. */
+$('plan-list').innerHTML = PLANS.map(([tag, bg, n, meta, weeks, prog]) => `
+  <div class="card plan-card" style="background:${bg}">
+   <span class="pill" style="align-self:flex-start;background:#fff;font-size:13px">${tag}</span><h3 style="font-size:28px;margin:10px 0 4px">${n}</h3><span style="font-weight:700">${meta}</span>
+   <p class="plan-how">Today's session every day, ticked off as you go, and logged in your Run Diary with one tap.</p>
+   <button type="button" class="btn pink" data-prog="${prog}">▶ Follow this plan</button>
+   <details class="plan-peek"><summary>See the 8 weeks</summary><ul class="weeks">${weeks.map(w => `<li>${w}</li>`).join('')}</ul></details>
+  </div>`).join('');
+$('plan-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-prog]'); if (!b) return;
+  try { sessionStorage.setItem('trp-tp-prog', b.dataset.prog); } catch (err) {}
+  location.hash = 'tools';
+  window.dispatchEvent(new Event('trp-prog'));
+  setTimeout(() => { const t = document.getElementById('tp'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+});
 
 window.TRP_SHEET = LINKS.sheet;
 }
@@ -1070,6 +1167,37 @@ const getWorker = async () => {
 };
 let lastPicture = null;
 const toSecs = s => { const p = s.split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
+/* date and start time printed on the picture, e.g. "3 December 2026 at 05:42", "Dec 3, 2026 · 5:42 AM",
+   "Thursday, 3 Dec", "03/12/2026 06:10", "2026-12-03", "Today at 5:42 AM", "Yesterday at 18:05" */
+const MONTH_RX = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const monthNo = m => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m.slice(0, 3).toLowerCase()) + 1;
+const parseWhen = t => {
+  const out = {}, now = new Date(), todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(now);
+  const iso = (y, m, d) => { if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null; return y + '-' + pad(m) + '-' + pad(d); };
+  const noYear = (m, d) => { let y = +todayStr.slice(0, 4); let v = iso(y, m, d); if (v && v > todayStr) v = iso(y - 1, m, d); return v; };
+  let at = -1, m;
+  if ((m = t.match(/(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) { out.date = iso(+m[1], +m[2], +m[3]); at = m.index + m[0].length; }
+  else if ((m = t.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MONTH_RX + ')(?![a-z])\\.?,?\\s*(20\\d{2})?', 'i')))) { out.date = m[3] ? iso(+m[3], monthNo(m[2]), +m[1]) : noYear(monthNo(m[2]), +m[1]); at = m.index + m[0].length; }
+  else if ((m = t.match(new RegExp('\\b(' + MONTH_RX + ')(?![a-z])\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b,?\\s*(20\\d{2})?', 'i')))) { out.date = m[3] ? iso(+m[3], monthNo(m[1]), +m[2]) : noYear(monthNo(m[1]), +m[2]); at = m.index + m[0].length; }
+  else if ((m = t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2}|\d{2})\b/))) {
+    let a = +m[1], b = +m[2]; const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    out.date = b > 12 && a <= 12 ? iso(y, a, b) : iso(y, b, a);           // South Africa writes day first
+    at = m.index + m[0].length;
+  }
+  else if ((m = t.match(/\b(today|yesterday)\b/i))) {
+    const d = new Date(todayStr + 'T12:00:00'); if (/yesterday/i.test(m[1])) d.setDate(d.getDate() - 1);
+    out.date = d.toISOString().slice(0, 10); at = m.index + m[0].length;
+  }
+  if (out.date && out.date > todayStr) delete out.date;                    // a run can't be in the future
+  if (!out.date) delete out.date;
+  /* clock time: with AM/PM anywhere, or "at"/"@" before it, or just after the date */
+  const clock = (h, mi, ap) => { h = +h; mi = +mi; if (ap) { ap = ap.toLowerCase(); if (ap[0] === 'p' && h < 12) h += 12; if (ap[0] === 'a' && h === 12) h = 0; } return h < 24 && mi < 60 ? pad(h) + ':' + pad(mi) : null; };
+  if ((m = t.match(/\b(\d{1,2})[:.h](\d{2})\s*([ap])\.?\s*m\b\.?/i))) out.time = clock(m[1], m[2], m[3]);
+  else if ((m = t.match(/(?:\bat|@)\s*(\d{1,2})[:h](\d{2})\b/i))) out.time = clock(m[1], m[2]);
+  else if (at >= 0 && (m = t.slice(at, at + 24).match(/^[\s,·•|\-–]*(?:at\s*)?(\d{1,2})[:h](\d{2})\b(?!\s*(?:\/|min))/i))) out.time = clock(m[1], m[2]);
+  if (!out.time) delete out.time;
+  return out;
+};
 const parseShot = text => {
   const t = text.replace(/(\d),(\d)/g, '$1.$2').replace(/[’'′]/g, ':').replace(/″|"/g, '');
   const out = {};
@@ -1102,11 +1230,10 @@ const parseShot = text => {
   if (temp) out.temp = parseFloat(temp[1]);
   const hum = t.match(/humid\D{0,12}(\d{1,3})\s*%/i) || t.match(/(\d{1,3})\s*%\s*(?:humid|rh)/i);
   if (hum) out.rh = parseInt(hum[1], 10);
-  const date = t.match(/(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})/) || null;
-  if (date) out.date = `${date[1]}-${pad(date[2])}-${pad(date[3])}`;
-  /* Strava names runs by time of day: Morning / Lunch / Afternoon / Evening / Night Run */
+  Object.assign(out, parseWhen(t));
+  /* Strava names runs by time of day: Morning / Lunch / Afternoon / Evening / Night Run (a guess, used only if no clock time was found) */
   const when = t.match(/\b(morning|lunch|afternoon|evening|night)\s+run\b/i);
-  if (when) out.time = { morning: '06:00', lunch: '12:00', afternoon: '15:00', evening: '18:00', night: '20:00' }[when[1].toLowerCase()];
+  if (when && !out.time) { out.time = { morning: '06:00', lunch: '12:00', afternoon: '15:00', evening: '18:00', night: '20:00' }[when[1].toLowerCase()]; out.timeGuess = true; }
   return out;
 };
 /* make the picture easier to read: big enough, and see-through stickers put on a dark background */
@@ -1139,7 +1266,7 @@ const readPicture = async file => {
     if (got.km) { $('h-d').value = got.km; found.push(got.km + ' km'); }
     if (got.secs) { $('h-h').value = Math.floor(got.secs / 3600); $('h-m').value = Math.floor(got.secs % 3600 / 60); $('h-s').value = got.secs % 60; found.push('time ' + fmt(got.secs) + (got.fromPace ? ' (worked out from your pace)' : '')); }
     if (got.date) { $('h-date').value = got.date; found.push(got.date); }
-    if (got.time) { $('h-time').value = got.time; }
+    if (got.time) { $('h-time').value = got.time; if (!got.timeGuess) found.push('started ' + got.time); }
     if (got.temp != null) { $('h-t').value = got.temp; found.push(got.temp + ' °C'); }
     if (got.rh) { $('h-rh').value = got.rh; found.push(got.rh + '% humidity'); }
     calc();
@@ -1617,30 +1744,83 @@ window.addEventListener('hashchange', go); window.addEventListener('popstate', g
 const h = new Date().getHours(), part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 let name = ''; try { const u = Object.values(JSON.parse(localStorage.getItem('trp-diaries-v2')) || {}); if (u.length === 1) name = u[0].name; } catch (e) {}
 document.getElementById('hello').textContent = part + ', ' + (name || 'runner') + '!';
-/* Next race on the home page. NEXT_RACE pins a race you're promoting; once its date has passed,
-   the next upcoming race in the race pacer's calendar is picked by itself (no weekly edits). */
+/* Home page races: the race closest to happening, a big race in the next 6 weeks and a big race
+   in the next 6 months, all picked by themselves from the race pacer's calendar (no weekly edits).
+   "Big" races are tagged in race-pacer/races-calendar.js (BIG list). NEXT_RACE can pin the first card
+   to a race you're promoting; leave it as null to always show the closest race. */
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const showNext = (r, url) => {
-  const d = new Date(r.date + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
-  const days = Math.round((d - t) / 864e5);
-  document.getElementById('nr-name').textContent = r.name + ' · ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + MON3[d.getMonth()];
-  if (days >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + r.name + ' time in 30 seconds.';
-  document.getElementById('nr-when').textContent = days > 1 ? days + ' days to go' : days === 1 ? 'Tomorrow!' : days === 0 ? 'Race day!' : 'Next race';
-  if (url) document.querySelector('.feature[data-link="nextRace"]').href = url;
-};
+const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PACER = 'https://pacer.runnersplayground.com/?race=';
 const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
-const r = window.NEXT_RACE_INFO;
-if (r && r.name && r.date >= todayISO) showNext(r);
-else {
-  document.getElementById('nr-name').textContent = '85 South African races';
-  const pick = () => {
-    const next = (window.RACES || []).filter(x => x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date))[0];
-    if (next) showNext({ name: next.name, date: next.date }, 'https://pacer.runnersplayground.com/?race=' + encodeURIComponent(next.id));
+const daysTo = iso => { const d = new Date(iso + 'T00:00:00'), t = new Date(todayISO + 'T00:00:00'); return Math.round((d - t) / 864e5); };
+const nice = iso => { const d = new Date(iso + 'T00:00:00'); return DAY3[d.getDay()] + ' ' + d.getDate() + ' ' + MON3[d.getMonth()]; };
+const toGo = n => n > 1 ? n + ' days to go' : n === 1 ? 'Tomorrow!' : n === 0 ? 'Race day!' : '';
+const longest = r => Math.max(0, ...((r.distances || []).map(d => d.km || 0)));
+const showNext = r => {
+  const n = daysTo(r.date);
+  document.getElementById('nr-name').textContent = r.name + ' · ' + nice(r.date);
+  if (n >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + r.name + ' time in 30 seconds.';
+  document.getElementById('nr-when').textContent = toGo(n) || 'Next race';
+  if (r.id) document.querySelector('.feature[data-link="nextRace"]').href = PACER + encodeURIComponent(r.id);
+};
+const showBig = (key, r) => {
+  const a = document.getElementById(key); if (!r) { a.hidden = true; return; }
+  const n = daysTo(r.date);
+  document.getElementById(key.replace('ig', '') + '-name').textContent = r.name;
+  document.getElementById(key.replace('ig', '') + '-when').textContent = nice(r.date) + ' · ' + (n < 14 ? toGo(n) : n < 60 ? Math.round(n / 7) + ' weeks to go' : Math.round(n / 30.4) + ' months to go');
+  a.href = PACER + encodeURIComponent(r.id); a.hidden = false;
+};
+/* the race logo frame: art/races/<id>.webp if it exists, otherwise a colourful name badge */
+const FRAME = { list: [], i: 0, timer: null };
+const initials = name => name.replace(/[–-].*$/, '').split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(the|of|and|run|race|road|marathon)$/i.test(w)).slice(0, 3).map(w => w[0].toUpperCase()).join('') || 'RUN';
+const BADGE_BG = ['var(--tq)', 'var(--ye)', 'var(--pk)'];
+const paintFrame = () => {
+  const r = FRAME.list[FRAME.i]; if (!r) return;
+  const pic = document.getElementById('rf-pic'), dist = longest(r);
+  pic.classList.add('fade');
+  setTimeout(() => {
+    const badge = `<span class="rf-badge" style="background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 19%),${BADGE_BG[FRAME.i % 3]}"><b>${initials(r.name)}</b><small>${dist ? (dist === 42.2 ? 'Marathon' : dist === 21.1 ? 'Half' : (Math.round(dist * 10) / 10) + ' km') : 'Race'}</small></span>`;
+    pic.innerHTML = badge;
+    const img = new Image(); img.alt = r.name + ' logo';
+    img.onload = () => { if (FRAME.list[FRAME.i] === r) { pic.innerHTML = ''; pic.appendChild(img); } };
+    img.src = 'art/races/' + encodeURIComponent(r.id) + '.webp';
+    document.getElementById('rf-cap').textContent = r.name;
+    document.querySelectorAll('#rf-dots i').forEach((d, k) => d.classList.toggle('on', k === FRAME.i));
+    document.querySelectorAll('.race-trio .feature').forEach(f => f.classList.toggle('lit', FRAME.list.length > 1 && +f.dataset.slot === FRAME.slots[FRAME.i]));
+    pic.classList.remove('fade');
+  }, 250);
+};
+const startFrame = picks => {
+  FRAME.list = picks.filter(Boolean); FRAME.slots = picks.map((p, k) => p ? k : -1).filter(k => k >= 0); FRAME.i = 0;
+  document.getElementById('rf-dots').innerHTML = FRAME.list.length > 1 ? FRAME.list.map(() => '<i></i>').join('') : '';
+  paintFrame();
+  clearInterval(FRAME.timer);
+  if (FRAME.list.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) FRAME.timer = setInterval(() => { FRAME.i = (FRAME.i + 1) % FRAME.list.length; paintFrame(); }, 4000);
+};
+document.getElementById('race-frame').addEventListener('click', () => { if (FRAME.list.length > 1) { FRAME.i = (FRAME.i + 1) % FRAME.list.length; paintFrame(); } });
+const pickRaces = () => {
+  const up = (window.RACES || []).filter(x => x.date && x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date));
+  if (!up.length) return;
+  const pin = window.NEXT_RACE_INFO, pinned = pin && pin.date >= todayISO ? up.find(x => x.name === pin.name || x.id === pin.id) : null;
+  const first = pinned || up[0];
+  const used = new Set([first.id]);
+  const bigIn = (from, to) => {
+    const win = up.filter(x => !used.has(x.id) && daysTo(x.date) > from && daysTo(x.date) <= to);
+    const tagged = win.filter(x => x.big).sort((a, b) => (a.big - b.big) || a.date.localeCompare(b.date));
+    const pick = tagged[0] || win.filter(x => longest(x) >= 21.1).sort((a, b) => longest(b) - longest(a) || a.date.localeCompare(b.date))[0] || null;
+    if (pick) used.add(pick.id);
+    return pick;
   };
-  const sc = document.createElement('script');
-  sc.src = 'https://pacer.runnersplayground.com/races-calendar.js'; sc.async = true; sc.onload = pick;
-  document.head.appendChild(sc);
-}
+  const w6 = bigIn(0, 42);
+  /* 6 months: the most famous race in the window (soonest of those), not already shown */
+  const m6 = bigIn(42, 183) || bigIn(0, 183);
+  showNext(first); showBig('big6w', w6); showBig('big6m', m6);
+  startFrame([first, w6, m6]);
+};
+document.getElementById('nr-name').textContent = '85 South African races';
+const sc = document.createElement('script');
+sc.src = 'https://pacer.runnersplayground.com/races-calendar.js'; sc.async = true; sc.onload = pickRaces;
+document.head.appendChild(sc);
 }
 </script>
 <script>

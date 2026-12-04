@@ -122,6 +122,7 @@ function fitSession(p, s, B) {
 
 function build(p) {
   if (p.mode === 'fit') return buildFit(p);
+  if (isProgP(p)) return buildProg(p);
   if (racePlan(p)) return racePlan(p).build(p);
   const D = p.race.km, raceDay = p.race.date;
   const G = p.goal > 0 ? p.goal : D * (D <= 10 ? 390 : D <= 21.1 ? 420 : 450);   // no goal: a comfortable pace
@@ -341,11 +342,100 @@ function cmPanel(B) {
 const RACE_PLANS = { comrades: { build: buildComrades, session: cmSession, tip: cmTip, panel: cmPanel } };
 const racePlan = p => p && p.mode !== 'fit' && p.race && RACE_PLANS[p.race.id] || null;
 
+/* =====================================================================
+   TIPS-PAGE PLANS (Couch to 5K, 10K Builder) as follow-along plans
+   Started from the Tips page ("Follow this plan"), shown here like any other
+   plan: today's session, next 7 days, the road ahead, ✓ I did it → diary.
+   ===================================================================== */
+const RUNP = 450, WALKP = 720;                                    /* rough paces, only to estimate km */
+const runWalk = (warm, reps, run, walk, extra) => {
+  const steps = [stT(warm, 'Brisk walk warm-up', WALKP, 'Brisk walk')];
+  for (let i = 1; i <= reps; i++) { steps.push(stT(run, 'Run (' + i + '/' + reps + ')', RUNP, 'Slow & easy, you can talk')); if (walk && i < reps) steps.push(stT(walk, 'Walk', WALKP, 'Walk, catch your breath')); }
+  if (extra) steps.push(...extra);
+  steps.push(stT(300, 'Walk cool-down', WALKP, 'Easy walk'));
+  return steps;
+};
+const kmOf = steps => r05(steps.reduce((a, st) => a + (st.km || st.sec / st.est), 0));
+const mmss = x => x % 60 ? Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') : x / 60 + ' min';
+const C25K_WEEKS = [
+  /* [reps, run s, walk s] per week; sessions in a week are the same, the last week finishes with the 5K */
+  [8, 60, 120], [8, 60, 120], [5, 180, 120], [5, 180, 120], [4, 300, 60], [4, 300, 60], [2, 600, 60], null
+];
+const PROGS = {
+  c25k: {
+    name: 'Couch to 5K', weeks: 8, runs: 3, ico: '🌱',
+    blurb: 'Walk-run your way to your first 5 km in 8 weeks. 3 sessions a week, about 30 minutes each.',
+    session(n, w, p) {                                            /* n = 0, 1, 2: the runner's 1st, 2nd, 3rd run day of the week */
+      if (n > 2) return null;
+      if (w === 7) {
+        if (n === 2) return { t: 'R', km: 5, title: '🏁 Your first 5K!', text: 'Run 5 km at a pace that feels easy. Walk breaks are allowed. You did the work: enjoy it, and log it in your diary!', steps: [stT(300, 'Brisk walk warm-up', WALKP, 'Brisk walk'), stD(5, 'Your 5K', RUNP, 'Easy, steady, proud')] };
+        const mins = n === 0 ? 25 : 28, steps = [stT(300, 'Brisk walk warm-up', WALKP, 'Brisk walk'), stT(mins * 60, 'Run ' + mins + ' min', RUNP, 'Slow & easy, no stopping'), stT(300, 'Walk cool-down', WALKP, 'Easy walk')];
+        return { t: 'E', km: kmOf(steps), title: `Run ${mins} minutes without stopping`, text: 'Slow is perfect. If you need to, walk for a minute and carry on.', steps };
+      }
+      const [reps, run, walk] = C25K_WEEKS[w], steps = runWalk(300, reps, run, walk);
+      return { t: 'E', km: kmOf(steps), title: walk ? `Run ${mmss(run)} / walk ${mmss(walk)} × ${reps}` : `Run ${mmss(run)}`,
+        text: `5 min brisk walk, then ${reps} × ${mmss(run)} slow running with ${mmss(walk)} walking in between, then a 5 min walk. Slow running is the secret.`, steps };
+    }
+  },
+  '10k': {
+    name: '10K Builder', weeks: 8, runs: 3, ico: '🚀',
+    blurb: '8 weeks from 5K to 10K: one easy run, one long run and one faster session a week, with a lighter 4th week.',
+    longs: [6, 7, 8, 6, 9, 10, 11, 0],
+    session(n, w, p, kind) {
+      const L = this.longs[w], E = w === 3 ? 4 : 5, easyP = 420;
+      if (w === 7) {                                              /* race week */
+        if (kind === 'L') return { t: 'R', km: 10, title: '🏁 Your 10K!', text: 'Start a little slower than you think, settle in, and finish strong. Log it in your diary afterwards!', steps: [stD(1, 'Easy warm-up jog', easyP, 'Very easy'), stD(10, 'Your 10K', 360, 'Steady, then strong')] };
+        if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, true);
+        if (n >= 2) return null;                                  /* two short easy runs, rest the day before */
+        return { t: 'E', km: n ? 3 : 4, title: `Easy ${n ? 3 : 4} km`, text: 'Short and easy. Legs fresh for race day.', steps: [stD(n ? 3 : 4, 'Easy run', easyP, easyShow())] };
+      }
+      if (kind === 'S' || kind === 'T') return clubSession(kind, w, p, false);
+      if (kind === 'L') return { t: 'L', km: L, title: `Long run: ${L} km`, text: 'Slow and steady at chatting pace. Walk breaks are fine. Time on your feet is the point.', steps: [stD(L, 'Long run', easyP * 1.04, 'Slow & steady, chatty')] };
+      if (kind === 'Q') {
+        const reps = w === 3 ? 4 : 6, steps = [stD(2, 'Warm-up', easyP, easyShow()), ...stReps(reps, stT(120, '2 min faster', 340, 'Faster, breathing hard but in control'), stT(120, '2 min easy', easyP * 1.1, 'Easy jog')), stD(1, 'Cool-down', easyP, easyShow())];
+        return { t: 'Q', km: kmOf(steps), title: `${reps} × 2 min faster, 2 min easy`, text: `2 km easy, then ${reps} × 2 min faster with 2 min easy jogging between, then 1 km easy.`, steps };
+      }
+      return { t: 'E', km: E, title: `Easy ${E} km`, text: 'Chatting pace. If it feels hard, slow down.', steps: [stD(E, 'Easy run', easyP, easyShow())] };
+    }
+  }
+};
+window.TRP_PROGS = Object.fromEntries(Object.entries(PROGS).map(([k, v]) => [k, { name: v.name, weeks: v.weeks, blurb: v.blurb }]));
+const isProgP = p => p && p.mode === 'prog' && PROGS[p.prog];
+function buildProg(p) {
+  const P = PROGS[p.prog], st = p.start || today();
+  const first = dow(st) <= 2 ? monday(st) : addDays(monday(st), 7);          /* Thu–Sun start: week 1 begins next Monday */
+  return { prog: P, first, W: P.weeks, end: addDays(first, P.weeks * 7 - 1), layout: layoutFor(p) };
+}
+function progSession(p, s, B) {
+  if (s < B.first || s > B.end) return null;
+  const w = daysBetween(B.first, monday(s)) / 7, d = dow(s);
+  const days = (p.runDays && p.runDays.length ? p.runDays : [1, 3, 5]).slice().sort((a, b) => a - b);
+  if (!days.includes(d)) return null;
+  if (p.prog === 'c25k') {
+    /* 3 sessions a week: the long-run day plus the two earliest other days, in calendar order (the 5K is the last one) */
+    const ord = (days.includes(p.long) ? days.filter(x => x !== p.long).slice(0, 2).concat(p.long) : days.slice(0, 3)).sort((a, b) => a - b);
+    const n = ord.indexOf(d); return n < 0 ? null : B.prog.session(n, w, p);
+  }
+  const kind = B.layout[d]; if (!kind) return null;
+  if (w === B.W - 1 && kind !== 'L' && kind !== 'S' && kind !== 'T') {
+    const raceDay = days.find(x => B.layout[x] === 'L');
+    if (raceDay != null && (d > raceDay || d === raceDay - 1)) return null;      /* rest the day before (and nothing after) */
+    const n = days.filter(x => x < d && x !== raceDay && B.layout[x] !== 'S' && B.layout[x] !== 'T').length;
+    return B.prog.session(n, w, p, 'E');
+  }
+  if (w === B.W - 1 && (kind === 'S' || kind === 'T')) {
+    const raceDay = days.find(x => B.layout[x] === 'L');
+    if (raceDay != null && (d > raceDay || d === raceDay - 1)) return null;
+  }
+  return B.prog.session(0, w, p, kind);
+}
+
 /* the session on one day (null = rest) */
 function session(p, s, B) {
   B = B || build(p);
   if (p.start && s < p.start) return null;            /* nothing before the plan began */
   if (B.fit) return fitSession(p, s, B);
+  if (B.prog) return progSession(p, s, B);
   if (s > B.raceDay) {
     const n = daysBetween(B.raceDay, s), R = RECOVERY(B.D), km = R.runs[n];
     if (n > R.days || !km) return null;
@@ -449,7 +539,13 @@ const stepsTable = steps => {
 };
 let fitSetup = false;                      /* showing the Keep fit setup form */
 const isFit = () => plan && plan.mode === 'fit';
-const ended = () => plan && !isFit() && today() > recoveryEnd(plan);
+const isProg = () => isProgP(plan);
+const noRace = () => isFit() || isProg();
+const ended = () => plan && (isProg() ? today() > build(plan).end : !isFit() && today() > recoveryEnd(plan));
+const PROG_KEY = 'trp-tp-prog';
+const pendingProg = () => { try { const v = sessionStorage.getItem(PROG_KEY); return PROGS[v] ? v : null; } catch (e) { return null; } };
+let progSetup = null;                       /* showing the setup form for a Tips-page plan */
+window.addEventListener('trp-prog', () => { progSetup = pendingProg(); fitSetup = false; draw(); });
 const shortDay = s => `<span class="tp-d"><b>${DAY[dow(s)]}</b><small>${toD(s).getUTCDate()} ${MON[toD(s).getUTCMonth()]}</small></span>`;
 const startBtns = (raceLabel) => `<div class="tp-btns"><a class="btn dark" href="${PACER}">${raceLabel}</a><button type="button" class="btn" data-tp="fit">💪 Keep fit plan</button></div>`;
 
@@ -462,23 +558,32 @@ const draw = () => {
   }
   if (want && (!plan || !plan.race || plan.race.id !== want.id || plan.race.date !== want.date)) return drawSetup(want);
   if (fitSetup) return drawSetup({ fit: true });
+  if (!progSetup && pendingProg() && !(plan && plan.prog === pendingProg())) progSetup = pendingProg();
+  if (progSetup) return drawSetup({ prog: progSetup });
   if (!plan) {
     box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🤝</span><div><b>Training partner</b><span>Training for a race? Pick it in the race pacer and tap <b>"Train for this goal"</b>. No race? Start a <b>Keep fit</b> plan.</span></div></div>${startBtns('🏁 Pick a race')}`;
     return;
   }
   const t = today(), B = build(plan);
+  if (ended() && isProg()) {
+    box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🎉</span><div><b>You did it: ${esc(B.prog.name)} complete!</b><span>8 weeks of showing up. What's next? Pick a race to train for, or keep your legs ticking over with a Keep fit plan.</span></div></div>${startBtns('🏁 Pick a race')}<button type="button" class="tp-link" data-tp="stop">Clear this plan</button>`;
+    return;
+  }
   if (ended()) {
     box.innerHTML = `<div class="tp-row"><span class="tp-ico" aria-hidden="true">🎉</span><div><b>Plan complete: ${esc(plan.race.name)}</b><span>Race done, recovery done. What's next? Pick your next race, or keep your legs ticking over with a Keep fit plan.</span></div></div>${startBtns('🏁 Next race')}<button type="button" class="tp-link" data-tp="stop">Clear this plan</button>`;
     return;
   }
   const x = sessionFor(t, B), st = done(t) ? 'done' : status(t);
   const startDay = plan.start && plan.start > B.first ? plan.start : B.first;
-  const before = t < startDay, after = !isFit() && t > plan.race.date;
+  const before = t < startDay, after = !noRace() && t > plan.race.date;
   let next = null; for (let i = 1; i <= 14 && !next; i++) { const s = addDays(t, i); const y = sessionFor(s, B); if (y) next = { s, y }; }
 
   /* header line */
   let head, sub;
-  if (isFit()) {
+  if (isProg()) {
+    head = 'Training partner · ' + esc(B.prog.name);
+    sub = (before ? 'Week 1 starts ' + nice(startDay) : 'Week ' + Math.min(B.W, daysBetween(B.first, monday(t)) / 7 + 1) + ' of ' + B.W) + ' · ' + B.prog.runs + ' runs a week';
+  } else if (isFit()) {
     head = 'Training partner · Keep fit';
     sub = (before ? 'Starts ' + nice(startDay) : 'Week ' + (daysBetween(B.first, monday(t)) / 7 + 1)) + ' · ' + runCount(plan) + ' runs a week';
   } else {
@@ -489,7 +594,7 @@ const draw = () => {
   }
 
   /* the next 7 days, starting today, with dates */
-  const lastDay = isFit() ? null : recoveryEnd(plan);
+  const lastDay = isFit() ? null : isProg() ? B.end : recoveryEnd(plan);
   const week = Array.from({ length: 7 }, (_, i) => addDays(t, i)).map(s => {
     const y = sessionFor(s, B);
     const mark = !y ? '' : done(s) ? '✓' : status(s) === 'skip' ? '✗' : '';
@@ -498,16 +603,16 @@ const draw = () => {
   }).join('');
 
   /* the road ahead: every week after this one, up to race week (Keep fit: the next 8 weeks) */
-  const endDay = isFit() ? addDays(t, 56) : plan.race.date, ahead = [];
+  const endDay = isFit() ? addDays(t, 56) : isProg() ? B.end : plan.race.date, ahead = [];
   for (let m = addDays(monday(t), 7); m <= endDay && ahead.length < 24; m = addDays(m, 7)) {
     const items = Array.from({ length: 7 }, (_, i) => addDays(m, i)).map(s => ({ s, y: sessionFor(s, B) }));
-    ahead.push({ m, items, km: items.reduce((a, o) => a + (o.y && o.y.km || 0), 0), race: !isFit() && plan.race.date >= m && plan.race.date <= addDays(m, 6) });
+    ahead.push({ m, items, km: items.reduce((a, o) => a + (o.y && o.y.km || 0), 0), race: !noRace() && plan.race.date >= m && plan.race.date <= addDays(m, 6) });
   }
   const wkNo = m => daysBetween(B.first, m) / 7 + 1;
   const aheadHtml = !ahead.length ? '' : `<details class="tp-week tp-ahead"><summary>The road ahead · ${ahead.length} more week${ahead.length === 1 ? '' : 's'}</summary>
     <p class="tp-small">Tap a week to see each day. Plans adjust as you tick sessions off, so the far-off weeks are a guide.</p>
-    ${ahead.map(w => `<details class="tp-wk${w.race ? ' race' : ''}"><summary><b>${w.race ? '🏁 Race week' : isFit() ? 'Week ' + wkNo(w.m) : 'Week ' + wkNo(w.m) + ' of ' + B.W}</b><span>${toD(w.m).getUTCDate()} ${MON[toD(w.m).getUTCMonth()]} – ${toD(addDays(w.m, 6)).getUTCDate()} ${MON[toD(addDays(w.m, 6)).getUTCMonth()]}${w.km ? ' · about ' + Math.round(w.km) + ' km' : ''}</span></summary>
-      <ul>${w.items.map(o => `<li class="${o.s === (isFit() ? '' : plan.race.date) ? 'now' : ''}">${shortDay(o.s)}<span>${o.y ? esc(o.y.title) : '<i>Rest</i>'}</span><b></b></li>`).join('')}</ul></details>`).join('')}
+    ${ahead.map(w => `<details class="tp-wk${w.race ? ' race' : ''}"><summary><b>${w.race ? '🏁 Race week' : isFit() ? 'Week ' + wkNo(w.m) : 'Week ' + wkNo(w.m) + ' of ' + B.W}${isProg() && wkNo(w.m) === B.W ? ' 🏁' : ''}</b><span>${toD(w.m).getUTCDate()} ${MON[toD(w.m).getUTCMonth()]} – ${toD(addDays(w.m, 6)).getUTCDate()} ${MON[toD(addDays(w.m, 6)).getUTCMonth()]}${w.km ? ' · about ' + Math.round(w.km) + ' km' : ''}</span></summary>
+      <ul>${w.items.map(o => `<li class="${o.s === (noRace() ? '' : plan.race.date) ? 'now' : ''}">${shortDay(o.s)}<span>${o.y ? esc(o.y.title) : '<i>Rest</i>'}</span><b></b></li>`).join('')}</ul></details>`).join('')}
   </details>`;
 
   /* how the last 7 days went (planned sessions only, since the plan started) */
@@ -517,13 +622,13 @@ const draw = () => {
 
   const recNote = after && x ? '<p class="tp-note">Recovery time. These runs are optional and meant to feel easy.</p>' : '';
   box.innerHTML = `
-    <div class="tp-head"><span class="tp-ico" aria-hidden="true">${isFit() ? '💪' : after ? '🛀' : '🤝'}</span><div><b>${head}</b><span>${sub}</span></div></div>
+    <div class="tp-head"><span class="tp-ico" aria-hidden="true">${isProg() ? B.prog.ico : isFit() ? '💪' : after ? '🛀' : '🤝'}</span><div><b>${head}</b><span>${sub}</span></div></div>
     <div class="tp-today">
       <small>Today · ${nice(t)}</small>
       ${x ? `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${stepsTable(x.steps)}${x.steps && window.TRP_GUIDE ? '<button type="button" class="btn tp-guide" data-tp="guide">🎧 Guided run (phone can stay locked)</button>' : ''}${recNote}${x.eased ? '<p class="tp-note">You missed a couple of sessions, so I\'ve eased this week back a little. No stress, just keep showing up.</p>' : ''}
         ${st === 'done' ? '<p class="tp-ok">✓ Done. Lekker! See you next session.</p>' : st === 'skip' ? '<p class="tp-ok">No worries. Rest up and go again next time. <button type="button" class="tp-link" data-tp="undo">Undo</button></p>'
           : `<div class="tp-btns"><button type="button" class="btn dark" data-tp="done">✓ I did it</button><button type="button" class="btn" data-tp="skip">Didn't do it</button></div>`}`
-      : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>Until then, keep running easy, 2 to 3 times a week.</p>`
+      : before ? `<h3>Your plan starts ${nice(startDay)}</h3><p>${isProg() ? 'Week 1 starts on a Monday so you get the whole week. Until then, a walk or two is a great warm-up.' : 'Until then, keep running easy, 2 to 3 times a week.'}</p>`
       : `<h3>Rest day 😌</h3><p>${after ? 'Your body is rebuilding after the race. Let it.' : 'Recovery is training too.'}${next ? ' Next: <b>' + esc(next.y.title) + '</b> on ' + nice(next.s) + '.' : ''}</p>`}
     </div>
     ${racePlan(plan) ? `<p class="tp-note tp-tip">💡 ${esc(racePlan(plan).tip(B, t))}</p>` : ''}
@@ -531,6 +636,7 @@ const draw = () => {
     ${aheadHtml}
     ${racePlan(plan) && !after ? racePlan(plan).panel(B) : ''}
     ${after ? `<p class="tp-foot">Already know your next race? <a href="${PACER}">Pick it</a> and your new plan starts after recovery.</p>` : ''}
+    ${isProg() ? `<p class="tp-foot">Going well? After week ${B.W}, pick a race in the <a href="${PACER}">race pacer</a> or start a Keep fit plan.</p>` : ''}
     ${isFit() ? `<p class="tp-foot">Got a race coming up? <a href="${PACER}">Pick it in the race pacer</a> to switch to a race plan.</p>` : ''}
     <p class="tp-foot" id="tp-push"></p>
     <button type="button" class="tp-link" data-tp="stop">Stop this plan</button>`;
@@ -568,10 +674,28 @@ const weekFields = () => {
 };
 
 const drawSetup = w => {
-  if (!sched || setupFor !== (w.fit ? 'fit' : w.id + w.date)) {
-    sched = freshSched(); setupFor = w.fit ? 'fit' : w.id + w.date;
+  const sid = w.prog ? 'prog-' + w.prog : w.fit ? 'fit' : w.id + w.date;
+  if (!sched || setupFor !== sid) {
+    sched = freshSched(); setupFor = sid;
+    if (w.prog) { fixSched(); }
     if (w.fit) { const opts = [5, 8, 10, 15]; sched.fitKm = opts.reduce((b, v) => Math.abs(v - (recentLong || 8)) < Math.abs(b - (recentLong || 8)) ? v : b, 8); }
     sched.goalTxt = w.goal ? dur(w.goal) : '';
+  }
+  if (w.prog) {
+    const P = PROGS[w.prog], t = today(), st = dow(t) <= 2 ? monday(t) : addDays(monday(t), 7);
+    box.innerHTML = `
+      <div class="tp-head"><span class="tp-ico" aria-hidden="true">${P.ico}</span><div><b>Start ${esc(P.name)}</b><span>${esc(P.blurb)}</span></div></div>
+      <form id="tp-form" class="tp-form" novalidate>
+        <p class="tp-small">Week 1 starts <b>${nice(st)}</b> and you finish ${nice(addDays(st, P.weeks * 7 - 1))}. Tick off each session and it fills in your Run Diary for you.</p>
+        <span class="tp-lab">Days I can run <small>(we use ${P.runs} of them)</small></span>
+        <div class="tp-days">${DAY.map((n, d) => `<button type="button" data-sd="run" data-v="${d}" aria-pressed="${sched.run.includes(d)}">${n}</button>`).join('')}</div>
+        <span class="tp-lab">${w.prog === 'c25k' ? 'Longest session on' : 'Long run on'}</span>
+        <div class="tp-days">${sched.run.map(d => `<button type="button" data-sd="long" data-v="${d}" aria-pressed="${d === sched.long}">${DAY[d]}</button>`).join('')}</div>
+        ${w.prog === '10k' ? weekFields().split('<span class="tp-lab">Club runs')[1] ? '<span class="tp-lab">Club runs' + weekFields().split('<span class="tp-lab">Club runs')[1] : '' : ''}
+        <button type="submit" class="btn pk" style="margin-top:14px">Start ${esc(P.name)}</button>
+        <button type="button" class="tp-link" data-tp="cancel">Not now</button>
+      </form>`;
+    return;
   }
   if (w.fit) {
     box.innerHTML = `
@@ -654,7 +778,7 @@ box && box.addEventListener('click', async e => {
   else if (act === 'guide') { const x = sessionFor(t); if (x && window.TRP_GUIDE) window.TRP_GUIDE.open(x, box); }
   else if (act === 'skip') await mark(t, 'skip');
   else if (act === 'undo') await mark(t, null);
-  else if (act === 'cancel') { fitSetup = false; sched = null; try { sessionStorage.removeItem(SETUP); } catch (err) {} draw(); }
+  else if (act === 'cancel') { fitSetup = false; progSetup = null; sched = null; try { sessionStorage.removeItem(SETUP); sessionStorage.removeItem(PROG_KEY); } catch (err) {} draw(); }
   else if (act === 'fit') { fitSetup = true; draw(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'nudge') { e.preventDefault(); const c = $('r-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   else if (act === 'stop') {
@@ -668,8 +792,11 @@ box && box.addEventListener('submit', async e => {
   fixSched();
   const week = { runDays: sched.run.slice(), long: sched.long, club: { ...sched.club }, tt: sched.tt, days: sched.run.length };
   try { localStorage.setItem(SCHED(), JSON.stringify({ run: sched.run, long: sched.long, club: sched.club, tt: sched.tt })); } catch (err) {}
-  const w = pending();
-  if (w) {
+  const w = progSetup ? null : pending();
+  if (progSetup) {
+    plan = { mode: 'prog', prog: progSetup, race: null, base: recentLong || 0, ...week, start: today(), created: today(), log: {} };
+    progSetup = null; try { sessionStorage.removeItem(PROG_KEY); } catch (err) {}
+  } else if (w) {
     const goal = readT($('tp-goal').value);
     /* still recovering from the last race: the new plan starts the day after recovery */
     const rec = plan && plan.race && today() > plan.race.date && today() <= recoveryEnd(plan) ? addDays(recoveryEnd(plan), 1) : '';

@@ -33,7 +33,7 @@ h1,h2,h3{font-family:'Fredoka',sans-serif;line-height:1.1;margin:0 0 10px}
 .hero h1{font-size:clamp(34px,6vw,54px)}
 .hero p{margin:0;font-weight:700;max-width:620px}
 main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}#map-card{grid-column:1;grid-row:1}#me-card{grid-column:2;grid-row:1}#log-card{grid-column:2;grid-row:2 / span 2}#gear-card{grid-column:1;grid-row:2}#lb-card{grid-column:1;grid-row:3}}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}#map-card{grid-column:1;grid-row:1}#me-card{grid-column:2;grid-row:1}#log-card{grid-column:2;grid-row:2 / span 2}#gear-card{grid-column:1;grid-row:2}#lb-card{grid-column:1;grid-row:3}#pass-card{grid-column:2;grid-row:2}#log-card{grid-row:3 / span 2}}
 .card{background:#fff;border:var(--line);border-radius:24px;padding:18px;box-shadow:6px 6px 0 var(--ink);min-width:0}
 .card h2{font-size:24px}
 .muted{color:var(--slate);font-size:14px}
@@ -41,22 +41,47 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .field input,.field select,select.plain{min-height:46px;padding:8px 12px;border:var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:16px;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .row .field{flex:1 1 130px}
-/* map */
-.map{border:var(--line);border-radius:20px;overflow:auto hidden;background:#9BE3DA;-webkit-overflow-scrolling:touch}
-.map svg{display:block;width:100%;height:auto}
-@media(max-width:700px){.map svg{width:720px;max-width:none}}
-.map-hint{display:none;font-size:13px;font-weight:800;color:var(--slate);margin:6px 0 0}
-@media(max-width:700px){.map-hint{display:block}}
-.town text,.lbl{font:800 22px 'Nunito',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+/* map board: clay style, same colours as the rest of the site */
+.map-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.map-top h2{margin:0}
+.map-sub{font-size:14px;font-weight:800;color:var(--slate)}
+.map{position:relative;border-radius:22px;background:var(--ink);padding:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.map svg{display:block;width:100%;height:auto;border-radius:17px}
+.lbl{font:800 21px 'Nunito',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+.lbl.lm{fill:var(--pk-d)}
+.lbl.done{fill:var(--slate)}
 #runner{transition:transform 1.2s cubic-bezier(.4,1.4,.6,1)}
-@media (prefers-reduced-motion:reduce){#runner{transition:none}}
+.hop{animation:hop .7s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.twinkle{animation:tw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{50%{transform:scale(1.15) rotate(8deg)}}
 .wave{animation:wave 6s ease-in-out infinite}
 @keyframes wave{50%{transform:translateX(12px)}}
-@media (prefers-reduced-motion:reduce){.wave{animation:none}}
+@media (prefers-reduced-motion:reduce){#runner{transition:none}.hop,.twinkle,.wave{animation:none}}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;font-weight:800;color:var(--slate)}
 .legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;vertical-align:-2px;margin-right:4px}
+.finish{margin-top:12px;background:var(--ye);border:var(--line);border-radius:18px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.finish h3{font-size:22px;margin:0 0 4px}
+/* passport */
+.titlepill{display:inline-block;background:var(--pk);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stamp{width:54px;height:54px;border:2px dashed var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff;transform:rotate(-8deg)}
+.stamp.got{border-style:solid;background:var(--ye-l);box-shadow:2px 2px 0 var(--ink)}
+.stamp.off{opacity:.35;filter:grayscale(1)}
+.pick-h{font:700 18px 'Fredoka',sans-serif;margin:16px 0 8px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mapbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:var(--line);border-radius:16px;padding:10px 12px;background:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-weight:800}
+.mapbtn .f{font-size:24px;line-height:1}
+.mapbtn small{font-weight:700;color:var(--slate);font-size:12px}
+.mapbtn.now{background:var(--tq-l)}
+.mapbtn.done{background:var(--ye-l)}
+.mapbtn[disabled]{cursor:not-allowed;box-shadow:none;border-style:dashed;color:var(--slate);background:#F7FAFC}
 /* runner card */
-.me{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.me{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.me-pic{position:relative;width:120px;height:120px}
+.me-pic img{width:120px;height:120px;object-fit:contain}
+.kit{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.kit span{font-size:18px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:var(--ye);border:2px solid var(--ink);border-radius:9px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .stats div{background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px}
 .stats b{display:block;font:700 22px 'Fredoka',sans-serif;color:var(--ye);white-space:nowrap}
@@ -64,6 +89,14 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .next{margin-top:12px;background:var(--ye-l);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:800}
 .bar{height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--pk);width:0;transition:width 1s}
+@media(max-width:420px){.me{grid-template-columns:88px minmax(0,1fr)}.me-pic,.me-pic img{width:88px;height:88px}}
+/* characters */
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.chars button{display:flex;flex-direction:column;align-items:center;gap:2px;border:var(--line);border-radius:16px;padding:6px 4px 8px;background:#fff;cursor:pointer;font-weight:900;font-size:13px;line-height:1.15;text-align:center}
+.chars button img{width:72px;height:72px;object-fit:contain}
+.chars button small{font-weight:700;font-size:11px;color:var(--slate)}
+.chars button[aria-pressed=true]{background:var(--ye);box-shadow:3px 3px 0 var(--ink)}
+@media(min-width:560px){.chars{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* armour */
 .gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:6px}
 .gear div{border:2px solid var(--ink);border-radius:14px;padding:8px;text-align:center;font-size:12px;font-weight:800;background:#fff;line-height:1.25}
@@ -73,9 +106,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .gear .ic3d{display:block;width:72px;height:72px;margin:0 auto 4px;object-fit:contain}
 .gear .got .ic3d{animation:bob3d 2.4s ease-in-out infinite}
 @keyframes bob3d{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-4deg)}}
-.pip-hop{animation:piphop .6s ease-in-out infinite}
-@keyframes piphop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.gear .got .ic3d,.pip-hop{animation:none}}
+@media (prefers-reduced-motion:reduce){.gear .got .ic3d{animation:none}}
 /* log */
 .runs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .runs li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--mist);border-radius:12px;padding:6px 10px;font-weight:700}
@@ -110,27 +141,29 @@ footer a{color:#fff}
 
 <div class="hero"><div class="in">
  <h1>Playground Quest</h1>
- <p>Every kilometre you run moves your runner across the Playground Isles. Pick up armour on the road, visit 14 tiny towns and race your club to Playground Palace.</p>
+ <p>Every kilometre you run moves your runner across the map. Start on the Playground Isles, then run South Africa province by province, then the world. Collect landmark stamps, pick up armour and become a World Traveller.</p>
 </div></div>
 
 <main>
  <!-- MAP -->
  <section class="card" id="map-card" aria-labelledby="map-h">
-  <h2 id="map-h">The Playground Isles</h2>
-  <div class="map" id="map-wrap"><svg id="map" viewBox="0 0 1000 720" role="img" aria-label="Map of the Playground Isles with your runner's position"></svg></div>
-  <p class="map-hint">↔ Swipe the map to look around</p>
-  <div class="legend"><span><i style="background:#FFD23F"></i>town</span><span><i style="background:#FF5C8A;border-radius:4px"></i>armour to find</span><span><i style="background:#fff;border-radius:4px"></i>armour collected</span><span id="lap-note"></span></div>
+  <div class="map-top"><div><h2 id="map-h">The Playground Isles</h2><span class="map-sub" id="map-sub"></span></div><button type="button" class="btn sm" id="pass-open" hidden>🛂 Passport</button></div>
+  <div class="map" id="map-wrap"><svg id="map" role="img" aria-label="Map with your runner's position"></svg></div>
+  <div class="legend"><span><i style="background:#FFD23F"></i>town</span><span><i style="background:#FF5C8A"></i>landmark stamp</span><span><i style="background:#FF5C8A;border-radius:4px;transform:rotate(45deg)"></i>armour to find</span><span id="km-note"></span></div>
+  <div class="finish" id="finish" hidden></div>
  </section>
 
  <!-- RUNNER / START -->
  <section class="card" id="me-card" aria-labelledby="me-h">
   <div id="start" hidden>
    <h2 id="me-h">Create your runner</h2>
-   <p class="muted" style="margin-top:0">Your runner name and club show on the public leaderboard. A first name or nickname is perfect.</p>
    <form id="start-form" novalidate>
+    <span class="field" id="ch-lab">Pick your runner</span>
+    <div class="chars" id="chars" role="group" aria-labelledby="ch-lab"></div>
+    <p class="muted" style="margin:6px 0 12px">Your runner name and club show on the public leaderboard. A first name or nickname is perfect.</p>
     <div class="row">
      <label class="field">Runner name<input id="s-name" maxlength="30" autocomplete="nickname" required placeholder="e.g. Speedy Thandi"></label>
-     <label class="field">Club or group (optional)<input id="s-club" maxlength="40" list="club-list" placeholder="e.g. your running club"></label>
+     <label class="field">Club or group (optional)<input id="s-club" maxlength="40" list="club-list" placeholder="Start typing your club"></label>
     </div>
     <div class="row" style="margin-top:12px;align-items:center"><button class="btn pk" type="submit" id="s-go">Start my quest</button><button class="btn sm" type="button" id="s-cancel" hidden>Cancel</button></div>
     <p class="msg err" id="s-msg" aria-live="polite"></p>
@@ -142,20 +175,30 @@ footer a{color:#fff}
   </div>
   <div id="me" hidden>
    <div class="me">
-    <svg id="avatar" viewBox="0 0 160 200" role="img" aria-label="Your runner and the armour they wear"></svg>
+    <div class="me-pic"><img id="me-img" src="art/char-pip.webp" alt="" width="120" height="120"></div>
     <div>
      <h2 style="margin-bottom:2px" id="me-name">–</h2>
-     <p class="muted" style="margin:0 0 10px"><span id="me-club"></span> · <button type="button" id="edit" style="border:0;background:none;padding:0;font-weight:800;text-decoration:underline;cursor:pointer;color:var(--slate)">edit</button></p>
-     <div class="stats">
-      <div><b id="st-km">0</b><span>km run</span></div>
-      <div><b id="st-power">0</b><span>armour power</span></div>
-      <div><b id="st-pos">0</b><span id="st-pos2">km of 200 · lap 1</span></div>
-      <div><b id="st-towns">0/14</b><span>towns visited</span></div>
-     </div>
+     <p class="muted" style="margin:0 0 6px"><span id="me-club"></span> · <button type="button" id="edit" style="border:0;background:none;padding:0;font-weight:800;text-decoration:underline;cursor:pointer;color:var(--slate)">edit</button></p>
+     <span class="titlepill" id="me-title">Isles Explorer</span>
+     <div class="kit" id="kit" aria-label="Armour you're wearing on this map"></div>
     </div>
+   </div>
+   <div class="stats" style="margin-top:12px">
+    <div><b id="st-km">0</b><span>km run in total</span></div>
+    <div><b id="st-pos">0</b><span id="st-pos2">km of 200 on this map</span></div>
+    <div><b id="st-stamps">0</b><span>landmark stamps</span></div>
+    <div><b id="st-maps">0</b><span>maps finished</span></div>
    </div>
    <div class="next" id="next">–<div class="bar"><i id="next-bar"></i></div></div>
   </div>
+ </section>
+
+ <!-- PASSPORT -->
+ <section class="card" id="pass-card" aria-labelledby="pass-h" hidden>
+  <h2 id="pass-h">🛂 My passport</h2>
+  <p class="muted" style="margin:0" id="pass-sub"></p>
+  <div class="stamps" id="stamps"></div>
+  <div id="picker"></div>
  </section>
 
  <!-- LOG A RUN -->
@@ -164,28 +207,14 @@ footer a{color:#fff}
   <p style="margin:0 0 12px;font-weight:700">Log your runs in your <b>Run Diary</b>. Every run you save there moves your runner here too, so you only ever log it once.</p>
   <a class="btn pk" href="/#diary" id="l-diary">📓 Log a run in my Diary</a>
   <p class="muted" style="margin:10px 0 0">Add your time and how hard it felt, and the race pacers can use your recent runs to predict your next race time.</p>
-  <!-- old quick-log form, kept hidden so all runs are logged in one place (the Diary) -->
-  <form id="log-form" novalidate hidden>
-   <div class="row">
-    <label class="field">Distance (km)<input id="l-km" inputmode="decimal" placeholder="e.g. 6.5" autocomplete="off"></label>
-    <label class="field">Date<input id="l-date" type="date"></label>
-   </div>
-   <div class="row" style="margin-top:10px">
-    <label class="field">Time · optional<input id="l-time" inputmode="numeric" placeholder="e.g. 38:20" autocomplete="off"></label>
-    <label class="field">Effort · optional<select id="l-eff"><option value="">–</option><option value="easy">Easy</option><option value="steady">Steady</option><option value="hard">Hard</option><option value="race">Race / time trial</option></select></label>
-   </div>
-   <p class="tip">⏱️ Add your time and effort, and the race pacers can use your recent runs to predict your next race time. These stay on your phone.</p>
-   <button class="btn pk" type="submit" style="margin-top:12px" id="l-go">Move my runner</button>
-   <p class="msg" id="l-msg" aria-live="polite"></p>
-  </form>
   <p class="muted" style="margin:12px 0 0">Honour system: log the runs (or walks) you really did. 0.5 to 100 km per run, up to 120 km a day. Runs you saved before starting your quest don't count.</p>
   <ul class="runs" id="runs"></ul>
  </section>
 
  <!-- ARMOUR -->
  <section class="card" id="gear-card" aria-labelledby="gear-h">
-  <h2 id="gear-h">Armour</h2>
-  <p class="muted" style="margin:0">Pieces lie on the road. Run past one and it's yours for good.</p>
+  <h2 id="gear-h">Armour on this map</h2>
+  <p class="muted" style="margin:0" id="gear-sub">Pieces lie on the road. Run past one and it's yours for good. Every map has its own armour.</p>
   <div class="gear" id="gear"></div>
  </section>
 
@@ -213,37 +242,124 @@ footer a{color:#fff}
 
 <script>
 {
-/* ===== QUEST LEADERBOARD: paste your Quest.gs web app URL between the quotes =====
-   Until it's filled in, the leaderboard shows labelled example runners. */
+/* ===== QUEST LEADERBOARD: paste your Quest.gs web app URL between the quotes ===== */
 const QUEST_URL = "https://script.google.com/macros/s/AKfycbxAIpAetYDofd4HYoep63t1tPEv9Bz1mxJ-Mm8SToAdNjP3C8GPJeh7Mcz-0WqmyRcMWA/exec";
+/* the race pacer leaderboard script: its approved club list (Groups tab) fills the club suggestions */
+const GROUPS_URL = "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1_YdehnBkAiUMumAELNk_nWtRYYV42exLESbKCPsqdnN6p1ctjxSd7/exec";
 
-const ROAD = 200;
-const TOWNS = [
-  { km: 8, name: 'Sockington' }, { km: 18, name: 'Puddle Hop' }, { km: 30, name: 'Pancake Pass', lab: 'down' },
-  { km: 42.2, name: 'Marathon Meadows', lab: 'up', anchor: 'end', dx: -22 }, { km: 55, name: 'Gel Pack Grove' }, { km: 68, name: 'Bananaville' },
-  { km: 82, name: 'Huff & Puff Hill' }, { km: 92, name: 'Splash Lagoon' }, { km: 100, name: 'Century Castle' },
-  { km: 120, name: 'Tailwind Towers' }, { km: 140, name: 'Second Wind Springs' }, { km: 160, name: 'Cadence Cove' },
-  { km: 180, name: 'Medal Mountain' }, { km: 200, name: 'Playground Palace' }
+/* =====================================================================
+   PLAYGROUND QUEST — MAPS
+   Level 1 is the Playground Isles. Finish it and your passport opens:
+   run any South African province (real towns, landmarks as stamps).
+   3 provinces done and the world opens. Map km are game km, not exact
+   road distances. Add a map by copying one block below.
+     stops: [km, name, landmark?]   landmark = a stamp for your passport
+     gear:  [km, id, name, emoji, power]
+   ===================================================================== */
+const S = (km, name, lm) => lm ? { km, name, lm } : { km, name };
+const G = (km, id, name, ic, p) => ({ km, id, name, ic, p });
+const WORLDS = [
+  { id: 'isles', kind: 'isles', name: 'The Playground Isles', short: 'Playground Isles', flag: '🏝️', len: 200,
+    blurb: 'Where every runner starts: 14 tiny towns, 12 pieces of armour and Playground Palace at the end.',
+    start: 'Shoelace Bay', board: '#BDEBD9',
+    stops: [S(8, 'Sockington'), S(18, 'Puddle Hop'), S(30, 'Pancake Pass'), S(42.2, 'Marathon Meadows'), S(55, 'Gel Pack Grove'), S(68, 'Bananaville'),
+      S(82, 'Huff & Puff Hill'), S(92, 'Splash Lagoon'), S(100, 'Century Castle', '🏰'), S(120, 'Tailwind Towers'), S(140, 'Second Wind Springs'), S(160, 'Cadence Cove'),
+      S(180, 'Medal Mountain'), S(200, 'Playground Palace', '👑')],
+    gear: [G(3, 'band', 'Sweatband of Swiftness', '🎽', 1), G(12, 'socks', 'Socks of Comfort', '🧦', 1), G(25, 'gloves', 'Gloves of Grip', '🧤', 2), G(38, 'cap', 'Cap of Cool', '🧢', 2),
+      G(50, 'shades', 'Shades of Sunshine', '🕶️', 2), G(64, 'belt', 'Bottle Belt of Hydration', '🥤', 3), G(77, 'knees', 'Knee Guards of Bounce', '🦵', 3), G(95, 'shoes', 'Shoes of Spring', '👟', 4),
+      G(115, 'shield', 'Shield of Second Wind', '🛡️', 4), G(135, 'cape', 'Cape of Tailwind', '🦸', 5), G(155, 'helmet', 'Helmet of Hills', '⛑️', 5), G(180, 'mail', 'Golden Medal Mail', '🥇', 6)] },
+
+  /* ---------------- RUN SOUTH AFRICA ---------------- */
+  { id: 'mp', kind: 'sa', name: 'Mpumalanga: Panorama & Lowveld', short: 'Mpumalanga', flag: '🌄', len: 220, board: '#CDEBB4',
+    blurb: 'From Mbombela over the Panorama Route to Barberton\'s ancient mountains.', start: 'Mbombela',
+    stops: [S(18, 'White River'), S(45, 'Hazyview'), S(75, 'Graskop · God\'s Window', '🪟'), S(98, 'Bourke\'s Luck Potholes', '🌀'), S(112, 'Three Rondavels', '⛰️'),
+      S(140, 'Pilgrim\'s Rest'), S(160, 'Sabie'), S(190, 'Kaapsehoop', '🐎'), S(220, 'Barberton · Makhonjwa Mountains', '🪨')],
+    gear: [G(10, 'mp-hat', 'Lowveld Sun Hat', '👒', 2), G(60, 'mp-shades', 'Panorama Shades', '🕶️', 2), G(125, 'mp-pan', 'Gold Pan Shield', '🥇', 3), G(175, 'mp-shoes', 'Wild Horse Hooves', '🐴', 4)] },
+  { id: 'gp', kind: 'sa', name: 'Gauteng: City of Gold', short: 'Gauteng', flag: '🏙️', len: 160, board: '#D8E8F5',
+    blurb: 'Pretoria to Joburg and out to the Cradle of Humankind.', start: 'Pretoria',
+    stops: [S(6, 'Union Buildings', '🏛️'), S(14, 'Voortrekker Monument', '🗿'), S(32, 'Centurion'), S(52, 'Midrand'), S(72, 'Sandton'), S(90, 'Constitution Hill', '⚖️'),
+      S(110, 'Soweto · Vilakazi Street', '🏠'), S(135, 'Krugersdorp'), S(160, 'Cradle of Humankind', '🦴')],
+    gear: [G(20, 'gp-band', 'Jacaranda Sweatband', '💜', 2), G(65, 'gp-gold', 'Gold Reef Gloves', '🧤', 3), G(120, 'gp-kicks', 'Kasi Kicks', '👟', 3)] },
+  { id: 'wc', kind: 'sa', name: 'Western Cape: Mountains & Oceans', short: 'Western Cape', flag: '🏔️', len: 300, board: '#C9E6F0',
+    blurb: 'Table Mountain to Cape Point, the Winelands, whales and the Garden Route.', start: 'Cape Town',
+    stops: [S(4, 'Table Mountain', '🏔️'), S(40, 'Boulders Beach penguins', '🐧'), S(62, 'Cape Point', '🧭'), S(110, 'Stellenbosch'), S(130, 'Franschhoek'),
+      S(180, 'Hermanus', '🐋'), S(220, 'Cape Agulhas', '📍'), S(250, 'Swellendam'), S(275, 'Cango Caves', '🦇'), S(300, 'Knysna Heads', '🌊')],
+    gear: [G(20, 'wc-cap', 'Cape Doctor Cap', '🧢', 2), G(90, 'wc-vest', 'Two Oceans Vest', '🎽', 3), G(160, 'wc-shades', 'Whale-Watch Shades', '🕶️', 3), G(240, 'wc-shoes', 'Garden Route Trail Shoes', '👟', 4)] },
+  { id: 'kzn', kind: 'sa', name: 'KwaZulu-Natal: Comrades Country', short: 'KwaZulu-Natal', flag: '🌊', len: 260, board: '#BFE7DE',
+    blurb: 'Run the Comrades road from Durban to Pietermaritzburg, then up to the Drakensberg.', start: 'Durban',
+    stops: [S(3, 'Golden Mile', '🏖️'), S(18, 'Pinetown'), S(30, 'Fields Hill'), S(45, 'Drummond · halfway', '🏅'), S(62, 'Inchanga'), S(90, 'Pietermaritzburg', '🏁'),
+      S(115, 'Howick Falls', '💧'), S(130, 'Mandela Capture Site', '✊'), S(200, 'Bergville'), S(260, 'Drakensberg Amphitheatre', '⛰️')],
+    gear: [G(10, 'kzn-band', 'Bunny Chow Bandana', '🍛', 2), G(55, 'kzn-legs', 'Comrades Calf Guards', '🦵', 3), G(150, 'kzn-shield', 'Shield of Ubuntu', '🛡️', 4), G(230, 'kzn-boots', 'Berg Boots', '🥾', 4)] },
+  { id: 'ec', kind: 'sa', name: 'Eastern Cape: Elephants & the Wild Coast', short: 'Eastern Cape', flag: '🐘', len: 280, board: '#D3ECC2',
+    blurb: 'From Gqeberha past Addo\'s elephants all the way to Hole in the Wall.', start: 'Gqeberha',
+    stops: [S(5, 'Donkin Reserve', '🗼'), S(55, 'Addo Elephant Park', '🐘'), S(110, 'Makhanda'), S(150, 'Port Alfred'), S(200, 'East London'), S(245, 'Mthatha'),
+      S(270, 'Coffee Bay'), S(280, 'Hole in the Wall', '🕳️')],
+    gear: [G(30, 'ec-hat', 'Bushveld Bucket Hat', '👒', 2), G(120, 'ec-tusk', 'Tusk Armour', '🦣', 3), G(230, 'ec-shoes', 'Wild Coast Sandals', '🩴', 4)] },
+  { id: 'lp', kind: 'sa', name: 'Limpopo: Baobabs & the Great North', short: 'Limpopo', flag: '🌳', len: 260, board: '#E4E9B6',
+    blurb: 'Polokwane over Magoebaskloof to the baobabs and Mapungubwe.', start: 'Polokwane',
+    stops: [S(55, 'Haenertsburg'), S(70, 'Magoebaskloof', '🌲'), S(95, 'Tzaneen'), S(120, 'Modjadjiskloof · Sunland Baobab', '🌳'), S(175, 'Louis Trichardt'),
+      S(215, 'Musina'), S(260, 'Mapungubwe', '🦏')],
+    gear: [G(25, 'lp-cap', 'Mopane Cap', '🧢', 2), G(110, 'lp-shield', 'Baobab Bark Shield', '🛡️', 3), G(200, 'lp-shoes', 'Rain Queen Runners', '👟', 4)] },
+  { id: 'nw', kind: 'sa', name: 'North West: Platinum & Pilanesberg', short: 'North West', flag: '🦁', len: 220, board: '#EDE3B8',
+    blurb: 'Hartbeespoort to Sun City and the Pilanesberg, then west to Mahikeng.', start: 'Hartbeespoort',
+    stops: [S(5, 'Hartbeespoort Dam', '🌉'), S(45, 'Rustenburg'), S(80, 'Sun City', '☀️'), S(95, 'Pilanesberg', '🦁'), S(145, 'Zeerust'), S(180, 'Mahikeng'),
+      S(220, 'Lichtenburg')],
+    gear: [G(20, 'nw-band', 'Platinum Sweatband', '💍', 2), G(100, 'nw-mane', 'Lion Mane Hood', '🦁', 3), G(190, 'nw-shoes', 'Savanna Sprinters', '👟', 4)] },
+  { id: 'fs', kind: 'sa', name: 'Free State: Sandstone & Sky', short: 'Free State', flag: '🌾', len: 220, board: '#F2E2B5',
+    blurb: 'Bloemfontein to the cherry town of Ficksburg and the golden cliffs of Golden Gate.', start: 'Bloemfontein',
+    stops: [S(4, 'Naval Hill', '🦒'), S(65, 'Thaba Nchu'), S(130, 'Ladybrand'), S(160, 'Ficksburg', '🍒'), S(200, 'Clarens'), S(220, 'Golden Gate Highlands', '🏜️')],
+    gear: [G(30, 'fs-hat', 'Wheatfield Hat', '👒', 2), G(120, 'fs-cherry', 'Cherry Charm', '🍒', 3), G(190, 'fs-shoes', 'Sandstone Striders', '👟', 4)] },
+  { id: 'nc', kind: 'sa', name: 'Northern Cape: Big Hole to Flower Land', short: 'Northern Cape', flag: '🌸', len: 300, board: '#F3DDC6',
+    blurb: 'Kimberley\'s Big Hole, the Orange River, Augrabies Falls and Namaqualand\'s flowers.', start: 'Kimberley',
+    stops: [S(3, 'The Big Hole', '💎'), S(105, 'Douglas'), S(190, 'Upington'), S(230, 'Augrabies Falls', '💦'), S(265, 'Pofadder'), S(300, 'Springbok · Namaqualand flowers', '🌸')],
+    gear: [G(40, 'nc-gem', 'Diamond Dust Gloves', '💎', 3), G(150, 'nc-cap', 'Kalahari Cap', '🧢', 3), G(250, 'nc-shoes', 'Desert Dune Shoes', '👟', 4)] },
+
+  /* ---------------- RUN THE WORLD (opens after 3 provinces) ---------------- */
+  { id: 'gr', kind: 'world', name: 'Greece: The Original Marathon', short: 'Greece', flag: '🇬🇷', len: 240, board: '#CFE3F5',
+    blurb: 'Run Pheidippides\' road from Marathon to Athens, then on to Ancient Olympia.', start: 'Marathon',
+    stops: [S(2, 'Marathon Tomb', '⚱️'), S(20, 'Pikermi'), S(42.2, 'Panathenaic Stadium', '🏟️'), S(45, 'Acropolis', '🏛️'), S(100, 'Corinth Canal', '🛶'), S(240, 'Ancient Olympia', '🔥')],
+    gear: [G(15, 'gr-wreath', 'Olive Wreath', '🌿', 3), G(120, 'gr-sandals', 'Sandals of Pheidippides', '🩴', 4), G(200, 'gr-shield', 'Spartan Shield', '🛡️', 5)] },
+  { id: 'ke', kind: 'world', name: 'Kenya: Home of Champions', short: 'Kenya', flag: '🇰🇪', len: 260, board: '#E6E6B6',
+    blurb: 'Up the Rift Valley from Nairobi to Iten, where champions train.', start: 'Nairobi',
+    stops: [S(90, 'Lake Naivasha', '🦩'), S(160, 'Nakuru'), S(230, 'Eldoret'), S(255, 'Iten · Home of Champions', '🏃'), S(260, 'Kerio Valley view', '🏞️')],
+    gear: [G(30, 'ke-band', 'Rift Valley Headband', '🎽', 3), G(140, 'ke-spikes', 'Champion Spikes', '👟', 4), G(220, 'ke-cape', 'Maasai Shuka Cape', '🧣', 5)] },
+  { id: 'jp', kind: 'world', name: 'Japan: Ekiden Express', short: 'Japan', flag: '🇯🇵', len: 280, board: '#F5DCE3',
+    blurb: 'Tokyo to Hakone like the Ekiden relay, past Mount Fuji to Kyoto.', start: 'Tokyo',
+    stops: [S(5, 'Shibuya Crossing', '🚦'), S(30, 'Yokohama'), S(100, 'Hakone', '♨️'), S(130, 'Mount Fuji', '🗻'), S(250, 'Kyoto · Fushimi Inari', '⛩️'), S(280, 'Nara deer park', '🦌')],
+    gear: [G(20, 'jp-hachi', 'Hachimaki Headband', '🎌', 3), G(110, 'jp-sash', 'Ekiden Sash', '🎗️', 4), G(220, 'jp-shoes', 'Bullet Train Shoes', '🚄', 5)] },
+  { id: 'uk', kind: 'world', name: 'United Kingdom: Bridges & Stones', short: 'United Kingdom', flag: '🇬🇧', len: 240, board: '#D6E9D2',
+    blurb: 'Tower Bridge to Windsor, Stonehenge, Bath and the Cotswolds.', start: 'London',
+    stops: [S(2, 'Tower Bridge', '🌉'), S(6, 'Big Ben', '🕰️'), S(40, 'Windsor Castle', '🏰'), S(130, 'Stonehenge', '🪨'), S(170, 'Bath', '🛁'), S(210, 'Cotswolds'), S(240, 'Oxford', '🎓')],
+    gear: [G(20, 'uk-brolly', 'Umbrella of Drizzle', '☂️', 3), G(110, 'uk-mac', 'Rain Mac of Plenty', '🧥', 4), G(200, 'uk-crown', 'Crown Jewel Cap', '👑', 5)] },
+  { id: 'us', kind: 'world', name: 'USA: Boston to New York', short: 'USA', flag: '🇺🇸', len: 360, board: '#DCDDF3',
+    blurb: 'Start in Hopkinton like the Boston Marathon and finish in Central Park.', start: 'Hopkinton',
+    stops: [S(32, 'Heartbreak Hill', '💔'), S(42.2, 'Boylston Street finish', '🦄'), S(120, 'Providence'), S(250, 'New Haven'), S(345, 'Brooklyn Bridge', '🌉'), S(360, 'Central Park', '🗽')],
+    gear: [G(25, 'us-cap', 'Unicorn Cap', '🦄', 3), G(150, 'us-jacket', 'Big Apple Jacket', '🍎', 4), G(300, 'us-shoes', 'Five Borough Sneakers', '👟', 5)] },
+  { id: 'au', kind: 'world', name: 'Australia: Harbour to the MCG', short: 'Australia', flag: '🇦🇺', len: 300, board: '#F4E1C6',
+    blurb: 'Sydney\'s Opera House, the Blue Mountains, Canberra and Melbourne.', start: 'Sydney',
+    stops: [S(2, 'Opera House', '🎭'), S(10, 'Bondi Beach', '🏄'), S(90, 'Blue Mountains · Three Sisters', '⛰️'), S(200, 'Canberra'), S(260, 'Snowy Mountains', '🏔️'), S(300, 'Melbourne · MCG', '🏟️')],
+    gear: [G(30, 'au-hat', 'Corked Bush Hat', '🤠', 3), G(150, 'au-tail', 'Kangaroo Bounce Boots', '🦘', 4), G(250, 'au-shades', 'Outback Shades', '🕶️', 5)] }
 ];
-const GEAR = [
-  { km: 3, id: 'band', name: 'Sweatband of Swiftness', p: 1, ic: '🎽', img: 'art/gear-band.webp' },
-  { km: 12, id: 'socks', name: 'Socks of Comfort', p: 1, ic: '🧦', img: 'art/gear-socks.webp' },
-  { km: 25, id: 'gloves', name: 'Gloves of Grip', p: 2, ic: '🧤' },
-  { km: 38, id: 'cap', name: 'Cap of Cool', p: 2, ic: '🧢' },
-  { km: 50, id: 'shades', name: 'Shades of Sunshine', p: 2, ic: '🕶️' },
-  { km: 64, id: 'belt', name: 'Bottle Belt of Hydration', p: 3, ic: '🥤' },
-  { km: 77, id: 'knees', name: 'Knee Guards of Bounce', p: 3, ic: '🦵', img: 'art/gear-knees.webp' },
-  { km: 95, id: 'shoes', name: 'Shoes of Spring', p: 4, ic: '👟' },
-  { km: 115, id: 'shield', name: 'Shield of Second Wind', p: 4, ic: '🛡️' },
-  { km: 135, id: 'cape', name: 'Cape of Tailwind', p: 5, ic: '🦸' },
-  { km: 155, id: 'helmet', name: 'Helmet of Hills', p: 5, ic: '⛑️' },
-  { km: 180, id: 'mail', name: 'Golden Medal Mail', p: 6, ic: '🥇' }
+const WORLD_BY_ID = Object.fromEntries(WORLDS.map(w => [w.id, w]));
+const WORLD_UNLOCK = 3;   /* South African provinces to finish before the world opens */
+
+/* ===== CHARACTERS (art/char-*.webp) ===== */
+const CHARS = [
+  { id: 'pip', name: 'Pip', who: 'The original', img: 'art/char-pip.webp' },
+  { id: 'zippy', name: 'Zippy', who: 'Pip\'s sister', img: 'art/char-zippy.webp' },
+  { id: 'mama', name: 'Mama Tempo', who: 'Pip\'s mom', img: 'art/char-mama.webp' },
+  { id: 'papa', name: 'Papa Pacer', who: 'Pip\'s dad', img: 'art/char-papa.webp' },
+  { id: 'gogo', name: 'Gogo Gazelle', who: 'Pip\'s granny', img: 'art/char-gogo.webp' },
+  { id: 'oupa', name: 'Oupa Oomph', who: 'Pip\'s grandpa', img: 'art/char-oupa.webp' }
 ];
+const CHAR_BY_ID = Object.fromEntries(CHARS.map(c => [c.id, c]));
+/* titles: how far your passport has taken you */
+const titleOf = (sa, world) => world >= WORLDS.filter(w => w.kind === 'world').length ? '🌍 World Traveller'
+  : world >= 1 ? '✈️ Globetrotter' : sa >= 9 ? '🌈 Rainbow Nation Rambler' : sa >= WORLD_UNLOCK ? '🇿🇦 SA Roadrunner' : sa >= 1 ? '🧭 Province Hopper' : doneIds().includes('isles') ? '🏝️ Isles Champion' : '🏝️ Isles Explorer';
 const EXAMPLES = [
   { name: 'Speedy Thandi', club: 'Example Harriers', km: 164.5, gear: 10 },
   { name: 'Pieter V.', club: 'Example Harriers', km: 121, gear: 9 },
   { name: 'Lerato', club: 'Sunrise Joggers', km: 88.2, gear: 7 },
-  { name: 'Coach Sam', club: 'Sunrise Joggers', km: 47, gear: 4 },
   { name: 'Nomsa M.', club: '', km: 19.5, gear: 2 }
 ];
 
@@ -251,151 +367,223 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const r1 = n => Math.round(n * 10) / 10;
 const fmtKm = n => String(Math.round(n * 10) / 10);
-const readTime = raw => { const v = String(raw || '').trim().replace(/[hms ]+/g, ':').replace(/:+$/, ''); if (/^\d+(\.\d+)?$/.test(v)) return Math.round(+v * 60) || null; const p = v.split(':').map(Number); if (p.some(n => isNaN(n) || n < 0)) return null; const s = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : null; return s > 0 ? s : null; };
 const fmtT = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.round(s % 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
-const EFF = { easy: 'easy', steady: 'steady', hard: 'hard', race: 'race' };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
 const KEY = 'trp-quest';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
 const save = () => { try { if (Q) Q.seen = r1(Q.runs.reduce((a, r) => a + r.km, 0)); localStorage.setItem(KEY, JSON.stringify(Q)); } catch (e) {} };
 let Q = load();
-if (Q && !Q.key) { Q.key = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); save(); }   // runners from before keys existed
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+if (Q && !Q.key) { Q.key = newKey(); save(); }
+/* the journey: which map you're on (jr.map) and the total km when you started it (jr.start).
+   Runners from before maps existed are on the Isles from km 0. */
+if (Q && !Q.jr) { Q.jr = { map: 'isles', start: 0, done: [] }; Q.char = Q.char || 'pip'; save(); }
 
 const total = () => r1((Q ? Q.runs : []).reduce((a, r) => a + r.km, 0));
-const gearAt = km => GEAR.filter(g => km >= g.km);           // armour stays yours after lap 1
-const power = km => gearAt(km).reduce((a, g) => a + g.p, 0);
-const lap = km => Math.floor(km / ROAD) + 1;
-const pos = km => { const p = km % ROAD; return km > 0 && p === 0 ? ROAD : p; };
-const townsSeen = km => km >= ROAD ? TOWNS.length : TOWNS.filter(t => km >= t.km).length;
+const cur = () => WORLD_BY_ID[Q && Q.jr ? Q.jr.map : 'isles'] || WORLDS[0];
+const onMap = () => Q ? Math.max(0, Math.min(cur().len, r1(total() - Q.jr.start))) : 0;
+const finished = () => !!Q && total() - Q.jr.start >= cur().len;
+const doneIds = () => Q ? Q.jr.done.map(d => d.map) : [];
+const countKind = k => new Set(doneIds().filter(id => WORLD_BY_ID[id] && WORLD_BY_ID[id].kind === k)).size;
+const stampsAll = () => { const s = []; Q && Q.jr.done.forEach(d => { const w = WORLD_BY_ID[d.map]; if (w) w.stops.filter(x => x.lm).forEach(x => s.push({ w, x })); }); if (Q) cur().stops.filter(x => x.lm && onMap() >= x.km).forEach(x => s.push({ w: cur(), x })); return s; };
+const gearCount = () => Q ? Q.jr.done.reduce((a, d) => a + ((WORLD_BY_ID[d.map] || {}).gear || []).length, 0) + cur().gear.filter(g => onMap() >= g.km).length : 0;
+const charImg = () => (CHAR_BY_ID[Q && Q.char] || CHARS[0]).img;
 
-/* ---------- map ---------- */
+/* ---------- map: a winding road drawn to fit the screen (portrait on phones) ---------- */
 const SVGNS = 'http://www.w3.org/2000/svg';
-const ROUTE = 'M 70 640 C 260 690, 470 600, 680 640 S 960 620, 915 520 S 640 450, 470 490 S 110 500, 120 395 S 360 300, 560 335 S 935 335, 900 235 S 650 160, 470 190 S 150 205, 165 110 S 420 40, 600 70 S 860 120, 905 70';
-const map = $('map');
-map.innerHTML = `
-  <defs><pattern id="sea" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 q15 -8 30 0 t30 0" fill="none" stroke="#7FD6CB" stroke-width="3"/></pattern></defs>
-  <rect width="1000" height="720" fill="#9BE3DA"/>
-  <rect class="wave" x="-30" width="1060" height="720" fill="url(#sea)"/>
-  <path d="${ROUTE}" fill="none" stroke="#0F2236" stroke-width="96" stroke-linecap="round" stroke-dasharray="300 70" opacity=".9"/>
-  <path d="${ROUTE}" fill="none" stroke="#FFE9A8" stroke-width="88" stroke-linecap="round" stroke-dasharray="300 70"/>
-  <path d="${ROUTE}" fill="none" stroke="#B8E986" stroke-width="58" stroke-linecap="round" stroke-dasharray="300 70" opacity=".9"/>
-  <path id="road" d="${ROUTE}" fill="none" stroke="#0F2236" stroke-width="14" stroke-linecap="round"/>
-  <path d="${ROUTE}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12"/>
-  <path id="done" d="${ROUTE}" fill="none" stroke="#FF5C8A" stroke-width="8" stroke-linecap="round"/>
-  <g id="pins"></g><g id="runner"></g>`;
-const road = $('road'), L = road.getTotalLength();
-const at = km => road.getPointAtLength(L * Math.max(0, Math.min(ROAD, km)) / ROAD);
-const castle = (x, y, big) => `<g transform="translate(${x} ${y}) scale(${big ? 1.5 : 1})"><path d="M-14 8v-18h6v6h5v-6h6v6h5v-6h6v18z" fill="#FFD23F" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/><path d="M-3 8v-7h6v7" fill="#0F2236"/>${big ? '<path d="M0 -10v-14l12 5-12 5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2"/>' : ''}</g>`;
+let LAY = null;
+const layout = () => {
+  const w = $('map-wrap').clientWidth || 360, tall = w < 640, W = tall ? 600 : 1000;
+  const stops = cur().stops.length + cur().gear.length;
+  const rows = tall ? Math.max(5, Math.min(8, Math.ceil(stops / 2.2))) : Math.max(3, Math.min(5, Math.ceil(stops / 4)));
+  const gap = tall ? 128 : 136, padX = gap / 2 + 52, top = 70, H = top + (rows - 1) * gap + 80;
+  let d = '', x0 = padX, x1 = W - padX;
+  for (let r = 0; r < rows; r++) {
+    const y = H - 60 - r * gap, ltr = r % 2 === 0, a = ltr ? x0 : x1, b = ltr ? x1 : x0, wob = (r % 2 ? -1 : 1) * 16;
+    if (r === 0) d += `M ${a} ${y}`;
+    d += ` C ${a + (b - a) * 0.33} ${y - wob}, ${a + (b - a) * 0.66} ${y + wob}, ${b} ${y}`;
+    if (r < rows - 1) d += ` A ${gap / 2} ${gap / 2} 0 0 ${ltr ? 0 : 1} ${b} ${y - gap}`;
+  }
+  return { W, H, d, tall, rows, gap };
+};
+const castle = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 8v-18h6v6h5v-6h6v6h5v-6h6v18z" fill="#FFD23F" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/><path d="M-3 8v-7h6v7" fill="#0F2236"/><path d="M0 -10v-14l12 5-12 5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2"/></g>`;
 const house = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-12 8v-12l12-10 12 10v12z" fill="#FFD23F" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/><rect x="-3" y="0" width="6" height="8" fill="#0F2236"/></g>`;
+const drawMap = () => {
+  const M = cur(), L0 = layout(); LAY = L0;
+  const map = $('map'); map.setAttribute('viewBox', `0 0 ${L0.W} ${L0.H}`);
+  /* soft "clay" look: a raised road with a shadow, like the Playground art */
+  const deco = [];
+  for (let i = 0; i < (L0.tall ? 10 : 14); i++) { const x = ((i * 397) % (L0.W - 80)) + 40, y = ((i * 211) % (L0.H - 80)) + 40; deco.push(`<circle cx="${x}" cy="${y}" r="${8 + (i % 3) * 4}" fill="#fff" opacity=".35"/>`); }
+  map.innerHTML = `
+   <defs>
+    <filter id="clay" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="3" flood-color="#0F2236" flood-opacity=".35"/></filter>
+    <pattern id="sea" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 q15 -8 30 0 t30 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/></pattern>
+   </defs>
+   <rect width="${L0.W}" height="${L0.H}" fill="${M.board || '#BDEBD9'}"/>
+   ${M.kind === 'isles' ? `<rect class="wave" x="-30" width="${L0.W + 60}" height="${L0.H}" fill="url(#sea)"/>` : deco.join('')}
+   <g filter="url(#clay)">
+    <path d="${L0.d}" fill="none" stroke="#0F2236" stroke-width="${L0.tall ? 78 : 84}" stroke-linecap="round"/>
+    <path d="${L0.d}" fill="none" stroke="#FFD23F" stroke-width="${L0.tall ? 70 : 76}" stroke-linecap="round"/>
+    <path d="${L0.d}" fill="none" stroke="#9BDB76" stroke-width="${L0.tall ? 44 : 50}" stroke-linecap="round"/>
+   </g>
+   <path id="road" d="${L0.d}" fill="none" stroke="#0F2236" stroke-width="18" stroke-linecap="round"/>
+   <path d="${L0.d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 12"/>
+   <path id="done" d="${L0.d}" fill="none" stroke="#FF5C8A" stroke-width="10" stroke-linecap="round"/>
+   <g id="pins"></g><g id="runner"></g>`;
+  drawPins();
+};
 const drawPins = () => {
-  const km = total(), here = pos(km), lapsDone = km >= ROAD;
+  const M = cur(), road = $('road'); if (!road) return;
+  const L = road.getTotalLength(), at = km => road.getPointAtLength(L * Math.max(0, Math.min(M.len, km)) / M.len);
+  const here = onMap(), fs = LAY.tall ? 22 : 21;
   let h = '';
-  const s = at(0); h += `<g transform="translate(${s.x} ${s.y})"><circle r="16" fill="#fff" stroke="#0F2236" stroke-width="3"/><text y="7" text-anchor="middle" font-size="18">🏁</text></g><text class="lbl" x="${s.x - 40}" y="${s.y + 50}" style="font-size:20px">Shoelace Bay</text>`;
-  GEAR.forEach(g => {
-    const p = at(g.km), got = km >= g.km;
-    h += `<g transform="translate(${p.x} ${p.y})"><rect x="-13" y="-13" width="26" height="26" rx="7" transform="rotate(45)" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="6" text-anchor="middle" font-size="15">${got ? '✓' : ''}</text><title>${esc(g.name)} · km ${g.km}</title></g>`;
+  const s = at(0);
+  h += `<g transform="translate(${s.x} ${s.y})"><circle r="17" fill="#fff" stroke="#0F2236" stroke-width="3"/><text y="7" text-anchor="middle" font-size="18">🏁</text></g>`;
+  h += `<text class="lbl" x="${s.x - 26}" y="${s.y + 50}" style="font-size:${fs - 2}px">${esc(M.start || 'Start')}</text>`;
+  M.gear.forEach(g => {
+    const p = at(g.km), got = here >= g.km;
+    h += `<g transform="translate(${p.x} ${p.y})"><rect x="-12" y="-12" width="24" height="24" rx="6" transform="rotate(45)" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="6" text-anchor="middle" font-size="14">${got ? '✓' : ''}</text><title>${esc(g.name)} · km ${g.km}</title></g>`;
   });
-  TOWNS.forEach((t, i) => {
-    const p = at(t.km), big = t.km === 100 || t.km === ROAD, up = t.lab ? t.lab === 'up' : i % 2 === 0, tx = p.x + (t.dx || 0);
-    h += `<g class="town">${big ? castle(p.x, p.y - 4, true) : house(p.x, p.y - 2)}<text x="${Math.max(10, Math.min(990, tx))}" y="${p.y + (up ? -26 : 44) + (big && up ? -14 : 0)}" text-anchor="${t.anchor || (p.x < 120 ? 'start' : p.x > 880 ? 'end' : 'middle')}">${esc(t.name)}</text><title>${esc(t.name)} · km ${t.km}</title></g>`;
+  /* labels sit above or below the road, never off the board */
+  let flip = 0;
+  M.stops.forEach((t, i) => {
+    const p = at(t.km), last = t.km >= M.len, got = here >= t.km;
+    const up = flip++ % 2 === 0, ty = p.y + (up ? -34 : 50);
+    const anchor = p.x < LAY.W * 0.2 ? 'start' : p.x > LAY.W * 0.8 ? 'end' : 'middle';
+    const tx = anchor === 'start' ? Math.max(8, p.x - 20) : anchor === 'end' ? Math.min(LAY.W - 8, p.x + 20) : p.x;
+    const icon = last ? castle(p.x, p.y - 4, 1.5) : t.lm
+      ? `<g transform="translate(${p.x} ${p.y})"><circle r="19" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="8" text-anchor="middle" font-size="20" class="${got ? '' : 'twinkle'}">${t.lm}</text></g>`
+      : house(p.x, p.y - 2);
+    const name = t.name.length > (LAY.tall ? 22 : 30) ? t.name.split(' · ')[0] : t.name;
+    h += `<g>${icon}<text class="lbl${t.lm ? ' lm' : ''}${got ? ' done' : ''}" x="${tx}" y="${ty}" text-anchor="${anchor}" style="font-size:${fs}px">${esc(name)}</text><title>${esc(t.name)} · km ${t.km}</title></g>`;
   });
   $('pins').innerHTML = h;
   const done = $('done');
-  done.style.strokeDasharray = L; done.style.strokeDashoffset = L - L * (lapsDone && here === ROAD ? 1 : here) / ROAD;
+  done.style.strokeDasharray = L; done.style.strokeDashoffset = L - L * here / M.len;
   const p = at(here);
-  $('runner').innerHTML = `<ellipse cy="30" rx="20" ry="5" fill="#0F2236" opacity=".2"/><g class="pip-hop"><image href="art/pip.webp" x="-34" y="-40" width="68" height="68"/></g>`;
+  $('runner').innerHTML = `<ellipse cy="26" rx="22" ry="6" fill="#0F2236" opacity=".25"/><g class="hop"><image href="${charImg()}" x="-38" y="-52" width="76" height="76"/></g>`;
   $('runner').style.transform = `translate(${p.x}px, ${p.y}px)`;
-  const w = $('map-wrap'); if (w.scrollWidth > w.clientWidth) w.scrollLeft = Math.max(0, p.x / 1000 * w.scrollWidth - w.clientWidth / 2);
-  $('lap-note').textContent = Q ? 'You: lap ' + lap(km) + (lap(km) > 1 ? ' (armour kept from lap 1)' : '') : '';
 };
-
-/* ---------- avatar ---------- */
-const drawAvatar = () => {
-  const has = new Set(gearAt(total()).map(g => g.id));
-  const on = id => has.has(id);
-  $('avatar').innerHTML = `
-   <ellipse cx="80" cy="192" rx="48" ry="6" fill="#0F2236" opacity=".15"/>
-   ${on('cape') ? '<path d="M58 70 L30 160 Q80 150 108 150 L102 70z" fill="#FF5C8A" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/>' : ''}
-   <path d="M70 118 L56 150 L44 176" fill="none" stroke="#0F2236" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M90 118 L104 146 L126 160" fill="none" stroke="#0F2236" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-   ${on('knees') ? '<circle cx="56" cy="150" r="8" fill="#FF5C8A" stroke="#0F2236" stroke-width="3"/><circle cx="104" cy="146" r="8" fill="#FF5C8A" stroke="#0F2236" stroke-width="3"/>' : ''}
-   ${on('socks') ? '<path d="M46 170l-4 8M122 156l7 6" stroke="#fff" stroke-width="12" stroke-linecap="round"/>' : ''}
-   <path d="M34 180h20l4 6H34z" fill="${on('shoes') ? '#FF5C8A' : '#3D4F63'}" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/>
-   <path d="M122 158l16 6-2 7-17-6z" fill="${on('shoes') ? '#FF5C8A' : '#3D4F63'}" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/>
-   ${on('shoes') ? '<path d="M38 188l3 5 3-5 3 5 3-5" fill="none" stroke="#0F2236" stroke-width="2"/>' : ''}
-   <rect x="58" y="64" width="44" height="60" rx="18" fill="${on('mail') ? '#FFD23F' : '#2EC4B6'}" stroke="#0F2236" stroke-width="4"/>
-   ${on('mail') ? '<path d="M66 80h28M66 92h28M66 104h28" stroke="#B88A00" stroke-width="3"/><circle cx="80" cy="96" r="7" fill="#fff" stroke="#0F2236" stroke-width="3"/>' : ''}
-   ${on('belt') ? '<rect x="56" y="108" width="48" height="8" rx="3" fill="#0F2236"/><rect x="96" y="100" width="10" height="18" rx="3" fill="#2EC4B6" stroke="#0F2236" stroke-width="2.5"/>' : ''}
-   <path d="M62 78 L40 100 L52 116" fill="none" stroke="#0F2236" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M98 78 L120 92 L132 74" fill="none" stroke="#0F2236" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-   ${on('gloves') ? '<circle cx="52" cy="117" r="7" fill="#FFD23F" stroke="#0F2236" stroke-width="3"/><circle cx="132" cy="73" r="7" fill="#FFD23F" stroke="#0F2236" stroke-width="3"/>' : ''}
-   ${on('shield') ? '<path d="M28 96 q14-8 26 0 v14 q-2 14-13 20 q-11-6-13-20z" fill="#fff" stroke="#0F2236" stroke-width="3" stroke-linejoin="round"/><path d="M41 100v24M32 108h18" stroke="#FF5C8A" stroke-width="4"/>' : ''}
-   <circle cx="80" cy="40" r="22" fill="#FFE0C2" stroke="#0F2236" stroke-width="4"/>
-   <circle cx="73" cy="40" r="2.6" fill="#0F2236"/><circle cx="88" cy="40" r="2.6" fill="#0F2236"/>
-   <path d="M73 50q7 6 14 0" fill="none" stroke="#0F2236" stroke-width="3" stroke-linecap="round"/>
-   ${on('shades') ? '<path d="M64 37h32" stroke="#0F2236" stroke-width="3"/><rect x="65" y="34" width="13" height="10" rx="4" fill="#0F2236"/><rect x="82" y="34" width="13" height="10" rx="4" fill="#0F2236"/>' : ''}
-   ${on('band') && !on('helmet') ? '<path d="M59 30q21-8 42 0" fill="none" stroke="#FF5C8A" stroke-width="7" stroke-linecap="round"/>' : ''}
-   ${on('helmet') ? '<path d="M56 34 q2-26 24-26 q22 0 24 26z" fill="#FFD23F" stroke="#0F2236" stroke-width="4" stroke-linejoin="round"/><path d="M80 8v26" stroke="#FF5C8A" stroke-width="4"/>' : on('cap') ? '<path d="M58 30 q2-20 22-20 q20 0 22 20z" fill="#2EC4B6" stroke="#0F2236" stroke-width="4" stroke-linejoin="round"/><path d="M98 28h20" stroke="#0F2236" stroke-width="5" stroke-linecap="round"/>' : ''}`;
-};
+let lastTall = null;
+window.addEventListener('resize', () => { const t = ($('map-wrap').clientWidth || 360) < 640; if (t !== lastTall) { lastTall = t; drawMap(); } });
 
 /* ---------- panels ---------- */
 const drawMe = () => {
   $('start').hidden = !!Q; $('me').hidden = !Q;
   $('me-h').textContent = 'Create your runner'; $('s-go').textContent = 'Start my quest'; $('s-cancel').hidden = true; $('danger').hidden = true;
-  $('log-form').querySelectorAll('input,button').forEach(x => { x.disabled = !Q; });
-  if (!Q) return;
-  const km = total(), here = pos(km);
+  const M = cur();
+  $('map-h').textContent = M.flag + ' ' + M.name;
+  $('map-sub').textContent = M.kind === 'isles' ? 'Level 1 · ' + M.len + ' km' : (M.kind === 'sa' ? 'Run South Africa' : 'Run the World') + ' · ' + M.len + ' km · ' + M.stops.filter(s => s.lm).length + ' landmark stamps';
+  $('pass-open').hidden = !Q;
+  if (!Q) { $('km-note').textContent = ''; return; }
+  const km = total(), here = onMap(), sa = countKind('sa'), world = countKind('world');
+  const ch = CHAR_BY_ID[Q.char] || CHARS[0];
+  $('me-img').src = ch.img; $('me-img').alt = ch.name;
   $('me-name').textContent = Q.name;
-  $('me-club').textContent = Q.club || 'No club';
+  $('me-club').textContent = (Q.club || 'No club') + ' · running as ' + ch.name;
+  $('me-title').textContent = titleOf(sa, world);
+  $('kit').innerHTML = M.gear.filter(g => here >= g.km).map(g => `<span title="${esc(g.name)}">${g.ic}</span>`).join('');
   $('st-km').textContent = fmtKm(km);
-  $('st-power').textContent = power(km);
-  $('st-pos').textContent = fmtKm(km === 0 ? 0 : here);
-  $('st-pos2').textContent = 'km of 200 · lap ' + lap(km);
-  $('st-towns').textContent = townsSeen(km) + '/14';
-  const lapStart = km - (km > 0 && km % ROAD === 0 ? ROAD : km % ROAD);
-  const stops = TOWNS.map(t => ({ km: lapStart + t.km, label: t.name, kind: 'town' }))
-    .concat(GEAR.filter(g => km < g.km).map(g => ({ km: g.km, label: g.name, kind: 'gear' })))
-    .filter(s => s.km > km).sort((a, b) => a.km - b.km);
-  const nx = stops[0] || { km: lapStart + ROAD * 2, label: 'Playground Palace', kind: 'town' };
-  const prev = Math.max(lapStart, ...TOWNS.map(t => lapStart + t.km).concat(GEAR.map(g => g.km)).filter(k => k <= km));
-  $('next').firstChild.textContent = (nx.kind === 'gear' ? '🛡️ Next armour: ' : '🏠 Next town: ') + nx.label + ' in ' + fmtKm(nx.km - km) + ' km';
-  $('next-bar').style.width = Math.max(3, Math.min(100, (km - prev) / Math.max(0.1, nx.km - prev) * 100)) + '%';
+  $('st-pos').textContent = fmtKm(here);
+  $('st-pos2').textContent = 'km of ' + M.len + ' on this map';
+  $('st-stamps').textContent = stampsAll().length;
+  $('st-maps').textContent = Q.jr.done.length;
+  $('km-note').textContent = 'You: ' + fmtKm(here) + ' of ' + M.len + ' km';
+  const stops = M.stops.map(t => ({ km: t.km, label: t.name, kind: t.lm ? 'lm' : 'town' })).concat(M.gear.map(g => ({ km: g.km, label: g.name, kind: 'gear' }))).filter(s => s.km > here).sort((a, b) => a.km - b.km);
+  const nx = stops[0];
+  if (!nx || finished()) { $('next').firstChild.textContent = '🎉 Map finished! Pick your next map in your passport.'; $('next-bar').style.width = '100%'; }
+  else {
+    const prev = Math.max(0, ...M.stops.map(t => t.km).concat(M.gear.map(g => g.km)).filter(k => k <= here));
+    $('next').firstChild.textContent = (nx.kind === 'gear' ? '🛡️ Next armour: ' : nx.kind === 'lm' ? '📍 Next stamp: ' : '🏠 Next town: ') + nx.label + ' in ' + fmtKm(nx.km - here) + ' km';
+    $('next-bar').style.width = Math.max(3, Math.min(100, (here - prev) / Math.max(0.1, nx.km - prev) * 100)) + '%';
+  }
+  /* finished the map: the stamp and a button to the passport */
+  const f = $('finish');
+  if (finished()) {
+    const lm = M.stops.filter(s => s.lm).map(s => s.lm).join(' ');
+    const over = r1(total() - Q.jr.start - M.len);
+    f.innerHTML = `<h3>🎉 You finished ${esc(M.short)}!</h3><p style="margin:0 0 10px;font-weight:700">Stamps collected: ${lm}${over > 0 ? `. Your extra ${fmtKm(over)} km come with you to the next map.` : '.'}</p><button type="button" class="btn dark" data-go="pick">🛂 Choose my next map</button>`;
+    f.hidden = false;
+  } else f.hidden = true;
+};
+const drawPass = () => {
+  const card = $('pass-card');
+  if (!Q) { card.hidden = true; return; }
+  card.hidden = false;
+  const sa = countKind('sa'), world = countKind('world'), open = sa >= WORLD_UNLOCK;
+  $('pass-sub').textContent = titleOf(sa, world) + ' · ' + stampsAll().length + ' stamps · ' + (Q.jr.done.length ? Q.jr.done.length + (Q.jr.done.length === 1 ? ' map' : ' maps') + ' finished' : 'finish the Isles to open South Africa');
+  const got = new Set(stampsAll().map(s => s.w.id + '|' + s.x.name));
+  const shown = cur().stops.filter(x => x.lm).map(x => ({ w: cur(), x })).concat(stampsAll().filter(s => s.w !== cur()));
+  $('stamps').innerHTML = shown.map(s => `<span class="stamp ${got.has(s.w.id + '|' + s.x.name) ? 'got' : 'off'}" title="${esc(s.x.name)} (${esc(s.w.short)})">${s.x.lm}</span>`).join('');
+  const isleDone = doneIds().includes('isles');
+  const btn = w => {
+    const isNow = w.id === cur().id && !finished(), wasDone = doneIds().includes(w.id);
+    const locked = !finished() || (w.kind === 'sa' && !isleDone) || (w.kind === 'world' && !open) || w.kind === 'isles' && false;
+    const note = isNow ? 'You are here' : wasDone ? '✓ Done · run it again' : w.kind === 'world' && !open ? '🔒 ' + (WORLD_UNLOCK - sa) + ' more province' + (WORLD_UNLOCK - sa === 1 ? '' : 's') : w.len + ' km · ' + w.stops.filter(s => s.lm).length + ' stamps';
+    return `<button type="button" class="mapbtn${isNow ? ' now' : wasDone ? ' done' : ''}" data-map="${w.id}"${locked || isNow ? ' disabled' : ''}><span class="f">${w.flag}</span>${esc(w.short)}<small>${note}</small></button>`;
+  };
+  $('picker').innerHTML = `
+    ${finished() ? '<p class="pick-h" style="color:var(--pk-d)">Where to next? Tap a map.</p>' : '<p class="muted" style="margin:14px 0 0">Finish this map to pick your next one.</p>'}
+    <p class="pick-h">🇿🇦 Run South Africa</p><div class="maps">${WORLDS.filter(w => w.kind === 'sa').map(btn).join('')}</div>
+    <p class="pick-h">🌍 Run the World ${open ? '' : '<small class="muted">(opens after ' + WORLD_UNLOCK + ' provinces)</small>'}</p><div class="maps">${WORLDS.filter(w => w.kind === 'world').map(btn).join('')}</div>
+    <p class="pick-h">🏝️ Back to the start</p><div class="maps">${btn(WORLDS[0])}</div>`;
 };
 const drawGear = () => {
-  const km = total();
-  /* new 3D art where we have it (art/), emoji for pieces still to be drawn */
-  const pic = g => g.img ? `<img class="ic3d" src="${g.img}" alt="" width="72" height="72" loading="lazy">` : `<span class="ic">${g.ic}</span>`;
-  $('gear').innerHTML = GEAR.map(g => km >= g.km
-    ? `<div class="got">${pic(g)}${esc(g.name)}<br>+${g.p} power</div>`
-    : `<div class="locked"><span style="display:block;filter:grayscale(1);opacity:.45">${pic(g)}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
+  const M = cur(), here = onMap();
+  $('gear-h').textContent = 'Armour: ' + M.short;
+  $('gear').innerHTML = M.gear.map(g => here >= g.km
+    ? `<div class="got"><span class="ic">${g.ic}</span>${esc(g.name)}<br>+${g.p} power</div>`
+    : `<div class="locked"><span class="ic" style="filter:grayscale(1);opacity:.45">${g.ic}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
 };
 const drawRuns = () => {
   const list = Q ? Q.runs.map((r, i) => ({ ...r, i })).sort((a, b) => b.d.localeCompare(a.d) || b.i - a.i).slice(0, 8) : [];
-  $('runs').innerHTML = list.length ? list.map(r => `<li><span>${esc(new Date(r.d + 'T00:00:00').toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }))} · <b>${fmtKm(r.km)} km</b>${r.t ? ' in ' + fmtT(r.t) : ''}${r.e ? ' · ' + EFF[r.e] : ''}</span><button type="button" data-del="${r.i}" aria-label="Remove ${fmtKm(r.km)} km run">remove</button></li>`).join('')
-    : (Q ? '<li class="muted" style="border-style:dashed">No runs yet. Log your first one above!</li>' : '');
+  $('runs').innerHTML = list.length ? list.map(r => `<li><span>${esc(new Date(r.d + 'T00:00:00').toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }))} · <b>${fmtKm(r.km)} km</b>${r.t ? ' in ' + fmtT(r.t) : ''}${r.e ? ' · ' + esc(r.e) : ''}</span><button type="button" data-del="${r.i}" aria-label="Remove ${fmtKm(r.km)} km run">remove</button></li>`).join('')
+    : (Q ? '<li class="muted" style="border-style:dashed">No runs yet. Log your first one in your Diary!</li>' : '');
 };
-const drawAll = () => { drawPins(); drawAvatar(); drawMe(); drawGear(); drawRuns(); };
+const drawChars = () => {
+  const pick = $('chars').dataset.v || (Q && Q.char) || 'pip';
+  $('chars').innerHTML = CHARS.map(c => `<button type="button" data-ch="${c.id}" aria-pressed="${c.id === pick}"><img src="${c.img}" alt="" width="72" height="72">${esc(c.name)}<small>${esc(c.who)}</small></button>`).join('');
+  $('chars').dataset.v = pick;
+};
+const drawAll = () => { drawMap(); drawMe(); drawPass(); drawGear(); drawRuns(); drawChars(); lastTall = LAY && LAY.tall; };
 
 /* ---------- toasts ---------- */
 const toast = (t, ms = 4200) => { const box = $('toasts'), el = document.createElement('div'); el.className = 'toast'; el.textContent = t; box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove(); setTimeout(() => el.remove(), ms); };
+/* what happened between a and b total km, on the current map */
 const celebrate = (a, b) => {
-  const msgs = [];
-  GEAR.forEach(g => { if (a < g.km && b >= g.km) msgs.push(`${g.ic} You found the ${g.name}! +${g.p} power`); });
-  for (let l = Math.floor(a / ROAD); l <= Math.floor(b / ROAD); l++) TOWNS.forEach(t => { const k = l * ROAD + t.km; if (a < k && b >= k) msgs.push(t.km === ROAD ? `👑 You reached Playground Palace! Lap ${l + 2} starts now.` : `🏠 Welcome to ${t.name}!`); });
+  const M = cur(), s0 = Q.jr.start, A = a - s0, B = b - s0, msgs = [];
+  M.gear.forEach(g => { if (A < g.km && B >= g.km) msgs.push(`${g.ic} You found the ${g.name}! +${g.p} power`); });
+  M.stops.forEach(t => { if (A < t.km && B >= t.km) msgs.push(t.km >= M.len ? `🎉 You finished ${M.short}! Pick your next map in your passport.` : t.lm ? `${t.lm} Stamp collected: ${t.name}!` : `🏠 Welcome to ${t.name}!`); });
   msgs.slice(-3).forEach((m, i) => setTimeout(() => toast(m), i * 700));
-  if (!msgs.length) toast(`🏃 +${fmtKm(b - a)} km. Keep going!`, 2600);
+  if (!msgs.length && b > a) toast(`🏃 +${fmtKm(b - a)} km. Keep going!`, 2600);
 };
+
+/* ---------- choose the next map ---------- */
+const goMap = id => {
+  const w = WORLD_BY_ID[id]; if (!w || !finished()) return;
+  Q.jr.done.push({ map: cur().id, at: today() });
+  Q.jr = { ...Q.jr, map: id, start: r1(Q.jr.start + cur().len) };
+  save(); drawAll(); sync();
+  toast(`${w.flag} Off to ${w.short}! ${w.stops.filter(s => s.lm).length} stamps to collect.`);
+  $('map-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (total() - Q.jr.start > 0) setTimeout(() => celebrate(Q.jr.start, total()), 900);
+};
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-map]'); if (m && !m.disabled) { goMap(m.dataset.map); return; }
+  const g = e.target.closest('[data-go="pick"],#pass-open'); if (g) { $('pass-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const c = e.target.closest('[data-ch]'); if (c) { $('chars').dataset.v = c.dataset.ch; drawChars(); }
+});
 
 /* ---------- sync with leaderboard ---------- */
 const sync = async () => {
   if (!QUEST_URL || !Q) return;
   const km = total();
   try {
-    await fetch(QUEST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', id: Q.id, key: Q.key, name: Q.name, club: Q.club || '', km, gear: gearAt(km).length, runs: Q.runs.length }) });
+    await fetch(QUEST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', id: Q.id, key: Q.key, name: Q.name, club: Q.club || '', km, gear: gearCount(), runs: Q.runs.length }) });
     loadBoard();
   } catch (e) { /* offline: the next save catches up */ }
 };
-let board = [], example = false;
+let board = [], example = false, approved = [];
 const loadBoard = async () => {
   example = !QUEST_URL;
   if (QUEST_URL) {
@@ -404,66 +592,45 @@ const loadBoard = async () => {
   } else board = EXAMPLES.slice();
   drawBoard();
 };
+/* approved clubs (same list as the race pacer), so the club box suggests them as you type */
+const loadGroups = async () => { try { const r = await fetch(GROUPS_URL + '?race=__groups'); const j = await r.json(); approved = Array.isArray(j.groups) ? j.groups : []; drawBoard(); } catch (e) {} };
 const drawBoard = () => {
   let rows = board.slice();
-  if (Q && !rows.some(r => r.id === Q.id)) rows.push({ id: Q.id, name: Q.name, club: Q.club || '', km: total(), gear: gearAt(total()).length, me: true });
+  if (Q && !rows.some(r => r.id === Q.id)) rows.push({ id: Q.id, name: Q.name, club: Q.club || '', km: total(), gear: gearCount(), me: true });
   const clubs = [...new Set(rows.map(r => r.club).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const sel = $('lb-club'), cur = sel.value;
-  sel.innerHTML = '<option value="">All clubs</option>' + clubs.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
-  $('club-list').innerHTML = clubs.map(c => `<option value="${esc(c)}">`).join('');
-  if (cur) rows = rows.filter(r => r.club === cur);
+  const sel = $('lb-club'), curC = sel.value;
+  sel.innerHTML = '<option value="">All clubs</option>' + clubs.map(c => `<option${c === curC ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  $('club-list').innerHTML = [...new Set(approved.concat(clubs))].sort((a, b) => a.localeCompare(b)).map(c => `<option value="${esc(c)}">`).join('');
+  if (curC) rows = rows.filter(r => r.club === curC);
   rows.sort((a, b) => b.km - a.km);
   $('lb-body').innerHTML = rows.length ? rows.map((r, i) => {
     const mine = Q && (r.id === Q.id || r.me);
-    return `<tr class="${mine ? 'mine' : ''}"><td>${i + 1}</td><td>${esc(r.name)}${mine ? ' (you)' : ''}${example && !mine ? '<span class="ex">Example</span>' : ''}</td><td>${esc(r.club || '–')}</td><td class="n">${fmtKm(+r.km || 0)}</td><td class="n">${+r.gear || 0}/12</td></tr>`;
+    return `<tr class="${mine ? 'mine' : ''}"><td>${i + 1}</td><td>${esc(r.name)}${mine ? ' (you)' : ''}${example && !mine ? '<span class="ex">Example</span>' : ''}</td><td>${esc(r.club || '–')}</td><td class="n">${fmtKm(+r.km || 0)}</td><td class="n">${+r.gear || 0}</td></tr>`;
   }).join('') : '<tr><td colspan="5">Nobody from this club yet. Be the first!</td></tr>';
-  $('lb-note').textContent = example ? 'These are example runners so you can see how it works. The live leaderboard is switching on soon.' : 'Ranked by total kilometres. Updates every time someone logs a run.';
+  $('lb-note').textContent = example ? 'These are example runners so you can see how it works.' : 'Ranked by total kilometres. Armour = pieces collected on every map so far.';
 };
 $('lb-club').addEventListener('change', drawBoard);
 $('lb-refresh').addEventListener('click', loadBoard);
 
 /* ---------- start / edit ---------- */
-const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 const uid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 $('start-form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('s-name').value.trim().replace(/^[=+\-@]+/, ''), club = $('s-club').value.trim().replace(/^[=+\-@]+/, '');
+  const name = $('s-name').value.trim().replace(/^[=+\-@]+/, ''), club = $('s-club').value.trim().replace(/^[=+\-@]+/, ''), ch = $('chars').dataset.v || 'pip';
   if (name.length < 2) { $('s-msg').textContent = 'Give your runner a name (at least 2 letters).'; return; }
-  Q = Q ? { ...Q, name, club } : { id: uid(), key: newKey(), name, club, runs: [], started: today() };
-  const isNew = !Q.runs.length && !load();
+  const isNew = !Q;
+  Q = Q ? { ...Q, name, club, char: ch } : { id: uid(), key: newKey(), name, club, char: ch, runs: [], started: today(), jr: { map: 'isles', start: 0, done: [] } };
   save(); drawAll(); drawBoard(); sync();
-  toast(isNew ? `🏁 ${name} sets off from Shoelace Bay. Good luck!` : 'Your runner is updated.');
+  toast(isNew ? `🏁 ${CHAR_BY_ID[ch].name} and ${name} set off from Shoelace Bay. Good luck!` : 'Your runner is updated.');
 });
-$('edit').addEventListener('click', () => { $('s-name').value = Q.name; $('s-club').value = Q.club || ''; $('me').hidden = true; $('start').hidden = false; $('me-h').textContent = 'Edit your runner'; $('s-go').textContent = 'Save changes'; $('s-cancel').hidden = false; $('danger').hidden = false; $('s-name').focus(); });
+$('edit').addEventListener('click', () => { $('s-name').value = Q.name; $('s-club').value = Q.club || ''; $('chars').dataset.v = Q.char || 'pip'; drawChars(); $('me').hidden = true; $('start').hidden = false; $('me-h').textContent = 'Edit your runner'; $('s-go').textContent = 'Save changes'; $('s-cancel').hidden = false; $('danger').hidden = false; $('s-name').focus(); });
 $('s-cancel').addEventListener('click', () => { drawMe(); });
 $('s-reset').addEventListener('click', async () => {
-  if (!confirm('Delete your runner, all your logged runs and your leaderboard spot? This cannot be undone.')) return;
+  if (!confirm('Delete your runner, all your logged runs, your passport and your leaderboard spot? This cannot be undone.')) return;
   if (QUEST_URL) { try { await fetch(QUEST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'delete', id: Q.id, key: Q.key }) }); } catch (e) {} }
   try { localStorage.removeItem(KEY); } catch (e) {}
   Q = null; $('s-name').value = ''; $('s-club').value = ''; drawAll(); loadBoard();
   toast('Your runner has been deleted. Create a new one whenever you like.');
-});
-
-/* ---------- log runs ---------- */
-$('l-date').value = today(); $('l-date').max = today();
-$('log-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const msg = $('l-msg'); msg.className = 'msg err';
-  const km = r1(parseFloat(String($('l-km').value).replace(',', '.'))), d = $('l-date').value || today();
-  if (!(km >= 0.5 && km <= 100)) { msg.textContent = 'Enter a distance between 0.5 and 100 km.'; return; }
-  if (d > today()) { msg.textContent = "That date is in the future. Log runs you've already done."; return; }
-  const traw = $('l-time').value.trim(), eff = $('l-eff').value;
-  const t = traw ? readTime(traw) : null;
-  if (traw && !t) { msg.textContent = 'Type your time like 38:20 or 1:05:30, or leave it empty.'; return; }
-  if (t && (t / km < 150 || t / km > 1080)) { msg.textContent = 'That time works out to an unusual pace. Check the distance and time?'; return; }
-  const day = Q.runs.filter(r => r.d === d).reduce((a, r) => a + r.km, 0);
-  if (day + km > 120) { msg.textContent = `That would be more than 120 km on one day (you've logged ${fmtKm(day)} km that day).`; return; }
-  const before = total();
-  const run = { d, km }; if (t) run.t = t; if (eff) run.e = eff;
-  Q.runs.push(run); save();
-  msg.className = 'msg'; msg.textContent = `Logged ${fmtKm(km)} km. Off you go!`;
-  $('l-km').value = ''; $('l-time').value = ''; $('l-eff').value = '';
-  drawAll(); celebrate(before, total()); drawBoard(); sync();
 });
 $('runs').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -471,9 +638,10 @@ $('runs').addEventListener('click', e => {
   Q.runs.splice(+b.dataset.del, 1); save(); drawAll(); drawBoard(); sync();
 });
 
-drawAll(); loadBoard();
+drawAll(); loadBoard(); loadGroups();
 /* runs saved in the Run Diary since the last visit: celebrate them and update the leaderboard */
 if (Q && Q.dirty) { const before = typeof Q.seen === 'number' ? Q.seen : total(); delete Q.dirty; save(); if (total() > before) celebrate(before, total()); sync(); }
+window.TRP_QUEST = { WORLDS, get Q() { return Q; } };
 }
 </script>
 </body>
