@@ -117,6 +117,46 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .badge .medal{width:140px;height:140px;object-fit:contain;transform-origin:50% 8%;animation:swing 2.8s ease-in-out infinite;transition:transform .15s}
 .badge:hover .medal,.badge[aria-pressed=true] .medal{animation:none;transform:scale(1.1) rotate(-6deg)}
 @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.rcard .f-txt small{color:var(--pk-d)}
+.feature.rcard{align-items:center}
+.rcard .r-name{font:700 22px/1.15 'Fredoka',sans-serif;margin:2px 0}
+.rcard .r-line{font-weight:700;font-size:14px;line-height:1.35}
+.rcard .r-line.where{color:var(--slate)}
+.r-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.r-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:12px;line-height:1.3}
+.r-chip svg{width:14px;height:14px;flex:none}
+.rcard.c1{background:#fff}.rcard.c2{background:var(--pk-l)}
+.rcard.c1 small{color:var(--tq-d)}
+.rcal{grid-column:1 / -1;width:100%;max-width:760px;margin:30px auto 0;background:#fff;border:var(--line);border-radius:26px;box-shadow:7px 7px 0 var(--ink);padding:16px;text-align:left}
+.rcal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rcal-top h2{font-size:24px;margin:0;text-align:center;flex:1}
+.rcal-nav{width:42px;height:42px;border:var(--line);border-radius:50%;background:var(--ye);font:800 22px/1 'Nunito',sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.rcal-nav[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.rcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rcal-grid .dow{text-align:center;font-weight:900;font-size:12px;color:var(--slate);padding:2px 0}
+.rcal-grid button{position:relative;min-height:58px;border:2px solid var(--mist);border-radius:12px;background:#fff;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:800 14px 'Nunito',sans-serif;color:var(--ink)}
+.rcal-grid button.has{border-color:var(--ink);background:var(--tq-l)}
+.rcal-grid button.past{opacity:.45}
+.rcal-grid button.today{outline:3px solid var(--pk);outline-offset:1px}
+.rcal-grid button[aria-pressed=true]{background:var(--ye);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.rcal-grid button:not(.has){cursor:default}
+.rcal-ic{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:100%}
+.rcal-ic svg{width:16px;height:16px}
+.rcal-ic em{font-style:normal;font-size:10px;font-weight:900;line-height:16px}
+.rcal-key{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0;font-size:12px;font-weight:800;color:var(--slate)}
+.rcal-key span{display:inline-flex;align-items:center;gap:4px}
+.rcal-key svg{width:16px;height:16px}
+.rcal-day{margin-top:12px}
+.rcal-day h3{font-size:18px;margin:0 0 8px}
+.rcal-race{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--ink);border-radius:16px;margin-bottom:8px;text-decoration:none;color:var(--ink);background:#fff}
+.rcal-race:hover{background:var(--tq-l)}
+.rcal-race > svg{width:30px;height:30px;flex:none}
+.rcal-race b{display:block;font:700 17px 'Fredoka',sans-serif}
+.rcal-race span{display:block;font-size:13px;font-weight:700;color:var(--slate)}
+.rcal-race .r-chips{display:flex}
+.rcal-race .r-chip{display:inline-flex;color:var(--ink)}
+.rcal-race i{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap}
+@media(max-width:600px){.rcal{padding:12px;margin-top:22px}.rcal-grid{gap:3px}.rcal-grid button{min-height:52px;border-radius:9px;font-size:13px}.rcal-ic svg{width:13px;height:13px}.rcal-top h2{font-size:20px}.rcard .r-name{font-size:19px}}
 .pip-hero{display:block;width:150px;height:150px;object-fit:contain;margin:0 0 6px;animation:piprun .7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pip-hero{animation:none}}
 .f-ico.logo{width:72px;height:72px;border-radius:18px;overflow:hidden;background:#fff;font-size:30px}
@@ -569,23 +609,17 @@ body.reading{overflow:hidden}
   <p id="nr-hook">Your next race, paced to the second.</p>
   </div>
   <div class="home-races">
-  <div class="race-trio">
-   <a class="feature" data-link="nextRace" data-slot="0" href="https://pacer.runnersplayground.com/">
-    <span class="f-ico logo" data-logo="0" aria-hidden="true"></span>
-    <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap for your time, splits &amp; plan</em></span>
-    <span class="f-go" aria-hidden="true">→</span>
-   </a>
-   <a class="feature mini" data-slot="1" id="big6w" href="https://pacer.runnersplayground.com/" hidden>
-    <span class="f-ico logo" data-logo="1" aria-hidden="true">🏁</span>
-    <span class="f-txt"><small>Big race · next 6 weeks</small><b class="mini-b" id="b6w-name">–</b><span id="b6w-when"></span></span>
-    <span class="f-go sm" aria-hidden="true">→</span>
-   </a>
-   <a class="feature mini pk" data-slot="2" id="big6m" href="https://pacer.runnersplayground.com/" hidden>
-    <span class="f-ico logo" data-logo="2" aria-hidden="true">🏆</span>
-    <span class="f-txt"><small>Big race · next 6 months</small><b class="mini-b" id="b6m-name">–</b><span id="b6m-when"></span></span>
-    <span class="f-go sm" aria-hidden="true">→</span>
-   </a>
+  <div class="race-trio" id="race-trio">
+   <a class="feature rcard" href="https://pacer.runnersplayground.com/"><span class="f-txt"><small>Next race</small><b>85 South African races</b><span>Loading the race calendar…</span></span><span class="f-go" aria-hidden="true">→</span></a>
   </div>
+  </div>
+  </div>
+  <!-- Race calendar: tap a date to see its races. Icons: smooth ring = road, rocky ring = trail; colour = longest distance -->
+  <div class="rcal" id="rcal" aria-label="Race calendar">
+   <div class="rcal-top"><button type="button" class="rcal-nav" id="rcal-prev" aria-label="Previous month">‹</button><h2 id="rcal-month">Race calendar</h2><button type="button" class="rcal-nav" id="rcal-next" aria-label="Next month">›</button></div>
+   <div class="rcal-grid" id="rcal-grid" role="grid"></div>
+   <div class="rcal-key" id="rcal-key"></div>
+   <div class="rcal-day" id="rcal-day" aria-live="polite"></div>
   </div>
   <p class="home-more"><span class="m">Or tap the menu below to explore.</span><span class="d">Or pick a page from the menu at the top.</span></p>
  </div>
@@ -1804,22 +1838,22 @@ const daysTo = iso => { const d = new Date(iso + 'T00:00:00'), t = new Date(toda
 const nice = iso => { const d = new Date(iso + 'T00:00:00'); return DAY3[d.getDay()] + ' ' + d.getDate() + ' ' + MON3[d.getMonth()]; };
 const toGo = n => n > 1 ? n + ' days to go' : n === 1 ? 'Tomorrow!' : n === 0 ? 'Race day!' : '';
 const longest = r => Math.max(0, ...((r.distances || []).map(d => d.km || 0)));
-const showNext = r => {
-  const n = daysTo(r.date);
-  document.getElementById('nr-name').textContent = r.name + ' · ' + nice(r.date);
-  if (n >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + r.name + ' time in 30 seconds.';
-  document.getElementById('nr-when').textContent = toGo(n) || 'Next race';
-  if (r.id) document.querySelector('.feature[data-link="nextRace"]').href = PACER + encodeURIComponent(r.id);
-};
-const showBig = (key, r) => {
-  const a = document.getElementById(key); if (!r) { a.hidden = true; return; }
-  const n = daysTo(r.date);
-  document.getElementById(key.replace('ig', '') + '-name').textContent = r.name;
-  document.getElementById(key.replace('ig', '') + '-when').textContent = nice(r.date) + ' · ' + (n < 14 ? toGo(n) : n < 60 ? Math.round(n / 7) + ' weeks to go' : Math.round(n / 30.4) + ' months to go');
-  a.href = PACER + encodeURIComponent(r.id); a.hidden = false;
-};
+/* the look of a race: smooth ring = road, rocky ring = trail; colour = distance */
+const DIST_COL = km => km <= 5 ? '#FFD23F' : km <= 10 ? '#8BD46A' : km <= 21.1 ? '#FF5C8A' : km <= 42.2 ? '#2EC4B6' : '#7E5BD6';
+const DIST_KEY = [['Up to 5 km', 5], ['Up to 10 km', 10], ['Up to 21 km', 21.1], ['Up to 42 km', 42.2], ['Ultra (over 42 km)', 50]];
+const isTrail = (r, d) => (d && d.kind === 'trail') || r.kind === 'trail' || (!d && (r.distances || []).every(x => x.kind === 'trail') && (r.distances || []).length > 0);
+const ico = (km, trail, fill) => trail
+  ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 .8l2.2 3 3.6-1.2.2 3.7 3.4 1.6-2.3 2.9 1.9 3.2-3.7.6-.8 3.7-3.3-1.8-3.1 2.1-1.1-3.6-3.7-.3 1.4-3.5L.6 9l3.4-1.6-.4-3.7 3.6.8z" fill="${fill || DIST_COL(km)}" stroke="#0F2236" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+  : `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="${fill || DIST_COL(km)}" stroke="#0F2236" stroke-width="1.8"/></svg>`;
+const kmLabel = d => d.label || (d.km === 42.2 ? 'Marathon' : d.km === 21.1 ? 'Half marathon' : (Math.round(d.km * 10) / 10) + ' km');
+const chips = r => (r.distances || []).slice().sort((a, b) => b.km - a.km).map(d => `<span class="r-chip">${ico(d.km, isTrail(r, d))}${esc(kmLabel(d))}</span>`).join('');
+const PROV = { MP: 'Mpumalanga', GP: 'Gauteng', WC: 'Western Cape', KZN: 'KwaZulu-Natal', EC: 'Eastern Cape', FS: 'Free State', NW: 'North West', NC: 'Northern Cape', LP: 'Limpopo' };
+const townOf = r => { const v = String(r.venue || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); const parts = v.split(/\s*(?:,|→|↔)\s*/).filter(Boolean); return parts.length ? parts[parts.length - 1] : ''; };
+const where = r => [townOf(r), PROV[r.province] || (window.PROVINCES || {})[r.province] || ''].filter(Boolean).join(' · ');
+const when = r => { const n = daysTo(r.date); return nice(r.date) + ' · ' + (n < 14 ? toGo(n) : n < 60 ? Math.round(n / 7) + ' weeks to go' : Math.round(n / 30.4) + ' months to go'); };
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* race logos inside each race banner: art/races/<race-id>.webp if it's there, otherwise a colourful name badge */
-const initials = name => name.replace(/[–-].*$/, '').split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(the|of|and|run|race|road|marathon)$/i.test(w)).slice(0, 3).map(w => w[0].toUpperCase()).join('') || 'RUN';
+const initials = name => name.replace(/[–-].*$/, '').split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(the|of|and|run|race|road|marathon|vw|km)$/i.test(w) && !/^\d/.test(w)).slice(0, 3).map(w => w[0].toUpperCase()).join('') || 'RUN';
 const BADGE_BG = ['var(--tq)', 'var(--ye)', 'var(--pk)'];
 const showLogo = (slot, r) => {
   const box = document.querySelector('[data-logo="' + slot + '"]'); if (!box || !r) return;
@@ -1828,6 +1862,19 @@ const showLogo = (slot, r) => {
   const img = new Image(); img.alt = '';
   img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
   img.src = 'art/races/' + encodeURIComponent(r.id) + '.webp';
+};
+/* the three race banners all read the same: name, date + time to go, town + province, distances */
+const LABELS = ['Next race', 'Big race · next 6 weeks', 'Big race · next 6 months'];
+const showCards = list => {
+  document.getElementById('race-trio').innerHTML = list.map((r, i) => !r ? '' : `
+   <a class="feature rcard c${i}" href="${PACER + encodeURIComponent(r.id)}">
+    <span class="f-ico logo" data-logo="${i}" aria-hidden="true"></span>
+    <span class="f-txt"><small>${i === 0 && daysTo(r.date) <= 1 ? toGo(daysTo(r.date)) : LABELS[i]}</small><b class="r-name">${esc(r.name)}</b>
+     <span class="r-line">${esc(when(r))}</span><span class="r-line where">📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></span>
+    <span class="f-go${i ? ' sm' : ''}" aria-hidden="true">→</span>
+   </a>`).join('');
+  list.forEach((r, i) => showLogo(i, r));
+  if (list[0] && daysTo(list[0].date) >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + list[0].name + ' time in 30 seconds.';
 };
 const pickRaces = () => {
   const up = (window.RACES || []).filter(x => x.date && x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date));
@@ -1843,15 +1890,49 @@ const pickRaces = () => {
     return pick;
   };
   const w6 = bigIn(0, 42);
-  /* 6 months: the most famous race in the window (soonest of those), not already shown */
   const m6 = bigIn(42, 183) || bigIn(0, 183);
-  showNext(first); showBig('big6w', w6); showBig('big6m', m6);
-  [first, w6, m6].forEach((r, i) => showLogo(i, r));
+  showCards([first, w6, m6]);
+  calInit();
 };
-document.getElementById('nr-name').textContent = '85 South African races';
-const sc = document.createElement('script');
-sc.src = 'https://pacer.runnersplayground.com/races-calendar.js'; sc.async = true; sc.onload = pickRaces;
-document.head.appendChild(sc);
+/* ---- race calendar ---- */
+const CAL = { y: 0, m: 0, sel: null, byDate: {} };
+const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const calInit = () => {
+  CAL.byDate = {};
+  (window.RACES || []).forEach(r => { if (r.date) (CAL.byDate[r.date] = CAL.byDate[r.date] || []).push(r); });
+  const dates = Object.keys(CAL.byDate).sort();
+  CAL.min = dates[0] < todayISO ? todayISO.slice(0, 7) : dates[0].slice(0, 7); CAL.max = dates[dates.length - 1].slice(0, 7);
+  const t = new Date(todayISO + 'T00:00:00'); CAL.y = t.getFullYear(); CAL.m = t.getMonth();
+  CAL.sel = dates.find(d => d >= todayISO) || null;
+  document.getElementById('rcal-key').innerHTML = `<span>${ico(10, false, '#fff')}Road</span><span>${ico(10, true, '#fff')}Trail</span>` + DIST_KEY.map(([l, k]) => `<span>${ico(k, false)}${l}</span>`).join('');
+  drawCal();
+};
+const drawCal = () => {
+  const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, n = new Date(CAL.y, CAL.m + 1, 0).getDate(), ym = iso(CAL.y, CAL.m, 1).slice(0, 7);
+  document.getElementById('rcal-month').textContent = MONTHS[CAL.m] + ' ' + CAL.y;
+  document.getElementById('rcal-prev').disabled = ym <= CAL.min; document.getElementById('rcal-next').disabled = ym >= CAL.max;
+  let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span class="dow">${d}</span>`).join('') + '<span></span>'.repeat(lead);
+  for (let d = 1; d <= n; d++) {
+    const k = iso(CAL.y, CAL.m, d), rs = CAL.byDate[k] || [];
+    const icons = rs.slice(0, 3).map(r => ico(longest(r), isTrail(r))).join('') + (rs.length > 3 ? `<em>+${rs.length - 3}</em>` : '');
+    h += `<button type="button" class="${rs.length ? 'has' : ''}${k < todayISO ? ' past' : ''}${k === todayISO ? ' today' : ''}" data-d="${k}" aria-pressed="${k === CAL.sel}" aria-label="${d} ${MONTHS[CAL.m]}${rs.length ? ': ' + rs.length + (rs.length === 1 ? ' race' : ' races') : ''}"${rs.length ? '' : ' tabindex="-1"'}>${d}<span class="rcal-ic">${icons}</span></button>`;
+  }
+  document.getElementById('rcal-grid').innerHTML = h;
+  drawDay();
+};
+const drawDay = () => {
+  const box = document.getElementById('rcal-day'), rs = CAL.byDate[CAL.sel] || [];
+  if (!CAL.sel || !rs.length) { box.innerHTML = '<p class="muted" style="margin:0;font-weight:700">Tap a date with an icon to see its races.</p>'; return; }
+  box.innerHTML = `<h3>${nice(CAL.sel)}${CAL.sel >= todayISO ? ' · ' + (toGo(daysTo(CAL.sel)) || '') : ' · done'}</h3>` + rs.map(r => `
+    <a class="rcal-race" href="${PACER + encodeURIComponent(r.id)}">${ico(longest(r), isTrail(r))}<div><b>${esc(r.name)}</b><span>📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></div><i>Pace it →</i></a>`).join('');
+};
+document.getElementById('rcal-grid').addEventListener('click', e => { const b = e.target.closest('button.has'); if (!b) return; CAL.sel = b.dataset.d; drawCal(); });
+document.getElementById('rcal-prev').addEventListener('click', () => { CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } drawCal(); });
+document.getElementById('rcal-next').addEventListener('click', () => { CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } drawCal(); });
+/* races.js (races with a detailed course, e.g. Westvaal) first, then the SA calendar */
+const loadScript = src => new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+loadScript('https://pacer.runnersplayground.com/races.js').then(() => loadScript('https://pacer.runnersplayground.com/races-calendar.js')).then(pickRaces);
 }
 </script>
 <script>
