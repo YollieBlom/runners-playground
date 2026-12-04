@@ -545,7 +545,12 @@ const ended = () => plan && (isProg() ? today() > build(plan).end : !isFit() && 
 const PROG_KEY = 'trp-tp-prog';
 const pendingProg = () => { try { const v = sessionStorage.getItem(PROG_KEY); return PROGS[v] ? v : null; } catch (e) { return null; } };
 let progSetup = null;                       /* showing the setup form for a Tips-page plan */
-window.addEventListener('trp-prog', () => { progSetup = pendingProg(); fitSetup = false; draw(); });
+window.addEventListener('trp-prog', () => {
+  let v = null; try { v = sessionStorage.getItem(PROG_KEY); } catch (e) {}
+  if (v === 'fit') { try { sessionStorage.removeItem(PROG_KEY); } catch (e) {} progSetup = null; fitSetup = true; }
+  else { progSetup = pendingProg(); fitSetup = false; }
+  draw();
+});
 const shortDay = s => `<span class="tp-d"><b>${DAY[dow(s)]}</b><small>${toD(s).getUTCDate()} ${MON[toD(s).getUTCMonth()]}</small></span>`;
 const startBtns = (raceLabel) => `<div class="tp-btns"><a class="btn dark" href="${PACER}">${raceLabel}</a><button type="button" class="btn" data-tp="fit">💪 Keep fit plan</button></div>`;
 

@@ -81,6 +81,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .me-pic{position:relative;width:120px;height:120px}
 .me-pic img{width:120px;height:120px;object-fit:contain}
 .kit{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.kit span img{width:26px;height:26px;object-fit:contain}
 .kit span{font-size:18px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:var(--ye);border:2px solid var(--ink);border-radius:9px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .stats div{background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px}
@@ -257,7 +258,7 @@ const GROUPS_URL = "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1_Ydehn
      gear:  [km, id, name, emoji, power]
    ===================================================================== */
 const S = (km, name, lm) => lm ? { km, name, lm } : { km, name };
-const G = (km, id, name, ic, p) => ({ km, id, name, ic, p });
+const G = (km, id, name, ic, p, img) => ({ km, id, name, ic, p, img });
 const WORLDS = [
   { id: 'isles', kind: 'isles', name: 'The Playground Isles', short: 'Playground Isles', flag: '🏝️', len: 200,
     blurb: 'Where every runner starts: 14 tiny towns, 12 pieces of armour and Playground Palace at the end.',
@@ -265,9 +266,9 @@ const WORLDS = [
     stops: [S(8, 'Sockington'), S(18, 'Puddle Hop'), S(30, 'Pancake Pass'), S(42.2, 'Marathon Meadows'), S(55, 'Gel Pack Grove'), S(68, 'Bananaville'),
       S(82, 'Huff & Puff Hill'), S(92, 'Splash Lagoon'), S(100, 'Century Castle', '🏰'), S(120, 'Tailwind Towers'), S(140, 'Second Wind Springs'), S(160, 'Cadence Cove'),
       S(180, 'Medal Mountain'), S(200, 'Playground Palace', '👑')],
-    gear: [G(3, 'band', 'Sweatband of Swiftness', '🎽', 1), G(12, 'socks', 'Socks of Comfort', '🧦', 1), G(25, 'gloves', 'Gloves of Grip', '🧤', 2), G(38, 'cap', 'Cap of Cool', '🧢', 2),
-      G(50, 'shades', 'Shades of Sunshine', '🕶️', 2), G(64, 'belt', 'Bottle Belt of Hydration', '🥤', 3), G(77, 'knees', 'Knee Guards of Bounce', '🦵', 3), G(95, 'shoes', 'Shoes of Spring', '👟', 4),
-      G(115, 'shield', 'Shield of Second Wind', '🛡️', 4), G(135, 'cape', 'Cape of Tailwind', '🦸', 5), G(155, 'helmet', 'Helmet of Hills', '⛑️', 5), G(180, 'mail', 'Golden Medal Mail', '🥇', 6)] },
+    gear: [G(3, 'band', 'Sweatband of Swiftness', '🎽', 1, 'art/gear-band.webp'), G(12, 'socks', 'Socks of Comfort', '🧦', 1, 'art/gear-socks.webp'), G(25, 'gloves', 'Gloves of Grip', '🧤', 2, 'art/gear-gloves.webp'), G(38, 'cap', 'Cap of Cool', '🧢', 2, 'art/gear-cap.webp'),
+      G(50, 'shades', 'Shades of Sunshine', '🕶️', 2, 'art/gear-shades.webp'), G(64, 'belt', 'Bottle Belt of Hydration', '🥤', 3, 'art/gear-belt.webp'), G(77, 'knees', 'Knee Guards of Bounce', '🦵', 3, 'art/gear-knees.webp'), G(95, 'shoes', 'Shoes of Spring', '👟', 4, 'art/gear-shoes.webp'),
+      G(115, 'shield', 'Shield of Second Wind', '🛡️', 4, 'art/gear-shield.webp'), G(135, 'cape', 'Cape of Tailwind', '🦸', 5, 'art/gear-cape.webp'), G(155, 'helmet', 'Helmet of Hills', '⛑️', 5, 'art/gear-helmet.webp'), G(180, 'mail', 'Golden Medal Mail', '🥇', 6, 'art/gear-mail.webp')] },
 
   /* ---------------- RUN SOUTH AFRICA ---------------- */
   { id: 'mp', kind: 'sa', name: 'Mpumalanga: Panorama & Lowveld', short: 'Mpumalanga', flag: '🌄', len: 220, board: '#CDEBB4',
@@ -482,7 +483,7 @@ const drawMe = () => {
   $('me-name').textContent = Q.name;
   $('me-club').textContent = (Q.club || 'No club') + ' · running as ' + ch.name;
   $('me-title').textContent = titleOf(sa, world);
-  $('kit').innerHTML = M.gear.filter(g => here >= g.km).map(g => `<span title="${esc(g.name)}">${g.ic}</span>`).join('');
+  $('kit').innerHTML = M.gear.filter(g => here >= g.km).map(g => `<span title="${esc(g.name)}">${g.img ? `<img src="${g.img}" alt="" width="26" height="26">` : g.ic}</span>`).join('');
   $('st-km').textContent = fmtKm(km);
   $('st-pos').textContent = fmtKm(here);
   $('st-pos2').textContent = 'km of ' + M.len + ' on this map';
@@ -531,9 +532,10 @@ const drawPass = () => {
 const drawGear = () => {
   const M = cur(), here = onMap();
   $('gear-h').textContent = 'Armour: ' + M.short;
+  const pic = g => g.img ? `<img class="ic3d" src="${g.img}" alt="" width="72" height="72" loading="lazy">` : `<span class="ic">${g.ic}</span>`;
   $('gear').innerHTML = M.gear.map(g => here >= g.km
-    ? `<div class="got"><span class="ic">${g.ic}</span>${esc(g.name)}<br>+${g.p} power</div>`
-    : `<div class="locked"><span class="ic" style="filter:grayscale(1);opacity:.45">${g.ic}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
+    ? `<div class="got">${pic(g)}${esc(g.name)}<br>+${g.p} power</div>`
+    : `<div class="locked"><span style="display:block;filter:grayscale(1);opacity:.45">${pic(g)}</span>${esc(g.name)}<br>at km ${g.km}</div>`).join('');
 };
 const drawRuns = () => {
   const list = Q ? Q.runs.map((r, i) => ({ ...r, i })).sort((a, b) => b.d.localeCompare(a.d) || b.i - a.i).slice(0, 8) : [];

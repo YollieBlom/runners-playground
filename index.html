@@ -117,6 +117,14 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .badge .medal{width:140px;height:140px;object-fit:contain;transform-origin:50% 8%;animation:swing 2.8s ease-in-out infinite;transition:transform .15s}
 .badge:hover .medal,.badge[aria-pressed=true] .medal{animation:none;transform:scale(1.1) rotate(-6deg)}
 @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.pip-hero{display:block;width:150px;height:150px;object-fit:contain;margin:0 0 6px;animation:piprun .7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pip-hero{animation:none}}
+.f-ico.logo{width:72px;height:72px;border-radius:18px;overflow:hidden;background:#fff;font-size:30px}
+.f-ico.logo img{width:86%;height:86%;object-fit:contain}
+.f-ico.logo .rf-badge{width:58px;height:58px;border-width:2px;box-shadow:inset -4px -5px 0 rgba(15,34,54,.18)}
+.f-ico.logo .rf-badge b{font-size:18px}.f-ico.logo .rf-badge small{font-size:8px;margin-top:1px}
+.feature.mini .f-ico.logo{width:58px;height:58px}
+.feature.mini .f-ico.logo .rf-badge{width:46px;height:46px}.feature.mini .f-ico.logo .rf-badge b{font-size:15px}
 .race-frame{position:relative;width:184px;margin:0 0 18px;padding:10px 10px 8px;background:var(--ye);border:var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-3deg);text-align:center}
 .race-frame .tape{position:absolute;width:54px;height:18px;background:var(--pk);border:2px solid var(--ink);border-radius:4px;opacity:.95}
 .race-frame .t1{top:-10px;left:-14px;transform:rotate(-28deg)}
@@ -147,26 +155,25 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
  .hero .wrap.home{display:grid !important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;column-gap:56px;text-align:left !important}
  .hero .wrap.home p{margin-left:0 !important}
  .home-races{display:flex;flex-direction:column;align-items:center}
- .home-races .race-frame{margin:0 0 22px}
  .home-more{grid-column:1 / -1;text-align:center}
 }
 @media(max-width:900px){.home-races{width:100%}}
 @media(max-width:600px){
  .hero .wrap.home{justify-content:flex-start;min-height:0;padding-top:22px;padding-bottom:26px}
+ .pip-hero{width:96px;height:96px;margin:0}
  .home .race-frame{position:absolute;top:16px;right:18px;width:120px;padding:6px 6px 7px;border-radius:16px;margin:0;z-index:1}
  .home > .home-races{position:static}
  .rf-pic{height:78px;border-radius:10px}
  .rf-badge{width:66px;height:66px}.rf-badge b{font-size:20px}.rf-badge small{font-size:9px}
  .race-frame figcaption,.rf-dots{display:none}
  .race-frame .tape{width:38px;height:13px}
- .home .pill{max-width:calc(100% - 140px)}
  .hero h1{font-size:40px;margin:14px 0 12px}
  .hero p{font-size:17px;margin-bottom:18px}
  .race-trio{gap:12px}
  .feature{padding:14px 16px;gap:12px}
  .f-txt b{font-size:24px}
  .f-tap{display:none}
- .f-ico.pip,.f-ico.pip img{width:62px;height:62px}
+ .f-ico.logo{width:60px;height:60px}.f-ico.logo .rf-badge{width:50px;height:50px}.feature.mini .f-ico.logo{width:50px;height:50px}.feature.mini .f-ico.logo .rf-badge{width:42px;height:42px}
  .home-more{display:none}
 }
 }
@@ -273,7 +280,7 @@ details.card .body{padding:0 26px 26px}
 .tool-hero:hover{transform:translate(-2px,-2px)}
 .calc-or{font-weight:800;margin:0 0 12px}
 /* quest teaser on the Play page */
-.quest-card{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border:var(--line);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--ink);text-decoration:none;color:var(--ink)}
+.quest-card{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border:var(--line);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--ink);text-decoration:none;color:var(--ink)}
 .quest-card svg{width:100%;height:auto;border:var(--line);border-radius:18px}
 .quest-card:hover{transform:translate(-2px,-2px)}
 @media(max-width:620px){.quest-card{grid-template-columns:1fr}}
@@ -377,6 +384,12 @@ footer a{color:#fff}
 .plan-peek{margin-top:12px}
 .plan-peek summary{cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .plan-peek .weeks{margin:10px 0 0}
+.quest-pic{width:100%;max-width:360px;height:auto;display:block;filter:drop-shadow(6px 8px 0 rgba(15,34,54,.25))}
+.d-play{display:flex;gap:12px;align-items:center;margin-top:16px;padding:12px 14px;background:var(--tq-l);border:2px solid var(--ink);border-radius:18px}
+.d-play img{width:64px;height:64px;object-fit:contain;flex:none}
+.d-play b{display:block;font:700 18px 'Fredoka',sans-serif}
+.d-play span{display:block;font-size:14px;font-weight:600}
+.d-play-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 .d-hi{margin:4px 0 0;font-weight:800;color:var(--tq-d)}
 @media(max-width:600px){.log th:nth-child(4),.log td:nth-child(4){display:none}}
 /* ---------- pages + bottom bar ---------- */
@@ -550,32 +563,25 @@ body.reading{overflow:hidden}
   <div class="blob" style="bottom:-40px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--ye)" aria-hidden="true"></div>
   <div class="blob" style="top:7%;right:7%;width:54px;height:54px;border-radius:18px;background:var(--pk);transform:rotate(14deg)" aria-hidden="true"></div>
   <div class="home-text">
+  <img class="pip-hero" src="art/pip.webp" alt="Pip, the Playground runner" width="150" height="150">
   <span class="pill" style="background:var(--ye)" id="hello">Howzit, runner!</span>
   <h1>Run. Play.<br><mark>Brag about it.</mark></h1>
   <p id="nr-hook">Your next race, paced to the second.</p>
   </div>
   <div class="home-races">
-  <!-- Race logo in a fun frame. Logos: drop art/races/<race-id>.webp (e.g. art/races/elands.webp) into the repo;
-        races without a logo get a colourful name badge instead. Cycles through the three races below. -->
-   <figure class="race-frame" id="race-frame" aria-live="polite">
-    <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
-    <div class="rf-pic" id="rf-pic"><span class="rf-badge"><b>85</b><small>SA races</small></span></div>
-    <figcaption id="rf-cap">Race logos</figcaption>
-    <div class="rf-dots" id="rf-dots" aria-hidden="true"></div>
-   </figure>
   <div class="race-trio">
    <a class="feature" data-link="nextRace" data-slot="0" href="https://pacer.runnersplayground.com/">
-    <span class="f-ico pip" aria-hidden="true"><img src="art/pip.webp" alt="" width="76" height="76"></span>
+    <span class="f-ico logo" data-logo="0" aria-hidden="true"></span>
     <span class="f-txt"><small id="nr-when">Next race</small><b>Race Pacer</b><span id="nr-name">Plan your splits</span><em class="f-tap">Tap for your time, splits &amp; plan</em></span>
     <span class="f-go" aria-hidden="true">→</span>
    </a>
    <a class="feature mini" data-slot="1" id="big6w" href="https://pacer.runnersplayground.com/" hidden>
-    <span class="f-ico" aria-hidden="true">🏁</span>
+    <span class="f-ico logo" data-logo="1" aria-hidden="true">🏁</span>
     <span class="f-txt"><small>Big race · next 6 weeks</small><b class="mini-b" id="b6w-name">–</b><span id="b6w-when"></span></span>
     <span class="f-go sm" aria-hidden="true">→</span>
    </a>
    <a class="feature mini pk" data-slot="2" id="big6m" href="https://pacer.runnersplayground.com/" hidden>
-    <span class="f-ico" aria-hidden="true">🏆</span>
+    <span class="f-ico logo" data-logo="2" aria-hidden="true">🏆</span>
     <span class="f-txt"><small>Big race · next 6 months</small><b class="mini-b" id="b6m-name">–</b><span id="b6m-when"></span></span>
     <span class="f-go sm" aria-hidden="true">→</span>
    </a>
@@ -732,6 +738,13 @@ body.reading{overflow:hidden}
     <div class="key"><span><i style="background:#FF5C8A"></i>Actual pace</span><span><i style="background:#0B7A70"></i>Effort pace (heat-adjusted)</span></div>
     <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Date</th><th>Km</th><th>Pace</th><th>Weather</th><th>Heat</th><th>Effort</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden">Delete</span></th></tr></thead><tbody id="d-rows"></tbody></table></div>
     <p id="d-empty" style="font-weight:700">No runs yet. Add one above and tap "Save to my diary".</p>
+    <div class="d-play" id="d-play">
+     <img src="art/char-pip.webp" alt="" width="64" height="64" id="d-play-img">
+     <div><b>Playground Quest</b><span id="d-play-msg">Your diary runs move your runner across the map.</span>
+      <div class="d-play-btns"><button type="button" class="mini" id="d-play-add" hidden style="background:var(--ye)"></button><a class="btn dark" href="quest.html" style="min-height:42px;padding:8px 18px;font-size:15px">🎮 Go play</a></div>
+      <p class="status" id="d-play-note" aria-live="polite" style="margin:6px 0 0"></p>
+     </div>
+    </div>
    </div>
   </div>
 
@@ -760,7 +773,7 @@ body.reading{overflow:hidden}
 <section id="quest" class="band" style="background:var(--ye)">
  <div class="wrap">
   <a class="quest-card" href="quest.html">
-   <svg viewBox="0 0 220 140" aria-hidden="true"><rect width="220" height="140" rx="18" fill="#9BE3DA"/><path d="M20 112 C70 130 110 92 150 104 S210 96 196 58 S120 30 90 50 S30 50 40 24" fill="none" stroke="#FFE9A8" stroke-width="26" stroke-linecap="round"/><path d="M20 112 C70 130 110 92 150 104 S210 96 196 58 S120 30 90 50 S30 50 40 24" fill="none" stroke="#0F2236" stroke-width="5" stroke-linecap="round"/><path d="M20 112 C70 130 110 92 150 104" fill="none" stroke="#FF5C8A" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="104" r="12" fill="#FF5C8A" stroke="#0F2236" stroke-width="3"/><path d="M32 30v-12h4v4h3v-4h4v4h3v-4h4v12z" fill="#FFD23F" stroke="#0F2236" stroke-width="2.5"/><rect x="94" y="94" width="12" height="12" rx="3" transform="rotate(45 100 100)" fill="#fff" stroke="#0F2236" stroke-width="2.5"/><rect x="172" y="60" width="12" height="12" rx="3" transform="rotate(45 178 66)" fill="#FF5C8A" stroke="#0F2236" stroke-width="2.5"/></svg>
+   <img class="quest-pic" src="art/quest-board.webp" alt="Playground Quest board: Pip on a winding road to the castle" width="800" height="519" loading="lazy">
    <div>
     <span class="eyebrow" style="color:var(--ink)">New game</span>
     <h2 style="margin:4px 0 8px">Playground Quest</h2>
@@ -1008,7 +1021,8 @@ $('badge-list').addEventListener('click', e => {
 /* plans */
 const PLANS = [
   ['Beginner', 'var(--tq-l)', 'Couch to 5K', '8 weeks · 3 runs a week', ['Weeks 1–2: 1 min run / 2 min walk, x8','Weeks 3–4: 3 min run / 2 min walk, x5','Weeks 5–6: 5 min run / 1 min walk, x4','Week 7: run 10 min, walk 1, run 10 min','Week 8: run 25–30 min, then your first 5K!'], 'c25k'],
-  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3 runs a week (+ club runs)', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before'], '10k']
+  ['Level up', 'var(--ye-l)', '10K Builder', '8 weeks · 3 runs a week (+ club runs)', ['One easy run, one long run, one quality run each week','Long run grows from 6 km to 11 km','Quality run: 6 x 2 min faster, 2 min easy','Every 4th week: cut back to recover','Race week: two short easy runs, rest the day before'], '10k'],
+  ['No race needed', 'var(--pk-l)', 'Keep fit', 'Never ends · 2 to 6 runs a week', ['Pick your long run: about 5, 8, 10 or 15 km','One faster session a week: tempo or intervals','Every 4th week is easier, so you stay fresh','Add your club social runs and time trials','Got a race? Switch to a race plan any time'], 'fit']
 ];
 /* "Follow this plan": the plan moves into the training partner (My training, on the Tools page),
    day by day, with ✓ I did it filling in the Run Diary. Same as a race plan. */
@@ -1017,7 +1031,7 @@ $('plan-list').innerHTML = PLANS.map(([tag, bg, n, meta, weeks, prog]) => `
    <span class="pill" style="align-self:flex-start;background:#fff;font-size:13px">${tag}</span><h3 style="font-size:28px;margin:10px 0 4px">${n}</h3><span style="font-weight:700">${meta}</span>
    <p class="plan-how">Today's session every day, ticked off as you go, and logged in your Run Diary with one tap.</p>
    <button type="button" class="btn pink" data-prog="${prog}">▶ Follow this plan</button>
-   <details class="plan-peek"><summary>See the 8 weeks</summary><ul class="weeks">${weeks.map(w => `<li>${w}</li>`).join('')}</ul></details>
+   <details class="plan-peek"><summary>${prog === 'fit' ? 'How it works' : 'See the 8 weeks'}</summary><ul class="weeks">${weeks.map(w => `<li>${w}</li>`).join('')}</ul></details>
   </div>`).join('');
 $('plan-list').addEventListener('click', e => {
   const b = e.target.closest('[data-prog]'); if (!b) return;
@@ -1473,8 +1487,42 @@ const shareRecent = () => {
   const list = runs.filter(r => r.date >= cut && r.secs > 0).map(r => ({ id: String(r.id), d: r.date, km: r.km, t: r.secs, e: r.effort || '' }));
   try { localStorage.setItem('trp-recent', JSON.stringify(list)); } catch (e) {}
 };
+/* Diary → Quest: show where the runner is, and offer to bring in diary runs the Quest doesn't have yet
+   (runs saved before the quest started, or saved on another phone/computer). Honour system, same limits. */
+const questGaps = () => {
+  const q = readQuest(); if (!q || !q.id || !Array.isArray(q.runs)) return { q, add: [] };
+  const have = new Set(q.runs.map(r => String(r.rid)).filter(x => x && x !== 'undefined'));
+  const days = {}; q.runs.forEach(r => { days[r.d] = (days[r.d] || 0) + r.km; });
+  const add = [];
+  runs.filter(r => r && r.date && !have.has(String(r.id))).forEach(r => {
+    const km = parseFloat(r.km); if (!(km >= 0.5 && km <= 100)) return;
+    if ((days[r.date] || 0) + km > 120) return;
+    days[r.date] = (days[r.date] || 0) + km; add.push(r);
+  });
+  return { q, add };
+};
+const drawPlay = () => {
+  const box = $('d-play'); if (!box) return;
+  const { q, add } = questGaps(), btn = $('d-play-add');
+  const CH = { pip: 'pip', zippy: 'zippy', mama: 'mama', papa: 'papa', gogo: 'gogo', oupa: 'oupa' };
+  $('d-play-img').src = 'art/char-' + (q && CH[q.char] || 'pip') + '.webp';
+  if (!q || !q.id) { $('d-play-msg').textContent = 'Start a quest and every run you save here moves your runner across the map.'; btn.hidden = true; return; }
+  const km = Math.round(q.runs.reduce((a, r) => a + r.km, 0) * 10) / 10;
+  $('d-play-msg').textContent = q.name + ' has run ' + km + ' km on the Quest.' + (add.length ? ' ' + add.length + (add.length === 1 ? ' diary run isn\'t' : ' diary runs aren\'t') + ' on your map yet.' : ' All your diary runs are on your map.');
+  btn.hidden = !add.length;
+  btn.textContent = '➕ Add ' + add.length + (add.length === 1 ? ' run' : ' runs') + ' (' + Math.round(add.reduce((a, r) => a + parseFloat(r.km), 0) * 10) / 10 + ' km) to my Quest';
+};
+$('d-play-add').addEventListener('click', () => {
+  const { q, add } = questGaps(); if (!q || !add.length) return;
+  add.forEach(r => q.runs.push({ d: r.date, km: Math.round(parseFloat(r.km) * 100) / 100, t: r.secs || 0, e: r.effort || '', rid: String(r.id) }));
+  const first = add.map(r => r.date).sort()[0];
+  if (!q.started || first < q.started) q.started = first;
+  q.dirty = 1;
+  try { localStorage.setItem(QUEST_KEY, JSON.stringify(q)); $('d-play-note').textContent = '✓ Added! Tap "Go play" to watch your runner move.'; } catch (e) { $('d-play-note').textContent = 'Could not save on this phone.'; }
+  drawPlay();
+});
 const render = () => {
-  shareRecent();
+  shareRecent(); drawPlay();
   $('d-empty').hidden = runs.length > 0;
   $('d-rows').innerHTML = [...runs].reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.km)}</td><td>${fmt(r.pace)}</td><td>${esc(r.temp)}°/${esc(r.rh)}%</td><td>+${esc(r.pct)}%</td><td><b>${fmt(r.eff)}</b></td><td><button type="button" data-del="${esc(r.id)}" aria-label="Delete run on ${esc(r.date)}">✕</button></td></tr>`).join('');
   draw(); month();
@@ -1770,34 +1818,17 @@ const showBig = (key, r) => {
   document.getElementById(key.replace('ig', '') + '-when').textContent = nice(r.date) + ' · ' + (n < 14 ? toGo(n) : n < 60 ? Math.round(n / 7) + ' weeks to go' : Math.round(n / 30.4) + ' months to go');
   a.href = PACER + encodeURIComponent(r.id); a.hidden = false;
 };
-/* the race logo frame: art/races/<id>.webp if it exists, otherwise a colourful name badge */
-const FRAME = { list: [], i: 0, timer: null };
+/* race logos inside each race banner: art/races/<race-id>.webp if it's there, otherwise a colourful name badge */
 const initials = name => name.replace(/[–-].*$/, '').split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(the|of|and|run|race|road|marathon)$/i.test(w)).slice(0, 3).map(w => w[0].toUpperCase()).join('') || 'RUN';
 const BADGE_BG = ['var(--tq)', 'var(--ye)', 'var(--pk)'];
-const paintFrame = () => {
-  const r = FRAME.list[FRAME.i]; if (!r) return;
-  const pic = document.getElementById('rf-pic'), dist = longest(r);
-  pic.classList.add('fade');
-  setTimeout(() => {
-    const badge = `<span class="rf-badge" style="background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 19%),${BADGE_BG[FRAME.i % 3]}"><b>${initials(r.name)}</b><small>${dist ? (dist === 42.2 ? 'Marathon' : dist === 21.1 ? 'Half' : (Math.round(dist * 10) / 10) + ' km') : 'Race'}</small></span>`;
-    pic.innerHTML = badge;
-    const img = new Image(); img.alt = r.name + ' logo';
-    img.onload = () => { if (FRAME.list[FRAME.i] === r) { pic.innerHTML = ''; pic.appendChild(img); } };
-    img.src = 'art/races/' + encodeURIComponent(r.id) + '.webp';
-    document.getElementById('rf-cap').textContent = r.name;
-    document.querySelectorAll('#rf-dots i').forEach((d, k) => d.classList.toggle('on', k === FRAME.i));
-    document.querySelectorAll('.race-trio .feature').forEach(f => f.classList.toggle('lit', FRAME.list.length > 1 && +f.dataset.slot === FRAME.slots[FRAME.i]));
-    pic.classList.remove('fade');
-  }, 250);
+const showLogo = (slot, r) => {
+  const box = document.querySelector('[data-logo="' + slot + '"]'); if (!box || !r) return;
+  const dist = longest(r);
+  box.innerHTML = `<span class="rf-badge" style="background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 19%),${BADGE_BG[slot]}"><b>${initials(r.name)}</b><small>${dist ? (dist === 42.2 ? 'Marathon' : dist === 21.1 ? 'Half' : (Math.round(dist * 10) / 10) + ' km') : 'Race'}</small></span>`;
+  const img = new Image(); img.alt = '';
+  img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
+  img.src = 'art/races/' + encodeURIComponent(r.id) + '.webp';
 };
-const startFrame = picks => {
-  FRAME.list = picks.filter(Boolean); FRAME.slots = picks.map((p, k) => p ? k : -1).filter(k => k >= 0); FRAME.i = 0;
-  document.getElementById('rf-dots').innerHTML = FRAME.list.length > 1 ? FRAME.list.map(() => '<i></i>').join('') : '';
-  paintFrame();
-  clearInterval(FRAME.timer);
-  if (FRAME.list.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) FRAME.timer = setInterval(() => { FRAME.i = (FRAME.i + 1) % FRAME.list.length; paintFrame(); }, 4000);
-};
-document.getElementById('race-frame').addEventListener('click', () => { if (FRAME.list.length > 1) { FRAME.i = (FRAME.i + 1) % FRAME.list.length; paintFrame(); } });
 const pickRaces = () => {
   const up = (window.RACES || []).filter(x => x.date && x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date));
   if (!up.length) return;
@@ -1815,7 +1846,7 @@ const pickRaces = () => {
   /* 6 months: the most famous race in the window (soonest of those), not already shown */
   const m6 = bigIn(42, 183) || bigIn(0, 183);
   showNext(first); showBig('big6w', w6); showBig('big6m', m6);
-  startFrame([first, w6, m6]);
+  [first, w6, m6].forEach((r, i) => showLogo(i, r));
 };
 document.getElementById('nr-name').textContent = '85 South African races';
 const sc = document.createElement('script');
