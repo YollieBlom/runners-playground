@@ -540,6 +540,8 @@ body.reading{overflow:hidden}
 .rd-body .check input:checked{background:var(--tq-d)}
 .rd-body .check input:checked::after{opacity:1}
 .rd-body .check input:checked+span{text-decoration:line-through;color:var(--slate)}
+.rd-body .ck-export{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rd-body .ck-msg{font-size:14px;font-weight:700;margin:8px 0 0;min-height:1em}
 .rd-body .check .done{font-weight:900;color:var(--tq-d);font-size:16px}
 .rd-body blockquote{margin:36px 0;padding:8px 0 8px 0;font:600 clamp(24px,3vw,30px)/1.3 'Fredoka',sans-serif;color:var(--ink);position:relative;text-align:center}
 .rd-body blockquote::before{content:"\201C";display:block;font:700 90px/0.6 'Fredoka',sans-serif;color:var(--pk);margin-bottom:6px}
@@ -1697,7 +1699,7 @@ const render = (body, key) => {
     if (!list) return;
     if (list === 'ul') html += '<ul class="dots">' + items.map(x => `<li>${inline(x)}</li>`).join('') + '</ul>';
     if (list === 'ol') html += '<ol class="steps">' + items.map(x => `<li>${inline(x)}</li>`).join('') + '</ol>';
-    if (list === 'ck') html += `<div class="check" data-key="${esc(key)}">` + items.map(x => `<label><input type="checkbox" data-i="${ci++}"><span>${inline(x)}</span></label>`).join('') + '<p class="done" hidden>All done! You are ready.</p></div>';
+    if (list === 'ck') html += `<div class="check" data-key="${esc(key)}">` + items.map(x => `<label><input type="checkbox" data-i="${ci++}"><span>${inline(x)}</span></label>`).join('') + '<p class="done" hidden>All done! You are ready.</p><div class="ck-export"><button type="button" class="btn sm" data-ck="share">📲 Save to my notes app</button><button type="button" class="btn sm" data-ck="copy">📋 Copy the list</button></div><p class="ck-msg" aria-live="polite"></p></div>';
     list = null; items = [];
   };
   for (let i = 0; i < lines.length; i++) {
@@ -1785,6 +1787,19 @@ const closePost = fromHistory => {
   if (lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus = null;
 };
 const checkDone = () => rd.querySelectorAll('.check').forEach(box => { const all = box.querySelectorAll('input'); box.querySelector('.done').hidden = ![...all].every(x => x.checked); });
+/* send a checklist to Google Keep, Samsung Notes, Apple Notes, WhatsApp… through the phone's share menu (or copy it) */
+rd.addEventListener('click', async e => {
+  const b = e.target.closest('[data-ck]'); if (!b) return;
+  const box = b.closest('.check'), msg = box.querySelector('.ck-msg');
+  const h = rd.querySelector('h1'), title = (h ? h.textContent.trim() : 'My checklist');
+  const text = [...box.querySelectorAll('label span')].map(x => '☐ ' + x.textContent.trim()).join('\n') + '\n\nFrom The Runners Playground · runnersplayground.com';
+  const copy = async () => { try { await navigator.clipboard.writeText(title + '\n\n' + text); return true; } catch (err) { return false; } };
+  if (b.dataset.ck === 'share' && navigator.share) {
+    try { await navigator.share({ title, text }); msg.textContent = '✓ Sent! In Google Keep, tap ⋮ > Show checkboxes to tick them off.'; return; }
+    catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  msg.innerHTML = (await copy()) ? '✓ Copied! Paste it into a new note, e.g. in <a href="https://keep.google.com/" target="_blank" rel="noopener">Google Keep</a> (then ⋮ > Show checkboxes).' : 'Could not copy on this device. Select the list and copy it by hand.';
+});
 rd.addEventListener('change', e => { if (!e.target.matches('.check input')) return; store.set('ticks-' + current, [...rd.querySelectorAll('.check input')].filter(x => x.checked).map(x => +x.dataset.i)); checkDone(); });
 rd.addEventListener('click', async e => {
   if (e.target.closest('[data-close]')) { closePost(); return; }
