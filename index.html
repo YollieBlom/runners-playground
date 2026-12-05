@@ -123,6 +123,8 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .rcard .r-line{font-weight:700;font-size:14px;line-height:1.35}
 .rcard .r-line.where{color:var(--slate)}
 .r-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.r-enter{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--ye);color:var(--ink);font-weight:900;font-size:13px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.r-enter:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .r-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:12px;line-height:1.3}
 .r-chip svg{width:14px;height:14px;flex:none}
 .rcard.c1{background:#fff}.rcard.c2{background:var(--pk-l)}
@@ -1848,10 +1850,11 @@ window.addEventListener('hashchange', go); window.addEventListener('popstate', g
 const h = new Date().getHours(), part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 let name = ''; try { const u = Object.values(JSON.parse(localStorage.getItem('trp-diaries-v2')) || {}); if (u.length === 1) name = u[0].name; } catch (e) {}
 document.getElementById('hello').textContent = part + ', ' + (name || 'runner') + '!';
-/* Home page races: the race closest to happening, a big race in the next 6 weeks and a big race
-   in the next 6 months, all picked by themselves from the race pacer's calendar (no weekly edits).
-   "Big" races are tagged in race-pacer/races-calendar.js (BIG list). NEXT_RACE can pin the first card
-   to a race you're promoting; leave it as null to always show the closest race. */
+/* Home page races: the two soonest races whose entries are still open, plus the biggest race with
+   entries open (next 6 months), all picked by themselves from the race pacer's calendar (no weekly edits).
+   Entries are set in race-pacer/races-calendar.js (ENTRIES list: closing date, "full" or "closed");
+   races not listed count as open until 3 days before race day. "Big" races are tagged there too (BIG list).
+   NEXT_RACE can pin the first card to a race you're promoting; leave it as null otherwise. */
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PACER = 'https://pacer.runnersplayground.com/?race=';
@@ -1886,24 +1889,35 @@ const showLogo = (slot, r) => {
   img.src = 'art/races/' + encodeURIComponent(r.id) + '.webp';
 };
 /* the three race banners all read the same: name, date + time to go, town + province, distances */
-const LABELS = ['Next race', 'Big race · next 6 weeks', 'Big race · next 6 months'];
+const ENTRY_DAYS = 3;   // races with no closing date count as open until this many days before race day
+const closesOn = r => { if (r.entriesClose) return r.entriesClose; const d = new Date(r.date + 'T00:00:00'); d.setDate(d.getDate() - ENTRY_DAYS); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+const entriesOpen = r => !r.entries && closesOn(r) >= todayISO;
+const closeLabel = r => { const n = daysTo(closesOn(r)); return n === 0 ? 'Entries close today!' : n === 1 ? 'Entries close tomorrow' : 'Entries open · close ' + nice(closesOn(r)).replace(/^\w+ /, ''); };
+const LABELS = ['Entries open', 'Entries open', 'Big race · entries open'];
 const showCards = list => {
   document.getElementById('race-trio').innerHTML = list.map((r, i) => !r ? '' : `
    <a class="feature rcard c${i}" href="${PACER + encodeURIComponent(r.id)}">
     <span class="f-ico logo" data-logo="${i}" aria-hidden="true"></span>
-    <span class="f-txt"><small>${i === 0 && daysTo(r.date) <= 1 ? toGo(daysTo(r.date)) : LABELS[i]}</small><b class="r-name">${esc(r.name)}</b>
-     <span class="r-line">${esc(when(r))}</span><span class="r-line where">📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></span>
+    <span class="f-txt"><small>${i === 2 ? LABELS[2] : entriesOpen(r) ? closeLabel(r) : LABELS[i]}</small><b class="r-name">${esc(r.name)}</b>
+     <span class="r-line">${esc(when(r))}</span><span class="r-line where">📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span>${entriesOpen(r) && (r.entryUrl || r.infoUrl) ? `<span class="r-enter" role="link" tabindex="0" data-href="${esc(r.entryUrl || r.infoUrl)}">🎟️ Enter now</span>` : ''}</span>
     <span class="f-go${i ? ' sm' : ''}" aria-hidden="true">→</span>
    </a>`).join('');
   list.forEach((r, i) => showLogo(i, r));
+  document.querySelectorAll('#race-trio .r-enter').forEach(b => {
+    const open = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); window.open(b.dataset.href, '_blank', 'noopener'); };
+    b.addEventListener('click', open); b.addEventListener('keydown', open);
+  });
   if (list[0] && daysTo(list[0].date) >= 0) document.getElementById('nr-hook').textContent = 'Find out your ' + list[0].name + ' time in 30 seconds.';
 };
 const pickRaces = () => {
-  const up = (window.RACES || []).filter(x => x.date && x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date));
-  if (!up.length) return;
-  const pin = window.NEXT_RACE_INFO, pinned = pin && pin.date >= todayISO ? up.find(x => x.name === pin.name || x.id === pin.id) : null;
+  const all = (window.RACES || []).filter(x => x.date && x.date >= todayISO).sort((x, y) => x.date.localeCompare(y.date));
+  const up = all.filter(entriesOpen);
+  if (!up.length) { if (all.length) calInit(); return; }
+  const pin = window.NEXT_RACE_INFO, pinned = pin && pin.date >= todayISO ? all.find(x => x.name === pin.name || x.id === pin.id) : null;
   const first = pinned || up[0];
   const used = new Set([first.id]);
+  const second = up.find(x => !used.has(x.id)) || null;
+  if (second) used.add(second.id);
   const bigIn = (from, to) => {
     const win = up.filter(x => !used.has(x.id) && daysTo(x.date) > from && daysTo(x.date) <= to);
     const tagged = win.filter(x => x.big).sort((a, b) => (a.big - b.big) || a.date.localeCompare(b.date));
@@ -1911,9 +1925,8 @@ const pickRaces = () => {
     if (pick) used.add(pick.id);
     return pick;
   };
-  const w6 = bigIn(0, 42);
-  const m6 = bigIn(42, 183) || bigIn(0, 183);
-  showCards([first, w6, m6]);
+  const big = bigIn(-1, 183) || bigIn(-1, 9999);
+  showCards([first, second, big]);
   calInit();
 };
 /* ---- race calendar ---- */
