@@ -163,6 +163,9 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:var(--line
 .rcal-race .r-chips{display:flex}
 .rcal-race .r-chip{display:inline-flex;color:var(--ink)}
 .rcal-race i{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap}
+.rcal-race.rcal-fx{border-radius:10px;border-style:dashed;background:#FBF7F1}
+.rcal-race.rcal-fx:hover{background:#FBF7F1}
+.rcal-fx .fx-tag{display:inline-block;margin-top:3px;padding:1px 8px;border:2px solid var(--ink);border-radius:6px;font-size:12px;font-weight:900;color:var(--ink);background:#fff}
 @media(max-width:600px){.rcal{padding:12px;margin-top:22px}.rcal-grid{gap:3px}.rcal-grid button{min-height:52px;border-radius:9px;font-size:13px}.rcal-ic svg{width:13px;height:13px}.rcal-top h2{font-size:20px}.rcard .r-name{font-size:19px}}
 .pip-hero{display:block;width:150px;height:150px;object-fit:contain;margin:0 0 6px;animation:piprun .7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pip-hero{animation:none}}
@@ -626,7 +629,8 @@ body.reading{overflow:hidden}
   </div>
   </div>
   </div>
-  <!-- Race calendar: tap a date to see its races. Icons: smooth ring = road, rocky ring = trail; colour = longest distance -->
+  <!-- Race calendar: tap a date to see its races. Icons: smooth ring = road, rocky ring = trail; colour = longest distance.
+       Rounded squares = club & athletics fixtures (cross country, track, champs, meetings) from fixtures.js -->
   <div class="rcal" id="rcal" aria-label="Race calendar">
    <div class="rcal-top"><button type="button" class="rcal-nav" id="rcal-prev" aria-label="Previous month">‹</button><h2 id="rcal-month">Race calendar</h2><button type="button" class="rcal-nav" id="rcal-next" aria-label="Next month">›</button></div>
    <div class="rcal-grid" id="rcal-grid" role="grid"></div>
@@ -1877,6 +1881,11 @@ const isTrail = (r, d) => (d && d.kind === 'trail') || r.kind === 'trail' || (!d
 const ico = (km, trail, fill) => trail
   ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 .8l2.2 3 3.6-1.2.2 3.7 3.4 1.6-2.3 2.9 1.9 3.2-3.7.6-.8 3.7-3.3-1.8-3.1 2.1-1.1-3.6-3.7-.3 1.4-3.5L.6 9l3.4-1.6-.4-3.7 3.6.8z" fill="${fill || DIST_COL(km)}" stroke="#0F2236" stroke-width="1.8" stroke-linejoin="round"/></svg>`
   : `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="${fill || DIST_COL(km)}" stroke="#0F2236" stroke-width="1.8"/></svg>`;
+/* club & athletics fixtures (fixtures.js): rounded squares, colour = type */
+const FX = { xc: ['Cross country', '#B8865B'], track: ['Track & field', '#FF8C42'], champs: ['Championships', '#0F2236'], meet: ['Meeting', '#C9D3DA'] };
+const FX_HOW = { xc: 'For licensed club athletes: ask your club how to enter.', track: 'For licensed club athletes: ask your club how to enter.', champs: 'Selected athletes only: ask your club about selection.', meet: 'For club representatives.' };
+const fxIco = type => `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4.5" fill="${(FX[type] || FX.meet)[1]}" stroke="#0F2236" stroke-width="1.8"/></svg>`;
+const icoOf = r => r.fx ? fxIco(r.type) : ico(longest(r), isTrail(r));
 const kmLabel = d => d.label || (d.km === 42.2 ? 'Marathon' : d.km === 21.1 ? 'Half marathon' : (Math.round(d.km * 10) / 10) + ' km');
 const chips = r => (r.distances || []).slice().sort((a, b) => b.km - a.km).map(d => `<span class="r-chip">${ico(d.km, isTrail(r, d))}${esc(kmLabel(d))}</span>`).join('');
 const PROV = { MP: 'Mpumalanga', GP: 'Gauteng', WC: 'Western Cape', KZN: 'KwaZulu-Natal', EC: 'Eastern Cape', FS: 'Free State', NW: 'North West', NC: 'Northern Cape', LP: 'Limpopo' };
@@ -1943,11 +1952,13 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const calInit = () => {
   CAL.byDate = {};
   (window.RACES || []).forEach(r => { if (r.date) (CAL.byDate[r.date] = CAL.byDate[r.date] || []).push(r); });
+  (window.FIXTURES || []).forEach(f => { if (f.date) (CAL.byDate[f.date] = CAL.byDate[f.date] || []).push(Object.assign({ fx: true }, f)); });
   const dates = Object.keys(CAL.byDate).sort();
   CAL.min = dates[0] < todayISO ? todayISO.slice(0, 7) : dates[0].slice(0, 7); CAL.max = dates[dates.length - 1].slice(0, 7);
   const t = new Date(todayISO + 'T00:00:00'); CAL.y = t.getFullYear(); CAL.m = t.getMonth();
-  CAL.sel = dates.find(d => d >= todayISO) || null;
-  document.getElementById('rcal-key').innerHTML = `<span>${ico(10, false, '#fff')}Road</span><span>${ico(10, true, '#fff')}Trail</span>` + DIST_KEY.map(([l, k]) => `<span>${ico(k, false)}${l}</span>`).join('');
+  CAL.sel = dates.find(d => d >= todayISO && CAL.byDate[d].some(r => !r.fx)) || dates.find(d => d >= todayISO) || null;
+  document.getElementById('rcal-key').innerHTML = `<span>${ico(10, false, '#fff')}Road</span><span>${ico(10, true, '#fff')}Trail</span>` + DIST_KEY.map(([l, k]) => `<span>${ico(k, false)}${l}</span>`).join('')
+    + (window.FIXTURES && window.FIXTURES.length ? Object.keys(FX).map(t => `<span>${fxIco(t)}${FX[t][0]}</span>`).join('') : '');
   drawCal();
 };
 const drawCal = () => {
@@ -1957,16 +1968,17 @@ const drawCal = () => {
   let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span class="dow">${d}</span>`).join('') + '<span></span>'.repeat(lead);
   for (let d = 1; d <= n; d++) {
     const k = iso(CAL.y, CAL.m, d), rs = CAL.byDate[k] || [];
-    const icons = rs.slice(0, 3).map(r => ico(longest(r), isTrail(r))).join('') + (rs.length > 3 ? `<em>+${rs.length - 3}</em>` : '');
-    h += `<button type="button" class="${rs.length ? 'has' : ''}${k < todayISO ? ' past' : ''}${k === todayISO ? ' today' : ''}" data-d="${k}" aria-pressed="${k === CAL.sel}" aria-label="${d} ${MONTHS[CAL.m]}${rs.length ? ': ' + rs.length + (rs.length === 1 ? ' race' : ' races') : ''}"${rs.length ? '' : ' tabindex="-1"'}>${d}<span class="rcal-ic">${icons}</span></button>`;
+    const icons = rs.filter(r => r.fx).concat(rs.filter(r => !r.fx)).slice(0, 3).map(icoOf).join('') + (rs.length > 3 ? `<em>+${rs.length - 3}</em>` : '');
+    h += `<button type="button" class="${rs.length ? 'has' : ''}${k < todayISO ? ' past' : ''}${k === todayISO ? ' today' : ''}" data-d="${k}" aria-pressed="${k === CAL.sel}" aria-label="${d} ${MONTHS[CAL.m]}${rs.length ? ': ' + rs.length + (rs.length === 1 ? ' event' : ' events') : ''}"${rs.length ? '' : ' tabindex="-1"'}>${d}<span class="rcal-ic">${icons}</span></button>`;
   }
   document.getElementById('rcal-grid').innerHTML = h;
   drawDay();
 };
 const drawDay = () => {
   const box = document.getElementById('rcal-day'), rs = CAL.byDate[CAL.sel] || [];
-  if (!CAL.sel || !rs.length) { box.innerHTML = '<p class="muted" style="margin:0;font-weight:700">Tap a date with an icon to see its races.</p>'; return; }
-  box.innerHTML = `<h3>${nice(CAL.sel)}${CAL.sel >= todayISO ? ' · ' + (toGo(daysTo(CAL.sel)) || '') : ' · done'}</h3>` + rs.map(r => `
+  if (!CAL.sel || !rs.length) { box.innerHTML = '<p class="muted" style="margin:0;font-weight:700">Tap a date with an icon to see its races and events.</p>'; return; }
+  box.innerHTML = `<h3>${nice(CAL.sel)}${CAL.sel >= todayISO ? ' · ' + (toGo(daysTo(CAL.sel)) || '') : ' · done'}</h3>` + rs.map(r => r.fx ? `
+    <div class="rcal-race rcal-fx">${fxIco(r.type)}<div><b>${esc(r.name)}</b><span>📍 ${esc(r.where)}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<span>${esc(FX_HOW[r.type] || '')}</span><span class="fx-tag">${esc((FX[r.type] || FX.meet)[0])}</span></div></div>` : `
     <a class="rcal-race" href="${PACER + encodeURIComponent(r.id)}">${ico(longest(r), isTrail(r))}<div><b>${esc(r.name)}</b><span>📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></div><i>Pace it →</i></a>`).join('');
 };
 document.getElementById('rcal-grid').addEventListener('click', e => { const b = e.target.closest('button.has'); if (!b) return; CAL.sel = b.dataset.d; drawCal(); });
@@ -1974,7 +1986,7 @@ document.getElementById('rcal-prev').addEventListener('click', () => { CAL.m--; 
 document.getElementById('rcal-next').addEventListener('click', () => { CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } drawCal(); });
 /* races.js (races with a detailed course, e.g. Westvaal) first, then the SA calendar */
 const loadScript = src => new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
-loadScript('https://pacer.runnersplayground.com/races.js').then(() => loadScript('https://pacer.runnersplayground.com/races-calendar.js')).then(pickRaces);
+loadScript('fixtures.js').then(() => loadScript('https://pacer.runnersplayground.com/races.js')).then(() => loadScript('https://pacer.runnersplayground.com/races-calendar.js')).then(pickRaces);
 }
 </script>
 <script>
