@@ -1978,7 +1978,7 @@ const drawDay = () => {
   const box = document.getElementById('rcal-day'), rs = CAL.byDate[CAL.sel] || [];
   if (!CAL.sel || !rs.length) { box.innerHTML = '<p class="muted" style="margin:0;font-weight:700">Tap a date with an icon to see its races and events.</p>'; return; }
   box.innerHTML = `<h3>${nice(CAL.sel)}${CAL.sel >= todayISO ? ' · ' + (toGo(daysTo(CAL.sel)) || '') : ' · done'}</h3>` + rs.map(r => r.fx ? `
-    <div class="rcal-race rcal-fx">${fxIco(r.type)}<div><b>${esc(r.name)}</b><span>📍 ${esc(r.where)}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<span>${esc(FX_HOW[r.type] || '')}</span><span class="fx-tag">${esc((FX[r.type] || FX.meet)[0])}</span></div></div>` : `
+    <div class="rcal-race rcal-fx">${fxIco(r.type)}<div><b>${esc(r.name)}</b><span>📍 ${esc(r.where)} · ${esc(r.prov ? (PROV[r.prov] || r.prov) : 'National')}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<span>${esc(FX_HOW[r.type] || '')}</span><span class="fx-tag">${esc((FX[r.type] || FX.meet)[0])}</span></div></div>` : `
     <a class="rcal-race" href="${PACER + encodeURIComponent(r.id)}">${ico(longest(r), isTrail(r))}<div><b>${esc(r.name)}</b><span>📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></div><i>Pace it →</i></a>`).join('');
 };
 document.getElementById('rcal-grid').addEventListener('click', e => { const b = e.target.closest('button.has'); if (!b) return; CAL.sel = b.dataset.d; drawCal(); });
