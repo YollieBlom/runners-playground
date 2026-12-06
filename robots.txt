@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /bridge.html
+Disallow: /push/
+
+Sitemap: https://runnersplayground.com/sitemap.xml
+Sitemap: https://pacer.runnersplayground.com/sitemap.xml
