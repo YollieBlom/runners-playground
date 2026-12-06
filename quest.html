@@ -155,7 +155,7 @@ footer a{color:#fff}
  <section class="card" id="map-card" aria-labelledby="map-h">
   <div class="map-top"><div><h2 id="map-h">The Playground Isles</h2><span class="map-sub" id="map-sub"></span></div><button type="button" class="btn sm" id="pass-open" hidden>🛂 Passport</button></div>
   <div class="map" id="map-wrap"><svg id="map" role="img" aria-label="Map with your runner's position"></svg></div>
-  <div class="legend"><span><i style="background:#FFD23F"></i>town</span><span><i style="background:#FF5C8A"></i>landmark stamp</span><span><img src="art/gear-band.webp" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:4px">armour to find</span><span id="km-note"></span></div>
+  <div class="legend"><span><img src="art/town-sockington.webp" alt="" width="26" height="26" style="vertical-align:-7px;margin-right:4px">town</span><span><i style="background:#FF5C8A"></i>landmark stamp</span><span><img src="art/gear-band.webp" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:4px">armour to find</span><span id="km-note"></span></div>
   <div class="finish" id="finish" hidden></div>
  </section>
 
@@ -273,7 +273,7 @@ const WORLDS = [
       S(180, 'Medal Mountain'), S(200, 'Playground Palace', '👑')],
     gear: [G(3, 'band', 'Sweatband of Swiftness', '🎽', 1, 'art/gear-band.webp'), G(12, 'socks', 'Socks of Comfort', '🧦', 1, 'art/gear-socks.webp'), G(25, 'gloves', 'Gloves of Grip', '🧤', 2, 'art/gear-gloves.webp'), G(38, 'cap', 'Cap of Cool', '🧢', 2, 'art/gear-cap.webp'),
       G(50, 'shades', 'Shades of Sunshine', '🕶️', 2, 'art/gear-shades.webp'), G(64, 'belt', 'Bottle Belt of Hydration', '🥤', 3, 'art/gear-belt.webp'), G(77, 'knees', 'Knee Guards of Bounce', '🦵', 3, 'art/gear-knees.webp'), G(95, 'shoes', 'Shoes of Spring', '👟', 4, 'art/gear-shoes.webp'),
-      G(115, 'shield', 'Shield of Second Wind', '🛡️', 4, 'art/gear-shield.webp'), G(135, 'cape', 'Cape of Tailwind', '🦸', 5, 'art/gear-cape.webp'), G(155, 'helmet', 'Helmet of Hills', '⛑️', 5, 'art/gear-helmet.webp'), G(180, 'mail', 'Golden Medal Mail', '🥇', 6, 'art/gear-mail.webp')] },
+      G(115, 'shield', 'Shield of Second Wind', '🛡️', 4, 'art/gear-shield.webp'), G(135, 'cape', 'Cape of Tailwind', '🦸', 5, 'art/gear-cape.webp'), G(155, 'helmet', 'Helmet of Hills', '⛑️', 5, 'art/gear-helmet.webp'), G(175, 'mail', 'Golden Medal Mail', '🥇', 6, 'art/gear-mail.webp')] },
 
   /* ---------------- RUN SOUTH AFRICA ---------------- */
   { id: 'mp', kind: 'sa', name: 'Mpumalanga: Panorama & Lowveld', short: 'Mpumalanga', flag: '🌄', len: 220, board: '#CDEBB4',
@@ -402,7 +402,7 @@ const layout = () => {
   const w = $('map-wrap').clientWidth || 360, tall = w < 640, W = tall ? 600 : 1000;
   const stops = cur().stops.length + cur().gear.length;
   const rows = tall ? Math.max(5, Math.min(8, Math.ceil(stops / 2.2))) : Math.max(3, Math.min(5, Math.ceil(stops / 4)));
-  const gap = tall ? 128 : 136, padX = gap / 2 + 52, top = 70, H = top + (rows - 1) * gap + 80;
+  const big = cur().id === 'isles', gap = big ? (tall ? 184 : 176) : tall ? 128 : 136, padX = gap / 2 + 52, top = 70, H = top + (rows - 1) * gap + 80;
   let d = '', x0 = padX, x1 = W - padX;
   for (let r = 0; r < rows; r++) {
     const y = H - 60 - r * gap, ltr = r % 2 === 0, a = ltr ? x0 : x1, b = ltr ? x1 : x0, wob = (r % 2 ? -1 : 1) * 16;
@@ -444,7 +444,12 @@ const drawPins = () => {
   const here = onMap(), fs = LAY.tall ? 22 : 21;
   let h = '';
   const s = at(0);
-  h += `<g transform="translate(${s.x} ${s.y})"><circle r="17" fill="#fff" stroke="#0F2236" stroke-width="3"/><text y="7" text-anchor="middle" font-size="18">🏁</text></g>`;
+  /* 3D town pictures (Playground Isles): art/town-<name>.webp, standing on the road */
+  const timg = n => M.id === 'isles' ? 'art/town-' + String(n).toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp' : null;
+  const tick = (x, y) => `<g transform="translate(${x} ${y})"><circle r="10" fill="#9BDB76" stroke="#0F2236" stroke-width="2.5"/><path d="M-4.5 0l3 3 5.5-6" fill="none" stroke="#0F2236" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const town = (x, y, src, size, got) => `<g transform="translate(${x} ${y})"><ellipse cy="12" rx="${size * 0.36}" ry="7" fill="#0F2236" opacity=".22"/><image href="${src}" x="${-size / 2}" y="${-size * 0.78}" width="${size}" height="${size}"/>${got ? tick(size * 0.36, -size * 0.6) : ''}</g>`;
+  if (timg(M.start)) h += town(s.x, s.y, timg(M.start), 96, false);
+  else h += `<g transform="translate(${s.x} ${s.y})"><circle r="17" fill="#fff" stroke="#0F2236" stroke-width="3"/><text y="7" text-anchor="middle" font-size="18">🏁</text></g>`;
   h += `<text class="lbl" x="${s.x - 26}" y="${s.y + 50}" style="font-size:${fs - 2}px">${esc(M.start || 'Start')}</text>`;
   M.gear.forEach(g => {
     const p = at(g.km), got = here >= g.km;
@@ -458,10 +463,10 @@ const drawPins = () => {
   let flip = 0;
   M.stops.forEach((t, i) => {
     const p = at(t.km), last = t.km >= M.len, got = here >= t.km;
-    const up = flip++ % 2 === 0, ty = p.y + (up ? -34 : 50);
+    const pic = timg(t.name), up = flip++ % 2 === 0, ty = p.y + (up ? (pic ? (last ? -104 : -84) : -34) : 50);
     const anchor = p.x < LAY.W * 0.2 ? 'start' : p.x > LAY.W * 0.8 ? 'end' : 'middle';
     const tx = anchor === 'start' ? Math.max(8, p.x - 20) : anchor === 'end' ? Math.min(LAY.W - 8, p.x + 20) : p.x;
-    const icon = last ? castle(p.x, p.y - 4, 1.5) : t.lm
+    const icon = pic ? town(p.x, p.y, pic, last ? 124 : t.lm ? 108 : 96, got && !last) : last ? castle(p.x, p.y - 4, 1.5) : t.lm
       ? `<g transform="translate(${p.x} ${p.y})"><circle r="19" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="8" text-anchor="middle" font-size="20" class="${got ? '' : 'twinkle'}">${t.lm}</text></g>`
       : house(p.x, p.y - 2);
     const name = t.name.length > (LAY.tall ? 22 : 30) ? t.name.split(' · ')[0] : t.name;
