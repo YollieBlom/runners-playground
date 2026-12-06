@@ -57,10 +57,12 @@ main{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:22px
 .hop{animation:hop .7s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .twinkle{animation:tw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.gbob{animation:gbob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes tw{50%{transform:scale(1.15) rotate(8deg)}}
 .wave{animation:wave 6s ease-in-out infinite}
 @keyframes wave{50%{transform:translateX(12px)}}
-@media (prefers-reduced-motion:reduce){#runner{transition:none}.hop,.twinkle,.wave{animation:none}}
+@media (prefers-reduced-motion:reduce){#runner{transition:none}.hop,.twinkle,.wave,.gbob{animation:none}}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;font-weight:800;color:var(--slate)}
 .legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;vertical-align:-2px;margin-right:4px}
 .finish{margin-top:12px;background:var(--ye);border:var(--line);border-radius:18px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
@@ -153,7 +155,7 @@ footer a{color:#fff}
  <section class="card" id="map-card" aria-labelledby="map-h">
   <div class="map-top"><div><h2 id="map-h">The Playground Isles</h2><span class="map-sub" id="map-sub"></span></div><button type="button" class="btn sm" id="pass-open" hidden>🛂 Passport</button></div>
   <div class="map" id="map-wrap"><svg id="map" role="img" aria-label="Map with your runner's position"></svg></div>
-  <div class="legend"><span><i style="background:#FFD23F"></i>town</span><span><i style="background:#FF5C8A"></i>landmark stamp</span><span><i style="background:#FF5C8A;border-radius:4px;transform:rotate(45deg)"></i>armour to find</span><span id="km-note"></span></div>
+  <div class="legend"><span><i style="background:#FFD23F"></i>town</span><span><i style="background:#FF5C8A"></i>landmark stamp</span><span><img src="art/gear-band.webp" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:4px">armour to find</span><span id="km-note"></span></div>
   <div class="finish" id="finish" hidden></div>
  </section>
 
@@ -446,7 +448,11 @@ const drawPins = () => {
   h += `<text class="lbl" x="${s.x - 26}" y="${s.y + 50}" style="font-size:${fs - 2}px">${esc(M.start || 'Start')}</text>`;
   M.gear.forEach(g => {
     const p = at(g.km), got = here >= g.km;
-    h += `<g transform="translate(${p.x} ${p.y})"><rect x="-12" y="-12" width="24" height="24" rx="6" transform="rotate(45)" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="6" text-anchor="middle" font-size="14">${got ? '✓' : ''}</text><title>${esc(g.name)} · km ${g.km}</title></g>`;
+    /* the real 3D armour piece on the road: floating while it waits, small with a tick once it's yours */
+    if (g.img) h += got
+      ? `<g transform="translate(${p.x} ${p.y})"><circle r="19" fill="#fff" stroke="#0F2236" stroke-width="3"/><image href="${g.img}" x="-15" y="-15" width="30" height="30"/><g transform="translate(13 -13)"><circle r="9" fill="#9BDB76" stroke="#0F2236" stroke-width="2.5"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#0F2236" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><title>${esc(g.name)} · km ${g.km} · yours!</title></g>`
+      : `<g transform="translate(${p.x} ${p.y})"><ellipse cy="20" rx="16" ry="4" fill="#0F2236" opacity=".25"/><circle r="25" fill="#fff" fill-opacity=".75" stroke="#FF5C8A" stroke-width="3" stroke-dasharray="6 5"/><g class="gbob"><image href="${g.img}" x="-26" y="-30" width="52" height="52"/></g><title>${esc(g.name)} · km ${g.km}</title></g>`;
+    else h += `<g transform="translate(${p.x} ${p.y})"><rect x="-12" y="-12" width="24" height="24" rx="6" transform="rotate(45)" fill="${got ? '#fff' : '#FF5C8A'}" stroke="#0F2236" stroke-width="3"/><text y="6" text-anchor="middle" font-size="14">${got ? '✓' : ''}</text><title>${esc(g.name)} · km ${g.km}</title></g>`;
   });
   /* labels sit above or below the road, never off the board */
   let flip = 0;
