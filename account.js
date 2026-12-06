@@ -300,7 +300,11 @@ async function start() {
     /* training partner plan (training.js) */
     plan: async () => { if (!user) return null; const d = await F.getDoc(F.doc(db, 'users', user.uid, 'plan', 'current')); return d.exists() ? d.data() : null; },
     savePlan: async p => { if (user) await F.setDoc(F.doc(db, 'users', user.uid, 'plan', 'current'), clean(p)); },
-    dropPlan: async () => { if (user) await F.deleteDoc(F.doc(db, 'users', user.uid, 'plan', 'current')); }
+    dropPlan: async () => { if (user) await F.deleteDoc(F.doc(db, 'users', user.uid, 'plan', 'current')); },
+    /* saved races ("My races" in the Run Diary): users/{uid}/saved/{raceId}, saved from the race pacer */
+    saved: async () => { if (!user) return []; const c = F.collection(db, 'users', user.uid, 'saved'); return (await F.getDocs(c)).docs.map(d => d.data()); },
+    saveRace: async r => { if (!user) return; await F.setDoc(F.doc(db, 'users', user.uid, 'saved', String(r.id)), clean({ ...r, id: String(r.id), added: Date.now() })); window.dispatchEvent(new Event('trp-saved')); },
+    unsaveRace: async id => { if (!user) return; await F.deleteDoc(F.doc(db, 'users', user.uid, 'saved', String(id))); window.dispatchEvent(new Event('trp-saved')); }
   });
   const tell = () => window.dispatchEvent(new CustomEvent('trp-auth', { detail: { user, profile } }));
 

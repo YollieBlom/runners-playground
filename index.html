@@ -387,6 +387,25 @@ footer a{color:#fff}
 .r-skip input{width:22px;height:22px;flex:none;accent-color:var(--ink)}
 .heat{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
 .panel{background:#fff;color:var(--ink);border:3px solid #fff;border-radius:28px;padding:clamp(20px,3vw,30px)}
+.myraces{margin:0 0 22px;box-shadow:7px 7px 0 var(--ye)}
+.mr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mr-top h3{margin:0;font-size:24px}
+.mr-find{font-weight:900;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pk);text-decoration-thickness:3px}
+.mr-empty{margin:0;font-weight:700;color:var(--slate)}
+.mr-race{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--ink);border-radius:18px;margin-bottom:10px;background:var(--tq-l)}
+.mr-race.done{background:#F4F7FA;border-style:dashed}
+.mr-days{flex:none;width:64px;text-align:center;font:700 26px/1 'Fredoka',sans-serif}
+.mr-days small{display:block;font:800 11px 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.mr-txt{flex:1 1 180px;min-width:0}
+.mr-txt b{display:block;font:700 18px 'Fredoka',sans-serif}
+.mr-txt span{display:block;font-size:14px;font-weight:700;color:var(--slate)}
+.mr-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mr-acts a,.mr-acts button{min-height:40px;display:inline-flex;align-items:center;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:900 14px 'Nunito',sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.mr-acts a.go{background:var(--ye)}
+.mr-acts .x{border:0;background:none;padding:6px 4px;text-decoration:underline;font-weight:800;color:var(--slate)}
+.mr-h4{margin:14px 0 8px;font:700 16px 'Fredoka',sans-serif;color:var(--slate)}
+.rcal-grid button .rcal-star{position:absolute;top:2px;right:4px;font-size:12px;line-height:1;color:var(--pk-d,#C2185B)}
+.rcal-tag{display:inline-block;margin-left:6px;padding:0 8px;border:2px solid var(--ink);border-radius:999px;background:var(--pk);font:900 12px 'Nunito',sans-serif;vertical-align:2px}
 .src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .src button{min-height:48px;border:var(--line);border-radius:16px;background:#fff;font:800 15px 'Nunito',sans-serif;color:var(--ink);cursor:pointer;padding:6px}
 .src button[aria-pressed=true]{background:var(--tq)}
@@ -685,6 +704,12 @@ body.reading{overflow:hidden}
 
 
 
+  <!-- My races: races saved from the race pacer (☆ Save race). Members only; filled in by the script "MY RACES" below -->
+  <div class="panel myraces" id="my-races">
+   <div class="mr-top"><h3>⭐ My races</h3><a class="mr-find" href="https://pacer.runnersplayground.com/">+ Find a race</a></div>
+   <div id="mr-list"><p class="mr-empty">Tap <b>☆ Save race</b> on any race pacer and it shows up here with a countdown and your goal.</p></div>
+  </div>
+
   <div class="panel signin" id="d-signin">
    <h3>Start your diary</h3>
    <p style="margin:0 0 14px">Log in once and your runs are saved on every phone and computer. Free, no spam.</p>
@@ -965,7 +990,8 @@ body.reading{overflow:hidden}
   <div class="foot">
    <span style="font:700 22px 'Fredoka',sans-serif">The Runners <span style="color:var(--pk)">Playground</span></span>
   </div>
-  <p style="margin:20px 0 0;font-size:14px;color:#CFE3F2">© 2026 The Runners Playground. All rights reserved. · <a href="about.html">About us</a> · <a href="contact.html">Contact us</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html#delete">Delete my data</a></p>
+  <p class="disclaimer" style="margin:20px 0 0;font-size:13px;line-height:1.55;color:#CFE3F2;max-width:820px">The Runners Playground is a free pacing and planning tool, not a race organiser. Race details come from provincial fixture lists and race organisers, and can change. Pace plans and predicted times are a guide only. Always check the date, start time, distance and entry details with the race organiser before you enter. For entries, payments and race-day questions, please contact the organiser directly.</p>
+  <p style="margin:14px 0 0;font-size:14px;color:#CFE3F2">© 2026 The Runners Playground. All rights reserved. · <a href="about.html">About us</a> · <a href="contact.html">Contact us</a> · <a href="privacy.html">Privacy policy</a> · <a href="privacy.html#delete">Delete my data</a></p>
  </div>
 </footer>
 <nav class="tabbar" aria-label="Pages">
@@ -1953,7 +1979,14 @@ const pickRaces = () => {
   calInit();
 };
 /* ---- race calendar ---- */
-const CAL = { y: 0, m: 0, sel: null, byDate: {} };
+const CAL = { y: 0, m: 0, sel: null, byDate: {}, saved: new Set() };
+/* saved races (My races) get a little star on the calendar */
+const loadCalSaved = async () => {
+  const a = window.TRP_ACCOUNT; let ids = [];
+  if (a && a.user && a.saved) { try { ids = (await a.saved()).map(r => r.id); } catch (e) {} }
+  CAL.saved = new Set(ids); if (CAL.byDate && Object.keys(CAL.byDate).length) drawCal();
+};
+window.addEventListener('trp-auth', loadCalSaved); window.addEventListener('trp-saved', loadCalSaved);
 const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /* province filter: remembered on this device; national (ASA) events show in every province */
@@ -2001,7 +2034,8 @@ const drawCal = () => {
   for (let d = 1; d <= n; d++) {
     const k = iso(CAL.y, CAL.m, d), rs = CAL.byDate[k] || [];
     const icons = rs.filter(r => r.fx).concat(rs.filter(r => !r.fx)).slice(0, 3).map(icoOf).join('') + (rs.length > 3 ? `<em>+${rs.length - 3}</em>` : '');
-    h += `<button type="button" class="${rs.length ? 'has' : ''}${k < todayISO ? ' past' : ''}${k === todayISO ? ' today' : ''}" data-d="${k}" aria-pressed="${k === CAL.sel}" aria-label="${d} ${MONTHS[CAL.m]}${rs.length ? ': ' + rs.length + (rs.length === 1 ? ' event' : ' events') : ''}"${rs.length ? '' : ' tabindex="-1"'}>${d}<span class="rcal-ic">${icons}</span></button>`;
+    const star = rs.some(r => !r.fx && CAL.saved.has(r.id)) ? '<span class="rcal-star" aria-label="saved">★</span>' : '';
+    h += `<button type="button" class="${rs.length ? 'has' : ''}${k < todayISO ? ' past' : ''}${k === todayISO ? ' today' : ''}" data-d="${k}" aria-pressed="${k === CAL.sel}" aria-label="${d} ${MONTHS[CAL.m]}${rs.length ? ': ' + rs.length + (rs.length === 1 ? ' event' : ' events') : ''}"${rs.length ? '' : ' tabindex="-1"'}>${star}${d}<span class="rcal-ic">${icons}</span></button>`;
   }
   document.getElementById('rcal-grid').innerHTML = h;
   drawDay();
@@ -2011,7 +2045,7 @@ const drawDay = () => {
   if (!CAL.sel || !rs.length) { box.innerHTML = '<p class="muted" style="margin:0;font-weight:700">Tap a date with an icon to see its races and events.</p>'; return; }
   box.innerHTML = `<h3>${nice(CAL.sel)}${CAL.sel >= todayISO ? ' · ' + (toGo(daysTo(CAL.sel)) || '') : ' · done'}</h3>` + rs.map(r => r.fx ? `
     <div class="rcal-race rcal-fx">${fxIco(r.type)}<div><b>${esc(r.name)}</b><span>📍 ${esc(r.where)} · ${esc(r.prov ? (PROV[r.prov] || r.prov) : 'National')}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<span>${esc(FX_HOW[r.type] || '')}</span><span class="fx-tag">${esc((FX[r.type] || FX.meet)[0])}</span></div></div>` : `
-    <a class="rcal-race" href="${PACER + encodeURIComponent(r.id)}">${ico(longest(r), isTrail(r))}<div><b>${esc(r.name)}</b><span>📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></div><i>Pace it →</i></a>`).join('');
+    <a class="rcal-race" href="${PACER + encodeURIComponent(r.id)}">${ico(longest(r), isTrail(r))}<div><b>${esc(r.name)}${CAL.saved.has(r.id) ? '<span class="rcal-tag">★ Saved</span>' : ''}</b><span>📍 ${esc(where(r))}</span><span class="r-chips">${chips(r)}</span></div><i>Pace it →</i></a>`).join('');
 };
 document.getElementById('rcal-grid').addEventListener('click', e => { const b = e.target.closest('button.has'); if (!b) return; CAL.sel = b.dataset.d; drawCal(); });
 document.getElementById('rcal-prev').addEventListener('click', () => { CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } drawCal(); });
@@ -2019,6 +2053,65 @@ document.getElementById('rcal-next').addEventListener('click', () => { CAL.m++; 
 /* races.js (races with a detailed course, e.g. Westvaal) first, then the SA calendar */
 const loadScript = src => new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
 loadScript('fixtures.js').then(() => loadScript('https://pacer.runnersplayground.com/races.js')).then(() => loadScript('https://pacer.runnersplayground.com/races-calendar.js')).then(pickRaces);
+}
+</script>
+<script>
+{
+/* ===== MY RACES (Diary page): races saved with "☆ Save race" on the race pacer =====
+   Saved in the member's account (users/{uid}/saved). Upcoming races show a countdown and the goal;
+   after race day they move to "Done" with a button that fills in the Run Diary for the result. */
+const $ = id => document.getElementById(id);
+const box = $('mr-list');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
+const days = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+const nice = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const fmt = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+let list = [];
+const fresh = r => { const live = (window.RACES || []).find(x => x.id === r.id); return live ? { ...r, name: live.name, date: live.date || r.date } : r; };
+const link = r => 'https://pacer.runnersplayground.com/?race=' + encodeURIComponent(r.id) + (r.d ? '&d=' + encodeURIComponent(r.d) : '') + (r.goal ? '&t=' + encodeURIComponent(fmt(r.goal)) : '');
+const row = r => {
+  const n = r.date ? days(r.date) : null, done = n != null && n < 0;
+  const big = n == null ? '?' : done ? '✓' : n === 0 ? '🏁' : n;
+  const small = n == null ? 'date TBC' : done ? 'done' : n === 0 ? 'race day' : n === 1 ? 'day to go' : 'days to go';
+  return `<div class="mr-race${done ? ' done' : ''}"><div class="mr-days" aria-hidden="true">${big}<small>${small}</small></div>
+   <div class="mr-txt"><b>${esc(r.name)}</b><span>${r.date ? esc(nice(r.date)) : 'Date to be confirmed'}${r.label ? ' · ' + esc(r.label) : ''}${r.goal ? ' · goal ' + esc(fmt(r.goal)) : ''}</span></div>
+   <div class="mr-acts">${done ? `<button type="button" data-log="${esc(r.id)}">📓 Log my result</button>` : `<a class="go" href="${esc(link(r))}">Pace it →</a>`}<button type="button" class="x" data-rm="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from My races">Remove</button></div></div>`;
+};
+const draw = () => {
+  const a = window.TRP_ACCOUNT;
+  if (!a || !a.user) { box.innerHTML = `<p class="mr-empty">Tap <b>☆ Save race</b> on any race pacer and it shows up here with a countdown and your goal. <button type="button" class="mr-find" style="border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:900" data-login>Log in to save races</button></p>`; return; }
+  if (!list.length) { box.innerHTML = '<p class="mr-empty">No saved races yet. Open a race pacer and tap <b>☆ Save race</b>.</p>'; return; }
+  const all = list.map(fresh), t = today();
+  const up = all.filter(r => !r.date || r.date >= t).sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9')));
+  const past = all.filter(r => r.date && r.date < t).sort((x, y) => y.date.localeCompare(x.date));
+  box.innerHTML = (up.length ? up.map(row).join('') : '<p class="mr-empty">No upcoming races saved. <a class="mr-find" href="https://pacer.runnersplayground.com/">Find your next one</a>.</p>')
+    + (past.length ? '<h4 class="mr-h4">Done</h4>' + past.slice(0, 5).map(row).join('') : '');
+};
+const load = async () => {
+  const a = window.TRP_ACCOUNT;
+  list = [];
+  if (a && a.user && a.saved) { try { list = await a.saved(); } catch (e) { box.innerHTML = '<p class="mr-empty">Could not load your races right now.</p>'; return; } }
+  draw();
+};
+box.addEventListener('click', async e => {
+  const a = window.TRP_ACCOUNT;
+  if (e.target.closest('[data-login]')) { a && a.open('in'); return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm && a) { const id = rm.dataset.rm; list = list.filter(r => r.id !== id); draw(); try { await a.unsaveRace(id); } catch (err) { load(); } return; }
+  const lg = e.target.closest('[data-log]');
+  if (lg) {
+    const r = fresh(list.find(x => x.id === lg.dataset.log) || {});
+    const set = (id, v) => { const el = $(id); if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+    if (r.date) set('h-date', r.date); if (r.km) set('h-d', r.km);
+    const eff = $('h-eff-in'); if (eff) { eff.value = 'race'; eff.dispatchEvent(new Event('change')); }
+    const st = $('h-status'); if (st) { st.textContent = 'Well done on ' + (r.name || 'your race') + '! Add your finish time, then tap "Save to my diary".'; st.classList.remove('err'); }
+    setTimeout(() => { const m = $('h-m'); if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => m.focus({ preventScroll: true }), 400); } }, 120);
+  }
+});
+window.addEventListener('trp-auth', load);
+window.addEventListener('trp-saved', load);
+draw();
 }
 </script>
 <script>
